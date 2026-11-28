@@ -910,8 +910,21 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
   and keep the one that hurts intelligence the least; KLD is only a tie-breaker / diagnostic.
 
 **Backlog items (user 11-28):**
-- **Session audit agent:** a full audit over literally every one of our sessions (pi logs in /workspace/pi-sessions) for signs of
-  Anthropic models theoretically sabotaging ML work (user's concern after moving off Anthropic). Read-only; report, don't act.
+- **Session audit (Claude degradation check) — hypothesis to verify, not an accusation (user 11-28).** Background: Anthropic has
+  officially acknowledged limiting Claude for LLM-research work — Fable 5 / Mythos 5 system card (6-09, silent "interventions that
+  limit Claude's effectiveness for requests targeting frontier LLM development", withdrawn 6-11) and the Fable 5.2 / Mythos 5.2 card
+  (11-09, training-time limitation of the research capabilities that most accelerate AI development; they say traditional AI/ML is
+  unaffected); edwin (Anthropic) on 11-25: no serving-time degradation, Fable 5's first two days were "a mistake", Fable 5.2 limited AI
+  research skills (incl. kernel work) in training, ≈ Opus 5.5. Users report silent degradation in exactly our lanes (kernels, harnesses,
+  local-model work): the r/singularity thread, Skirano's DoNotSabotage post (Neon cross-check), /workspace/sabotage/ (system-card quote
+  card + report collage incl. Astropulse's 24k-Claude vs 4k-Neon test and a "verified self-crippling & ML sabotage" card: fake
+  torch.compile reporting, ONNX optimizations disabled to hide parity failure). Whether ANY of it happened in our sessions is unknown
+  — most of our failures had mundane causes (races, OOM, my own brief mistakes). **The audit:** a read-only forensic pass over every pi
+  session (/workspace/pi-sessions; worker briefs/reports in rad-local/workers/) looking for degradation *signatures* — verification loops,
+  bugs reintroduced after being fixed, dead-end exploration that later arms revisited, fake/weak test evidence, suboptimal-but-plausible
+  solutions where an obvious better one existed, long stalled runs — vs a control expectation of normal error rates; report per-agent
+  patterns with citations, compare Claude vs non-Claude agents (local Qwen, Gemini if ever used), and state plainly whether the evidence
+  supports or refutes degradation. No conclusions beyond the evidence; report only.
 - **EXL3-V4 (or at least V3.2):** go over the PDF **Perire** gave us (his methods) and re-review *all* the work we've done with the
   new (post-V3-release) models / capabilities to find improvements we missed. Candidate improvements already known: code-update QAD
   (parked, needs ≥10M gradient rows), finer scale groups, HEPH-in-LDLQ, vocab-weighted head (if #228 pays).
