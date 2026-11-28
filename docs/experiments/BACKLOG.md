@@ -884,3 +884,34 @@ Caveat: thin data for 336 tensors; expect a few reliable group-level flags, not 
   trellis codebook, diag-H Viterbi; gpt-oss-20b 3.07 bpw within 0.76 pts of the 4.25-bpw source, +2.3 over QTIP. Decodes to MXFP4 →
   feeds the planned moe_gemm_mxfp4 A8 kernel and the offload engine (3.07-bpw stream). First test: CPU H-weighted error vs our mad trellis
   at K 2 / 3 on sampled DS experts. Notes in docs/design/dsv4.1f.md; paper /workspace/references/heph/.
+## 2026-11-28 (user): QAT models — intelligence vs KLD, and other backlog
+
+**QAT / MXFP4 source models (e.g. DeepSeek's MXFP4 experts, and any future QAT'd target): KLD against the bf16 source stops being a valid
+quality metric.** User's reasoning (theoretical, not verified — poke holes):
+- The QAT'd experts may be a *different probability distribution that is just as intelligent* — trained to represent well at MXFP4
+  rather than to imitate bf16. Analogy: DavidAU's Qwen-27B-uncensored variant had high KLD vs the base *and* high benchmark scores
+  (possibly benchmaxxed, not necessarily smarter); KLD ≠ intelligence once post-tuning drifts the distribution.
+- QAD (ours) can only approximate the original distribution; QAT can in principle find a distribution the low-precision format
+  represents directly, at equal intelligence. Bonus: a mediocre bf16 model + one QAT pass may beat a great bf16 model + conversion
+  (compute efficiency).
+- Consequence: **for QAT targets, measure intelligence (size) separately on bf16 / fp8 / mxfp4 / heph / iqr-v4 / exl3,** not via KLD.
+  Top-1 is not the metric in general, but KLD-based selection (knapsack, QAD judging, screens) silently assumes "close to bf16 = good".
+- Cheap trick: **if all logits over a shared corpus are saved to disk, KLD(mxfp4 | iqr-v4), KLD(bf16 | iqr-v4), KLD(exl3 | any) become
+  quick CPU math on saved logits** — no re-prefill. (We don't have those for DS; saving per-position logits for a few M tokens is
+  feasible when we do the benchmark pass.)
+- If IQR-V4 experts are faster than MXFP4 with decent KLD, the whole issue may not matter — decide by measurement.
+- **Intelligence measurement combo (user links):**
+  - Epoch ECI: https://github.com/epoch-research/eci-public · https://epoch.ai/data/eci-documentation/methodology
+  - https://arxiv.org/pdf/2512.00193
+  - QualityBench: https://github.com/launch80/QualityBench
+- User may do their own improved MXFP4/HEPH quant for Ernie (they have 4×R9700 for quant work; HEPH should be good at MXFP4).
+  Unknown: exactly how bf16 vs mxfp4 experts were generated (same intelligence, different values? or bf16 genuinely better?) — test when we get there.
+- **Action (when DS QAT work starts):** plan the benchmark pass *before* picking methods — run most methods on both source models
+  and keep the one that hurts intelligence the least; KLD is only a tie-breaker / diagnostic.
+
+**Backlog items (user 11-28):**
+- **Session audit agent:** a full audit over literally every one of our sessions (pi logs in /workspace/pi-sessions) for signs of
+  Anthropic models theoretically sabotaging ML work (user's concern after moving off Anthropic). Read-only; report, don't act.
+- **EXL3-V4 (or at least V3.2):** go over the PDF **Perire** gave us (his methods) and re-review *all* the work we've done with the
+  new (post-V3-release) models / capabilities to find improvements we missed. Candidate improvements already known: code-update QAD
+  (parked, needs ≥10M gradient rows), finer scale groups, HEPH-in-LDLQ, vocab-weighted head (if #228 pays).
