@@ -242,7 +242,12 @@ with h = diag of the routed input second moment (additive, so exact inside the V
 (0.073 bpw). gpt-oss-20b experts: 3.07 bpw five-task mean 80.03 vs source 80.79 (4.25 bpw) vs rate-matched QTIP 77.72; AIME +8.8 vs
 QTIP; ~76 % of weights bit-exact to the source; K = 2 (2.07 bpw) +4.9 over QTIP on 3 tasks; encode 6.4 s / expert. Ablations: the atom
 codebook carries most of the gain; diag-H weighting +1.07; no calibration (h = 1) still +1.24 over QTIP.
-**Fit for us:** (1) accuracy: a direct candidate against our Hadamard + mad trellis for routed experts at K 2–3 (the codebook frontier);
+**Fit for us (user 11-28 correction):** HEPH is **not** being proposed as a generic replacement for our Hadamard + LDLQ trellis. It is a
+**menu simplifier for the QAT/QAD MXFP4 experts**: if the DS source experts are already trained for the MXFP4 grid, an on-grid code
+near 3.00 bpw can be close to lossless against the 4.25-bpw MXFP4 source (the paper reports ~3.07 bpw near source on gpt-oss-20b).
+Then the knapsack menu does not need a wide MXFP4/low-K ladder — it needs HEPH-on-grid as the cheap expert option, and the question
+becomes narrow: **where, if anywhere, does QTIP/LDLQ trellis beat HEPH at equal bpw and equal kernel cost?**
+(1) accuracy: a direct candidate against our Hadamard + mad trellis for routed experts at K 2–3 (the codebook frontier);
 (2) serving: a HEPH expert decodes to exactly the MXFP4 layout, so it can feed the planned `moe_gemm_mxfp4` A8 path (int8 2·code ×
 2^(e−1) per 32-block) — one expert kernel for native and re-encoded experts; (3) offload: the paper's decode-on-demand (keep the
 3.07-bpw stream, decode the routed experts per layer into one staging buffer) is our offload engine's shape — host RAM / PCIe carry

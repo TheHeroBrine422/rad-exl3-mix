@@ -1,0 +1,93 @@
+{
+ "by_category": {
+  "lead": {
+   "files": 44,
+   "files_usable": 38,
+   "turns": 5334,
+   "turns_dup": 42559,
+   "chars": {
+    "user": 3674700,
+    "assistant": 6466510,
+    "assistant_thinking": 16470943,
+    "assistant_toolargs": 15122159,
+    "tool": 22403950,
+    "system": 12956325
+   },
+   "msgs": {
+    "user": 6977,
+    "assistant": 23023,
+    "tool": 19561
+   },
+   "audit_chars": 77094587,
+   "tokens_est": 21415163,
+   "hours_at_2k_s": 2.97
+  },
+  "subagent": {
+   "files": 4566,
+   "files_usable": 2681,
+   "turns": 1427,
+   "turns_dup": 1432,
+   "chars": {
+    "user": 641412,
+    "assistant": 4020680,
+    "assistant_thinking": 22247301,
+    "assistant_toolargs": 18958777,
+    "tool": 60828384,
+    "system": 774071
+   },
+   "msgs": {
+    "user": 1427,
+    "assistant": 21861,
+    "tool": 23443
+   },
+   "audit_chars": 107470625,
+   "tokens_est": 29852951,
+   "hours_at_2k_s": 4.15
+  },
+  "print_mode": {
+   "files": 2128,
+   "files_usable": 2114,
+   "turns": 1339,
+   "turns_dup": 775,
+   "chars": {
+    "user": 18388683,
+    "assistant": 11604037,
+    "assistant_thinking": 66049516,
+    "assistant_toolargs": 55669141,
+    "system": 297696,
+    "tool": 141010772
+   },
+   "msgs": {
+    "user": 1339,
+    "assistant": 59077,
+    "tool": 61027
+   },
+   "audit_chars": 293019845,
+   "tokens_est": 81394401,
+   "hours_at_2k_s": 11.3
+  }
+ },
+ "total": {
+  "files": 6738,
+  "files_usable": 4833,
+  "turns": 8100,
+  "turns_dup": 44766,
+  "chars": {
+   "user": 22704795,
+   "assistant": 22091227,
+   "assistant_thinking": 104767760,
+   "assistant_toolargs": 89750077,
+   "tool": 224243106,
+   "system": 14028092
+  },
+  "msgs": {
+   "user": 9743,
+   "assistant": 103961,
+   "tool": 104031
+  },
+  "audit_chars": 477585057,
+  "tokens_est": 132662515,
+  "hours_at_2k_s": 18.43
+ },
+ "chars_per_token": 3.6
+}

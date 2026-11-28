@@ -1,0 +1,27 @@
+{
+ "files_total": 6738,
+ "files_usable": 4833,
+ "files_no_assistant": 1905,
+ "files_failed": 0,
+ "chars": {
+  "user": 45796869,
+  "assistant": 83433220,
+  "assistant_thinking": 240782178,
+  "assistant_toolargs": 226524172,
+  "tool": 461096416,
+  "system": 1812168,
+  "chat": 1132372706
+ },
+ "msgs": {
+  "user": 63691,
+  "tool": 271314,
+  "assistant": 94350
+ },
+ "roots": [
+  "/workspace/pi-sessions",
+  "/root/.pi/agent/sessions"
+ ],
+ "chars_per_token": 3.6,
+ "tokens_est": 294290284,
+ "hours_at_2k_s": 40.87
+}

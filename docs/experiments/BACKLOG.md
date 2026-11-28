@@ -880,10 +880,14 @@ Caveat: thin data for 336 tensors; expect a few reliable group-level flags, not 
   code's MSE ratio r_k / r_c (~4× / bit), inverse-variance combined over assignments, mean + 2 s.e.; fails at 1 bit (keep ≥ 2 bits). Use: a cheap
   first pass for DS4.1-F's expert allocation, swaps only to check top candidates. Also: rank head bands by mean bf16 probability (curvature
   p(1−p)) if our tiers use frequency (check).
-- **HEPH grid-aligned trellis for DS4.1-F MXFP4 experts (user 11-27):** no Hadamard, UE8M0 exponents reused as exact scales, E2M1-atom
-  trellis codebook, diag-H Viterbi; gpt-oss-20b 3.07 bpw within 0.76 pts of the 4.25-bpw source, +2.3 over QTIP. Decodes to MXFP4 →
-  feeds the planned moe_gemm_mxfp4 A8 kernel and the offload engine (3.07-bpw stream). First test: CPU H-weighted error vs our mad trellis
-  at K 2 / 3 on sampled DS experts. Notes in docs/design/dsv4.1f.md; paper /workspace/references/heph/.
+- **HEPH grid-aligned trellis for DS4.1-F MXFP4 experts (user 11-27, corrected 11-28):** no Hadamard, UE8M0 exponents reused as exact
+  scales, E2M1-atom trellis codebook, diag-H Viterbi; gpt-oss-20b 3.07 bpw within 0.76 pts of the 4.25-bpw source, +2.3 over QTIP.
+  Decodes to MXFP4 → feeds the planned moe_gemm_mxfp4 A8 kernel and the offload engine (3.07-bpw stream). **User 11-28:** the point is
+  that the DS experts are already QAT'd into MXFP4; if HEPH at ~3.00 bpw is essentially lossless vs the MXFP4 source, the knapsack
+  menu collapses — one HEPH expert option instead of a wide MXFP4 / low-K ladder, and we only need to find where (if at all) QTIP / LDLQ
+  trellis beats it at equal bpw / kernel cost. First test: CPU H-weighted error vs our mad trellis at K 2 / 3 on sampled DS experts,
+  then partial-swap KLD / intelligence. Notes in docs/design/dsv4.1f.md; paper /workspace/references/heph/ and the fuller copy
+  /workspace/references/perire/HEPH-3-bit-grid-aligned.pdf.
 ## 2026-11-28 (user): QAT models — intelligence vs KLD, and other backlog
 
 **QAT / MXFP4 source models (e.g. DeepSeek's MXFP4 experts, and any future QAT'd target): KLD against the bf16 source stops being a valid
@@ -948,5 +952,7 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
    passes were never published. Fold the mined idea outputs into BACKLOG / INDEX and make the docs map usable. (No pushes; user does those.)
 5. **iceman data / storage:** clean up iceman's data and decide on a more permanent home (colo or a user NAS with archival HDDs).
    Neither iceman card is lab compute.
-6. **DS4.1-F and hy4flash quants** (eventually), then **HEPH for future QAT MXFP4 quants**. Perire's HEPH paper is
-   `/workspace/references/perire/HEPH-3-bit-grid-aligned.pdf`.
+6. **DS4.1-F and hy4flash quants** (eventually). **HEPH is live, not parked:** for the QAT/QAD MXFP4 experts it may collapse the
+   expert menu to one on-grid ~3.00-bpw option; then compare QTIP / LDLQ trellis only where it can beat it. Perire's HEPH paper is
+   `/workspace/references/perire/HEPH-3-bit-grid-aligned.pdf`. The reason to quant hy4flash is that current quants, though decent,
+   can likely be improved, which directly improves our local model capabilities.
