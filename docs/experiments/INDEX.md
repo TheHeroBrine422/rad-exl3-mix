@@ -333,3 +333,4 @@ Next free number: **216**.
 | 226 | HEPH grid-aligned trellis vs mad + Hadamard on DS4.1-F MXFP4 experts (CPU, H-weighted error, K 1–3) | DS | none | done | 11-27 | 11-27 | HEPH 2.3–3.1× worse full-H error at every K (no LDLQ); atom grid inside LDLQ = possible follow-up |
 | 227 | V3.1 finals (2.5 / 3.0 / 2.0 / 3.5 / 4.0; plan236 14.8M, r6 2×2, flat lr ladder; final reads JV31 / JT31 / JX31) | QAD | none | running | 11-27 | 11-27 | — |
 | 228 | Frankenmerge: IQR-V4 vocab-weighted head on our EXL3-V3 trunks (jc228 KL vs ours, bpw) | head | decode (head op) | done | 11-28 | 11-28 | Negative: at equal bytes IQR head = ours (ratios 0.9993–0.9999, CIs cover 1), +0.3 ms/token; not adopted |
+| 229 | V3.1 finals OOM diagnosis and exact fix (w242: memory snapshot, replay FIN25@696 / FIN30@468 / deepest window) | QAD | none | running | 11-28 | 11-28 | — |
