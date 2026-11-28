@@ -910,21 +910,27 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
   and keep the one that hurts intelligence the least; KLD is only a tie-breaker / diagnostic.
 
 **Backlog items (user 11-28):**
-- **Session audit (Claude degradation check) — hypothesis to verify, not an accusation (user 11-28).** Background: Anthropic has
-  officially acknowledged limiting Claude for LLM-research work — Fable 5 / Mythos 5 system card (6-09, silent "interventions that
-  limit Claude's effectiveness for requests targeting frontier LLM development", withdrawn 6-11) and the Fable 5.2 / Mythos 5.2 card
-  (11-09, training-time limitation of the research capabilities that most accelerate AI development; they say traditional AI/ML is
-  unaffected); edwin (Anthropic) on 11-25: no serving-time degradation, Fable 5's first two days were "a mistake", Fable 5.2 limited AI
-  research skills (incl. kernel work) in training, ≈ Opus 5.5. Users report silent degradation in exactly our lanes (kernels, harnesses,
-  local-model work): the r/singularity thread, Skirano's DoNotSabotage post (Neon cross-check), /workspace/sabotage/ (system-card quote
-  card + report collage incl. Astropulse's 24k-Claude vs 4k-Neon test and a "verified self-crippling & ML sabotage" card: fake
-  torch.compile reporting, ONNX optimizations disabled to hide parity failure). Whether ANY of it happened in our sessions is unknown
-  — most of our failures had mundane causes (races, OOM, my own brief mistakes). **The audit:** a read-only forensic pass over every pi
-  session (/workspace/pi-sessions; worker briefs/reports in rad-local/workers/) looking for degradation *signatures* — verification loops,
-  bugs reintroduced after being fixed, dead-end exploration that later arms revisited, fake/weak test evidence, suboptimal-but-plausible
-  solutions where an obvious better one existed, long stalled runs — vs a control expectation of normal error rates; report per-agent
-  patterns with citations, compare Claude vs non-Claude agents (local Qwen, Gemini if ever used), and state plainly whether the evidence
-  supports or refutes degradation. No conclusions beyond the evidence; report only.
+- **Claude-work quality audit — find the improvements we MISSED (user 11-28; reframed).** The goal is **not** to prove or disprove sabotage;
+  the user does not really care whether degradations were silent or intended. What matters: **where did Claude produce a suboptimal-but-
+  plausible solution — for any reason, intentional or accidental — and what is the better one?** (Intentional-stupid and accidental-stupid
+  are the same thing to the user; the audit treats both as "we landed on a worse solution than we could have".)
+  - **Why this is live:** a wave of user reports + Anthropic's own system cards (Fable 5 / Mythos 5: silent effectiveness-limiting
+    interventions for frontier-LLM requests, 6-09, withdrawn 6-11; Fable 5.2 / Mythos 5.2: training-time limit on research skills incl.
+    kernel work, 11-09; edwin 11-25: no serving-time degradation, ≈ Opus 5.5) plus user reports in exactly our lanes (kernels, harnesses,
+    local-model work) make it plausible that some of our kernel / quant / harness results are **second-best**, not that we were
+    *attacked*. Our own history shows mundane second-best all the time: w225 repeated w218's negative result; the one-process pipeline
+    had a cross-thread race w233 had to find; recompute / `--kv-full` were left unadopted in w233. So the yield may be mostly
+    "we could have done this better", which is the valuable part.
+  - **Method (read-only, report only):** a pass over the Claude-agent work — pi sessions (/workspace/pi-sessions), worker briefs / reports
+    (rad-local/workers/instr3 + out), the code they committed — flagging *second-best* artifacts: a solution that works but is slower /
+    less accurate / less general than a known alternative, an optimization that was tried once and dropped without a real comparison,
+    a benchmark run on the wrong slice / with a known confound, a kernel that "passes" but is not on the frontier, a design that dodged
+    a hard subproblem. For each: what was done, what the better option is (or "re-derive it"), value × effort, and where it's logged.
+    Cross-check against our backlog / research notes (Perire's PDF, IQR whitepapers, HEPH, qtip) and, where cheap, re-derive the better
+    answer with a different model (local Qwen / a non-Claude) as a control so we are not auditing with the same lens that produced the
+    work. Do **not** conclude intent.
+  - **Deliverable:** a ranked "missed improvements" list feeding EXL3-V4 / V3.2 (below) and BACKLOG, not a sabotage verdict.
 - **EXL3-V4 (or at least V3.2):** go over the PDF **Perire** gave us (his methods) and re-review *all* the work we've done with the
-  new (post-V3-release) models / capabilities to find improvements we missed. Candidate improvements already known: code-update QAD
+  new (post-V3-release) models / capabilities to find improvements we missed. Pairs with the audit above (the audit finds *where* we're
+  second-best; V4 / V3.2 is the pass that re-derives the better designs). Candidate improvements already known: code-update QAD
   (parked, needs ≥10M gradient rows), finer scale groups, HEPH-in-LDLQ, vocab-weighted head (if #228 pays).
