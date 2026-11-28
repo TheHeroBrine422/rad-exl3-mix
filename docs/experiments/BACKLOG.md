@@ -934,6 +934,19 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
     IQR whitepapers, HEPH, qtip) and, where cheap, re-derive the better
     answer with `local/hy4flash:max` as a control so we are not auditing with the same lens that produced the
     work. Do **not** conclude intent.
+  - **Scale / pipeline (measured 11-28, `xcorp/audit_inventory*.py`, data/audit-inventory*.json):** 6,738 session JSONLs in two trees;
+    raw rendered text ≈ 294M tokens (≈41 h at 2k tok/s), after mining-style turn dedupe ≈132.7M (≈18.4 h): lead ≈21.4M, subagent
+    ≈29.9M, print-mode/mining ≈81.4M. The print-mode pass is mostly mining attachments; classify it before loading: the cheap pass
+    found rough ideas ≈4.4M, mining ≈11.1M, watchdog ≈0.8M, "other print" ≈65M (needs classification, likely attached chunks).
+    Exact / near dedupe first: `pisess.py` already dedupes attached files and exact turns; `sessdedup.py` has MinHash 5-gram near-dedupe
+    (word-shingle, not embedding). Embedding-model dedupe can be added for near-duplicate chunks, but do **not** collapse turns that
+    differ in decisions / evidence just because they are semantically close. Mining's tool-output clipping (`--max-tool 16000`, 250k
+    token cap) is acceptable for mining statistics, but for the audit it risks hiding the decisive line; use clipped text only for
+    triage, then read the full raw turn for flagged items.
+  - **Model routing (user 11-28):** `qwen36-35b-a3b` is too weak for judgment; use it only as a **classifier** to decide which turns /
+    chunks / sessions are worth auditing (mining vs ideas, decision-bearing vs routine, needs-full-tool-output vs not). The actual
+    missed-improvement judgment stays on `local/hy4flash:max`. Calling 35b swaps hy4flash (~90 s); schedule it as a bounded batch
+    with the watchdog handled deliberately (do not let the watchdog swap back mid-batch), then restore hy4flash.
   - **Deliverable:** a ranked "missed improvements" list feeding EXL3-V4 / V3.2 (below) and BACKLOG, not a sabotage verdict.
 - **EXL3-V4 (or at least V3.2):** go over the PDF **Perire** gave us (his methods) and re-review *all* the work we've done with the
   new (post-V3-release) models / capabilities to find improvements we missed. **Perire's full stage sheet is now in the repo:**
@@ -947,6 +960,7 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
 2. **Full project-history audit** (see the Claude-work quality audit above): every session log in the whole project — lead sessions
    in `/workspace/pi-sessions`, worker sessions, idea / mining / watchdog logs — with mining scripts reused where possible. User:
    ignore routine mining workers, but **do include idea workers and all lead / agent sessions**. Scope: missed improvements, not intent.
+   Use exact / near dedupe and a 35b classifier first; judge the retained evidence with hy4flash:max.
 3. **EXL3-V4 / V3.2** shortly after QAD: Perire's KL-IQR-V2 PDF + our BACKLOG + the audit should be enough to justify it.
 4. **Repo / TODO / BACKLOG cleanup:** the GitHub project repo is hard to search and the tracker / idea backlog is a mess; several idea
    passes were never published. Fold the mined idea outputs into BACKLOG / INDEX and make the docs map usable. (No pushes; user does those.)
