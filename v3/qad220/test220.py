@@ -454,6 +454,53 @@ check("a8 forward: tied linear bitwise = the untied one with the expanded scales
 check("a8 backward (STE): the tied gradient is the group sum of the untied one",
       torch.allclose(qa._parameters["r_t"].grad, qb.r.grad.view(-1, G).sum(1), rtol=1e-5, atol=1e-6 * float(qb.r.grad.abs().max())))
 
+# ---------------------------------------------------------------- w239: attention over the KV buffer in place (KVPrefixView) = the prefix cat, bit for bit
+ns.update(KV_LADDER=sorted({-(-int(4096 * 2 ** (k / 2)) // 4096) * 4096 for k in range(40)}), KV_FULL=[False], KV_CAT=[False])
+grab("kv_room", "storage_alias", classes=("KVView", "KVPrefixView", "SegCacheBuf"))
+SegCacheBuf = ns["SegCacheBuf"]
+
+
+def kv_toy(cat, ckpt, order, cap=0, kv_full=False):
+    """one attention layer (q, k, v = x W) over a document's 3 segments (5, 7, 6 positions) through SegCacheBuf; order: the forwards and backwards
+    as a string ("f0 f1 b1 f2 b2 b0": f2 writes rows 12 .. 17 before b1, and cap 0 grows the buffer every segment); returns the outputs and W's
+    gradient. cat: KV_CAT (the pre-w239 copy)"""
+    from torch.nn.attention.bias import causal_lower_right
+    ns["KV_CAT"][0] = cat; ns["KV_FULL"][0] = kv_full
+    g_ = torch.Generator().manual_seed(3); H_, D_, KH = 4, 8, 2
+    W = torch.nn.Parameter(torch.randn(16, (H_ + 2 * KH) * D_, generator=g_) * 0.2); X = torch.randn(18, 16, generator=g_)
+    bounds = [(0, 5), (5, 12), (12, 18)]
+    def layer(x, cache):
+        y = x @ W; n = x.shape[0]
+        q = y[:, :H_ * D_].view(1, n, H_, D_).transpose(1, 2); k = y[:, H_ * D_:(H_ + KH) * D_].view(1, n, KH, D_).transpose(1, 2)
+        v = y[:, (H_ + KH) * D_:].view(1, n, KH, D_).transpose(1, 2)
+        k, v = cache.update(k, v, 0); S = k.shape[2]
+        o = torch.nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=None if S == n else causal_lower_right(n, S), is_causal=S == n, enable_gqa=True)
+        return o.transpose(1, 2).reshape(n, H_ * D_)
+    prev, outs, loss = None, {}, {}
+    for op in order.split():
+        s = int(op[1])
+        if op[0] == "f":
+            c_ = SegCacheBuf(prev, cap); x_ = X[bounds[s][0]:bounds[s][1]]
+            o_ = torch.utils.checkpoint.checkpoint(lambda h, _c=c_: layer(h, _c), x_, use_reentrant=False) if ckpt else layer(x_, c_)
+            outs[s] = o_.detach().clone(); loss[s] = (o_.float() ** 2).sum() * (s + 1); prev = c_.next
+        else: loss[s].backward()
+    ns["KV_CAT"][0] = False; ns["KV_FULL"][0] = False
+    return outs, W.grad.clone(), prev[("kv", 0)]
+
+
+for ckpt_ in (False, True):
+    for order in ("f0 b0 f1 b1 f2 b2", "f0 f1 f2 b2 b1 b0", "f0 f1 b0 f2 b1 b2"):
+        for cap_, kvf in ((0, False), (18, True)):
+            oc, gc, sc = kv_toy(True, ckpt_, order, cap_, kvf); ov, gv, sv = kv_toy(False, ckpt_, order, cap_, kvf)
+            check(f"w239 KVPrefixView = prefix cat bit for bit ({'checkpoint' if ckpt_ else 'kept activations'}, order {order}, " + ("--kv-full" if kvf else "growth every segment")
+                  + "): outputs, W grad, carried K / V", all(torch.equal(oc[s], ov[s]) for s in oc) and torch.equal(gc, gv) and gc.abs().sum() > 0
+                  and sc.n == sv.n == 18 and torch.equal(sc.k[:, :, :18], sv.k[:, :, :18]) and torch.equal(sc.v[:, :, :18], sv.v[:, :, :18]))
+b_ = torch.arange(24.0).view(1, 1, 6, 4); kk = torch.zeros(1, 1, 2, 4, requires_grad=True); al = ns["KVPrefixView"].apply(kk, b_, 3); v0_ = al._version
+b_[:, :, 5:].add_(1.0)                                         # a later segment's rows: the buffer's version moves, the alias's does not
+check("w239 KVPrefixView: no copy (the buffer's memory, its own version counter), grad only to the segment's rows",
+      al.data_ptr() == b_.data_ptr() and al.shape == (1, 1, 5, 4) and al._base is None and al._version == v0_ and b_._version > 0
+      and torch.equal(torch.autograd.grad((al * torch.arange(20.0).view(1, 1, 5, 4)).sum(), kk)[0], torch.arange(12.0, 20.0).view(1, 1, 2, 4)))
+
 # ---------------------------------------------------------------- parser: every w220 flag defaults to today's behaviour
 ns["__doc__"] = ast.get_docstring(TREE)
 parser, = grab("parser", "per_stage_gb")[:1]

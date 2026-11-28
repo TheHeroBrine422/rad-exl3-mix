@@ -1,0 +1,19 @@
+step  kl_new  kl_orig  | new res_peak c0 c1 c2 c3 / free min | orig res_peak c0 c1 c2 c3 / free min
+ 690     -      0.037263  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.84
+ 691     -      0.028905  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.84
+ 692     -      0.042111  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.84
+ 693     -      0.032890  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.84
+ 694     -      0.030259  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.94
+ 695     -      0.030351  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.74
+ 696     -      0.033841  |   nan   nan   nan   nan /   nan  | 28.66 28.88   nan   nan /  4.74
+ 697  0.038906  0.038906  | 21.42 24.95   nan   nan /  8.10  | 23.67 25.39   nan   nan /  5.71
+ 698  0.035466  0.035466  | 24.29 25.96   nan   nan /  5.14  | 26.68 26.64   nan   nan /  4.46
+ 699  0.034836  0.034836  | 24.29 25.96   nan   nan /  5.14  | 26.68 26.64   nan   nan /  4.77
+ 700  0.028651  0.028651  | 24.83 25.96   nan   nan /  5.14  | 26.68 26.64   nan   nan /  4.77
+ 701  0.032042  0.032042  | 24.83 25.96   nan   nan /  5.12  | 26.68 26.64   nan   nan /  4.75
+ 702  0.043144  0.043144  | 26.00 26.20   nan   nan /  4.90  | 26.68 26.64   nan   nan /  4.77
+ 703  0.048718  0.048718  | 26.00 26.20   nan   nan /  4.90  | 26.68 26.64   nan   nan /  4.77
+ 704  0.032037     -      | 26.00 26.20   nan   nan /  4.90  |   nan   nan   nan   nan /   nan
+ 705  0.040067     -      | 26.00 26.20   nan   nan /  4.90  |   nan   nan   nan   nan /   nan
+window peaks res_peak (cards 0-3): new [26.0, 26.2, 0.0, 0.0]  orig [28.66, 28.88, 0.0, 0.0]
+train_kl continuity: 7 / 7 steps logged by both runs bit-equal

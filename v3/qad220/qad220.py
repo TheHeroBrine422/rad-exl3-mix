@@ -347,10 +347,34 @@ def kv_room(need, cap):
     return max(need, min(cap, next(r for r in KV_LADDER if r >= need)))
 
 
+KV_CAT = [False]                 # w239 test switch: attend to cat(buffer[:P], k) (the pre-w239 copy) instead of the buffer view (KVPrefixView)
+
+
+def storage_alias(t):
+    """w239: a tensor on t's memory (same storage, offset, sizes, strides) that is not an autograd view of t and has its own version counter"""
+    return torch.empty(0, dtype=t.dtype, device=t.device).set_(t.untyped_storage(), t.storage_offset(), t.shape, t.stride())
+
+
+class KVPrefixView(torch.autograd.Function):
+    """w239: buf[:, :, :P + n] (the carried prefix and the segment's own k, already written at P .. P + n - 1) as the attention's K (or V),
+    without a copy: the forward returns a storage alias of the buffer, the backward gives the segment's k the gradient's rows P .. P + n - 1
+    (cat's backward; the prefix is detached). The alias has its own version counter: the buffer's rows 0 .. P + n - 1 are written once (a
+    checkpoint recompute rewrites P .. P + n - 1 with the same values) while later segments of the document write rows P + n .. in place
+    before this one's backward (--pipe-ahead), which would trip the shared counter of a plain view. A growth copy (KVView.to) makes a new
+    buffer: this alias keeps the old storage alive until its backward"""
+    @staticmethod
+    def forward(ctx, k, buf, P):
+        ctx.P, ctx.n = P, k.shape[2]
+        return storage_alias(buf[:, :, :P + k.shape[2]])
+    @staticmethod
+    def backward(ctx, g): return g[:, :, ctx.P:ctx.P + ctx.n], None, None
+
+
 class SegCacheBuf(SegCache):
     """w225 (--split-layers / --state-card-gb / --depth-test): SegCache with each attention layer's carried K / V in one buffer per document
     (KVView, capacity cap = the document's length): a segment writes its own k / v after the carried prefix in place and attends to
-    cat(buffer[:P], k) (a one-layer transient), so the prefix is held once (SegCache's cat kept it twice: the previous state and the new one).
+    buffer[:P + n] through KVPrefixView (w239: no copy; before, cat(buffer[:P], k), a one-layer transient that the checkpoint recompute also
+    saved for the backward), so the prefix is held once (SegCache's cat kept it twice: the previous state and the new one).
     The attention's inputs and the carried values are bitwise SegCache's"""
     def __init__(self, prev=None, cap=0, share=False):
         super().__init__(prev if share and prev is not None else dict(prev) if prev else None); self.cap = cap    # w231 share: grow in the caller's dict (the old buffer is freed at once)
@@ -369,7 +393,8 @@ class SegCacheBuf(SegCache):
             p.k[:, :, P:P + n].copy_(k.detach()); p.v[:, :, P:P + n].copy_(v.detach())
         self.next[("kv", l)] = KVView(p.k, p.v, P + n)
         if P == 0: return k, v
-        return torch.cat([p.k[:, :, :P], k], -2), torch.cat([p.v[:, :, :P], v], -2)
+        if KV_CAT[0]: return torch.cat([p.k[:, :, :P], k], -2), torch.cat([p.v[:, :, :P], v], -2)
+        return KVPrefixView.apply(k, p.k, P), KVPrefixView.apply(v, p.v, P)
 
 
 def devctx(dev):

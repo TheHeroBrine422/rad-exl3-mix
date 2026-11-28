@@ -12,6 +12,8 @@ stack (8 layers, split 4), through the real Trainer.run_group, against today's o
   7. 2 data-parallel ranks x 2 stages (4 processes, V = 4) = the 2-rank one-process pipeline (testhf231's DP run);
   8. branch training (testbranch231's sessions: history walked once, cuts on state copies) = the one-process pipeline on the same arrangement;
   9. four stages (layers 2 / 2 / 2 / 2): plain, budget, accum, restore of the 2-stage file, --pipe-ahead 2 + fixed eval + checkpoint, branch.
+w239: the one-process references (main process and the QAD_STAGES=1 dp ranks) attend through the pre-w239 prefix cat (Q.KV_CAT), the stage processes through
+the buffer view (KVPrefixView): every check is also the view = the cat, bit for bit.
 Run like testhf225 (box2: HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= QAD_PIPELINE=CODE/pipeline /data/q27/venv/bin/python teststage233.py). Exit 0 = all pass."""
 import hashlib, os, sys, tempfile
 import numpy as np
@@ -90,6 +92,7 @@ def proc_main(r, world, port, out, case, extra):
     stages = extra.get("stages", 2)                               # 1 = a one-process dp reference rank; else the stages a pipeline
     os.environ.update(RANK=str(r), WORLD_SIZE=str(world), LOCAL_RANK="0", MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port), QAD_STAGES=str(stages))
     torch.set_num_threads(2)
+    Q.KV_CAT[0] = stages == 1                                     # w239: the one-process dp reference keeps the prefix cat
     if extra.get("budget_cpu"): Q.BUDGET_CPU[0] = True
     if extra.get("kv_full"): Q.KV_FULL[0] = True
     if case == "branch":
@@ -122,6 +125,7 @@ def merged4(z): return merged(z, (0, 1, 2, 3))
 
 
 def main():
+    Q.KV_CAT[0] = True                                            # w239: the one-process references attend through the prefix cat (the stages: the buffer view)
     # 1-4: one dp rank, two stages, vs the one-process pipeline
     for case in ("plain", "budget", "budget_ef", "accum", "depth", "early_plain", "early_budget", "early_accum", "fit_budget"):
         ak, kw = case_args(case); a = H.targs(**ak); C, steps = plain_plan(a)
