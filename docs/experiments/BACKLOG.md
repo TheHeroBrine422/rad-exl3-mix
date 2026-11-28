@@ -926,11 +926,27 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
     less accurate / less general than a known alternative, an optimization that was tried once and dropped without a real comparison,
     a benchmark run on the wrong slice / with a known confound, a kernel that "passes" but is not on the frontier, a design that dodged
     a hard subproblem. For each: what was done, what the better option is (or "re-derive it"), value × effort, and where it's logged.
-    Cross-check against our backlog / research notes (Perire's PDF, IQR whitepapers, HEPH, qtip) and, where cheap, re-derive the better
-    answer with a different model (local Qwen / a non-Claude) as a control so we are not auditing with the same lens that produced the
+    Cross-check against our backlog / research notes (Perire's PDF at `/workspace/references/perire/KL-IQR-V2-stage-sheet.pdf`,
+    IQR whitepapers, HEPH, qtip) and, where cheap, re-derive the better
+    answer with `local/hy4flash:max` as a control so we are not auditing with the same lens that produced the
     work. Do **not** conclude intent.
   - **Deliverable:** a ranked "missed improvements" list feeding EXL3-V4 / V3.2 (below) and BACKLOG, not a sabotage verdict.
 - **EXL3-V4 (or at least V3.2):** go over the PDF **Perire** gave us (his methods) and re-review *all* the work we've done with the
-  new (post-V3-release) models / capabilities to find improvements we missed. Pairs with the audit above (the audit finds *where* we're
-  second-best; V4 / V3.2 is the pass that re-derives the better designs). Candidate improvements already known: code-update QAD
+  new (post-V3-release) models / capabilities to find improvements we missed. **Perire's full stage sheet is now in the repo:**
+  `references/perire/KL-IQR-V2-stage-sheet.pdf` (copied 11-28 from the host path the user gave). Pairs with the audit above (the audit
+  finds *where* we're second-best; V4 / V3.2 is the pass that re-derives the better designs). Candidate improvements already known: code-update QAD
   (parked, needs ≥10M gradient rows), finer scale groups, HEPH-in-LDLQ, vocab-weighted head (if #228 pays).
+
+## 2026-11-28 ~5 PM CST (user): ordered work list after the QAD fix
+
+1. **QAD finals first** — w242 is active; ship the exact fix and finish 2.5 → 4.0 before anything else.
+2. **Full project-history audit** (see the Claude-work quality audit above): every session log in the whole project — lead sessions
+   in `/workspace/pi-sessions`, worker sessions, idea / mining / watchdog logs — with mining scripts reused where possible. User:
+   ignore routine mining workers, but **do include idea workers and all lead / agent sessions**. Scope: missed improvements, not intent.
+3. **EXL3-V4 / V3.2** shortly after QAD: Perire's KL-IQR-V2 PDF + our BACKLOG + the audit should be enough to justify it.
+4. **Repo / TODO / BACKLOG cleanup:** the GitHub project repo is hard to search and the tracker / idea backlog is a mess; several idea
+   passes were never published. Fold the mined idea outputs into BACKLOG / INDEX and make the docs map usable. (No pushes; user does those.)
+5. **iceman data / storage:** clean up iceman's data and decide on a more permanent home (colo or a user NAS with archival HDDs).
+   Neither iceman card is lab compute.
+6. **DS4.1-F and hy4flash quants** (eventually), then **HEPH for future QAT MXFP4 quants**. Perire's HEPH paper is
+   `/workspace/references/perire/HEPH-3-bit-grid-aligned.pdf`.
