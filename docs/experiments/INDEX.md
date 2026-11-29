@@ -335,4 +335,4 @@ Next free number: **216**.
 | 228 | Frankenmerge: IQR-V4 vocab-weighted head on our EXL3-V3 trunks (jc228 KL vs ours, bpw) | head | decode (head op) | done | 11-28 | 11-28 | Negative: at equal bytes IQR head = ours (ratios 0.9993–0.9999, CIs cover 1), +0.3 ms/token; not adopted |
 | 229 | V3.1 finals OOM diagnosis and exact fix (w242: memory snapshot, 6 replay variants, FIN30@468→482) | QAD | none | done | 11-28 | 11-28 | No accepted fix: b4096-only clears 474 but OOMs ~483 in growth copy; cap 30.5 fails; finals paused |
 | 230 | FIN30 step-483 growth-wall snapshot and next exact fix (w243) | QAD | none | running | 11-28 | 11-28 | Step-483 growth OOM reproduced; snapshot ready, mechanism/candidate pending |
-| 231 | Pass-1 audit workflow implementation + smoke test (w244; view builder + hy4flash runner) | audit | none | running | 11-28 | 11-28 | — |
+| 231 | Pass-1 audit workflow implementation + smoke test (w244; view builder + hy4flash runner) | audit | none | running | 11-28 | 11-28 | First review failed: full-pass command omitted one session root; worker resumed to fix |
