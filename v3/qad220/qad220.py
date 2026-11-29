@@ -347,6 +347,19 @@ def kv_room(need, cap):
     return max(need, min(cap, next(r for r in KV_LADDER if r >= need)))
 
 
+PLACE_BUCKET = 4096                    # w242: placed-state room granularity = the plan's chunk granularity
+
+
+def place_room(need, cap):
+    """w242: room for a parked state copied back for one segment (n positions + Q): the document's cap is the *whole* document, not what this
+    stream has consumed, so the sqrt(2) rung/cap rounds a 190k state up to a 212k–245k buffer and the slack of every placed layer is held at
+    once. Bucket to 4096 positions instead: slack <= one chunk, while a handful of recurring sizes let the caching allocator reuse freed
+    buffers. Only the copy target in place() uses this: proj_bytes() must keep kv_room's estimate so the state budget / eviction decisions
+    (and therefore the carried prefix and data order) are exactly those of the original run."""
+    room = -(-int(need) // PLACE_BUCKET) * PLACE_BUCKET
+    return min(room, cap) if cap else room
+
+
 KV_CAT = [False]                 # w239 test switch: attend to cat(buffer[:P], k) (the pre-w239 copy) instead of the buffer view (KVPrefixView)
 
 
@@ -1444,7 +1457,7 @@ class Trainer:
         for e in getattr(st, "ev", ()): torch.cuda.current_stream(e.dev).wait_event(e)     # w233: an asynchronous park's D2H before the copies back (same card, no host wait)
         for key, v in st.items():
             dev = self.layer_dev(key)
-            if isinstance(v, KVView): out[key] = v if v.device == dev else v.to(dev, kv_room(v.n + self.a.Q, cap))
+            if isinstance(v, KVView): out[key] = v if v.device == dev else v.to(dev, place_room(v.n + self.a.Q, cap))
             elif isinstance(v, tuple): out[key] = tuple(t.to(dev, non_blocking=True) for t in v)
             else: out[key] = v.to(dev, non_blocking=True)
         return out
