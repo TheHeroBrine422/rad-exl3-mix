@@ -401,6 +401,9 @@ class SegCacheBuf(SegCache):
             p = KVView(torch.empty(sh, dtype=k.dtype, device=k.device), torch.empty(sh, dtype=v.dtype, device=v.device), 0)
             self.prev[("kv", l)] = p
         elif p.k.shape[2] < P + n or p.device != k.device:
+            if os.environ.get("W243_GROWLOG") and os.environ.get("RANK") == "3":
+                with open(os.environ["W243_GROWLOG"], "a") as _f:
+                    _f.write(f"{time.time():.3f} grow l={l} P={P} n={n} old={p.k.shape[2]} cap={self.cap} room0={self.room0} new={self.room(P+n)} dev={p.device}->{k.device}\n")
             p = p.to(k.device, self.room(P + n)); self.prev[("kv", l)] = p
         with torch.no_grad():                    # idempotent under the checkpoint's recompute (same positions, same values)
             p.k[:, :, P:P + n].copy_(k.detach()); p.v[:, :, P:P + n].copy_(v.detach())
