@@ -1,0 +1,22 @@
+w245 trials (FIN25 696->745 unless noted; all on copies of QROOT runs)
+
+G (w243 baseline: PLACE_CAP_MARGIN=32768, cap 29.5, pipe-ahead 4):
+  FIN30 468->515 PASS exact (5/5 bit-equal); synthetic FIN40 PASS; FIN25 FAIL @704
+  rank3 backward 244.00 MiB LogsumexpBackward0 temp, 27.99 GiB alloc / 1.45 GiB cached / cap 29.5.
+G + --pipe-ahead 2 (w243): FIN25 FAIL @704 identical.
+G + --pipe-ahead 1 (w245 1:35 AM CT): FIN25 FAIL @704 identical (244 MiB, 27.99/1.45). Shared KL 7/7 bit-equal.
+G + allocator conf without max_split_size_mb (2:00 AM CT): FIN25 FAIL @704 identical (244 MiB, 27.74/1.63).
+H (PLACE_CAP_MARGIN=65536 both stages, cap 29.5): FIN25 crosses 704 (KL 0.032036926772008416, 7/7 bit-equal 697-703) but FAIL @705 rank2 backward GEMM 80 MiB, 28.91 GiB alloc / 571 MiB cached.
+I (margin 65536 last stage only, cap 29.5): crosses 704/705, FAIL @708 rank2 SegCacheBuf.update growth 416 MiB, 27.85/1.58.
+J (I + cap 30.0): FAIL @708 same growth 416 MiB, 28.24/1.67, 1.21 GiB device-free.
+K (margin 65536 both stages, cap 30.0): crosses 704/705/708, FAIL @737 rank2 backward 468 MiB.
+K + --pipe-ahead 2 + cap 30.0: FIN25 PASS rc 0 (98/98 ooms=0/retries=0, 7/7 bit-equal, peaks 27.21/27.14);
+  FIN30 FAIL @474 rank3 place() 480 MiB cap buffer, 27.90/1.81 -> NOT PORTABLE, no deploy.
+K + PA2 without cap override was not run (K's FIN30 failure is caused by the margin, not the cap).
+CH128 (KL chunk 128, G policy): crosses 704/705, FAIL @708 growth 416 MiB; shared-step train_kl drift
+  +0.000291% @697, -0.278% @698, +0.814% @701, -2.431% @703 -> REJECTED (>>0.1% near-exact gate).
+G + PA2 + cap 30.0 (10:29 AM CT final trial): crosses 704/705 with 7/7 bit-equal KL, FAIL @708 rank2
+  state_out -> park -> to_host_state -> pin 410 MiB, 26.62 GiB alloc / 3.34 GiB cached / cap 30.0.
+
+Conclusion: no single code artifact + flag set passes FIN25 and FIN30 (FIN40 not reachable with a portable
+candidate). Do not deploy. Escalate the plan-level <=1-deep-trace/rank option for explicit user approval.
