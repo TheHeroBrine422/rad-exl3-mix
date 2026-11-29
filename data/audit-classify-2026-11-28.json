@@ -1,0 +1,107 @@
+{
+ "by_class": {
+  "lead": {
+   "files": 2197,
+   "usable": 312,
+   "turns": 5527,
+   "dups": 42689,
+   "audit_chars": 98567598,
+   "tokens_est": 27379888,
+   "hours_at_2k_s": 3.8,
+   "chars": {
+    "user": 6487448,
+    "assistant": 8086569,
+    "assistant_thinking": 23099534,
+    "assistant_toolargs": 18478609,
+    "tool": 29274669,
+    "system": 13140769
+   }
+  },
+  "mining": {
+   "files": 1596,
+   "usable": 1584,
+   "turns": 827,
+   "dups": 767,
+   "audit_chars": 60686370,
+   "tokens_est": 16857325,
+   "hours_at_2k_s": 2.34,
+   "chars": {
+    "user": 15030132,
+    "assistant": 6589699,
+    "assistant_thinking": 22737309,
+    "assistant_toolargs": 3384755,
+    "tool": 12893588,
+    "system": 50887
+   }
+  },
+  "idea": {
+   "files": 68,
+   "usable": 68,
+   "turns": 36,
+   "dups": 32,
+   "audit_chars": 11170625,
+   "tokens_est": 3102951,
+   "hours_at_2k_s": 0.43,
+   "chars": {
+    "user": 16098,
+    "assistant": 112037,
+    "assistant_thinking": 502761,
+    "assistant_toolargs": 1605193,
+    "tool": 8919111,
+    "system": 15425
+   }
+  },
+  "watchdog": {
+   "files": 2366,
+   "usable": 2338,
+   "turns": 1171,
+   "dups": 1167,
+   "audit_chars": 69998352,
+   "tokens_est": 19443986,
+   "hours_at_2k_s": 2.7,
+   "chars": {
+    "user": 465752,
+    "assistant": 3316679,
+    "assistant_thinking": 16726185,
+    "assistant_toolargs": 11414292,
+    "tool": 37458858,
+    "system": 616586
+   }
+  },
+  "worker": {
+   "files": 551,
+   "usable": 551,
+   "turns": 586,
+   "dups": 151,
+   "audit_chars": 239039179,
+   "tokens_est": 66399771,
+   "hours_at_2k_s": 9.22,
+   "chars": {
+    "user": 750162,
+    "assistant": 4052824,
+    "assistant_thinking": 42163849,
+    "assistant_toolargs": 55214262,
+    "tool": 136530648,
+    "system": 327434
+   }
+  }
+ },
+ "total": {
+  "files": 6778,
+  "usable": 4853,
+  "turns": 8147,
+  "dups": 44806,
+  "audit_chars": 479462124,
+  "tokens_est": 133183923,
+  "hours_at_2k_s": 18.5,
+  "chars": {
+   "user": 22749592,
+   "assistant": 22157808,
+   "assistant_thinking": 105229638,
+   "assistant_toolargs": 90097111,
+   "tool": 225076874,
+   "system": 14151101
+  }
+ },
+ "chars_per_token": 3.6
+}
