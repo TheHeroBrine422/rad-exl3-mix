@@ -1,0 +1,49 @@
+cap-sized growth allocations: 12 (last 3 shown)
+
+=== growth alloc at event 997093: alloc              478.8M addr 237962752 329:to <- 404:update ===
+   997079 free_completed       0.5M addr 392180224 545:<lambda> <- 545:run_half
+   997080 alloc               12.0M addr 391473152 545:<lambda> <- 545:run_half
+   997081 free_requested       3.0M addr 026958336 545:<lambda> <- 545:run_half
+   997082 free_completed       3.0M addr 026958336 545:<lambda> <- 545:run_half
+   997083 alloc                2.0M addr 315023360 545:<lambda> <- 545:run_half
+   997084 free_requested       0.5M addr 456175616 545:<lambda> <- 545:run_half
+   997085 free_completed       0.5M addr 456175616 545:<lambda> <- 545:run_half
+   997086 free_requested      12.0M addr 378890240 545:<lambda> <- 545:run_half
+   997087 free_completed      12.0M addr 378890240 545:<lambda> <- 545:run_half
+   997088 free_requested       2.0M addr 753573376 545:<lambda> <- 545:run_half
+   997089 free_completed       2.0M addr 753573376 545:<lambda> <- 545:run_half
+   997090 segment_alloc      480.0M addr 743376384 329:to <- 404:update
+   997091 alloc              478.8M addr 743376384 329:to <- 404:update
+   997092 segment_alloc      480.0M addr 237962752 329:to <- 404:update
+
+=== growth alloc at event 998536: alloc              478.8M addr 732549120 329:to <- 404:update ===
+   998522 free_completed       0.5M addr 455651328 545:<lambda> <- 545:run_half
+   998523 free_requested       0.5M addr 392180224 545:<lambda> <- 545:run_half
+   998524 free_completed       0.5M addr 392180224 545:<lambda> <- 545:run_half
+   998525 alloc               12.0M addr 679048704 545:<lambda> <- 545:run_half
+   998526 free_requested       3.0M addr 848439808 545:<lambda> <- 545:run_half
+   998527 free_completed       3.0M addr 848439808 545:<lambda> <- 545:run_half
+   998528 alloc                2.0M addr 373647360 545:<lambda> <- 545:run_half
+   998529 free_requested       0.5M addr 456175616 545:<lambda> <- 545:run_half
+   998530 free_completed       0.5M addr 456175616 545:<lambda> <- 545:run_half
+   998531 free_requested      12.0M addr 666465792 545:<lambda> <- 545:run_half
+   998532 free_completed      12.0M addr 666465792 545:<lambda> <- 545:run_half
+   998533 free_requested       2.0M addr 315023360 545:<lambda> <- 545:run_half
+   998534 free_completed       2.0M addr 315023360 545:<lambda> <- 545:run_half
+   998535 segment_alloc      480.0M addr 732549120 329:to <- 404:update
+
+=== growth alloc at event 998538: alloc              478.8M addr 227135488 329:to <- 404:update ===
+   998524 free_completed       0.5M addr 392180224 545:<lambda> <- 545:run_half
+   998525 alloc               12.0M addr 679048704 545:<lambda> <- 545:run_half
+   998526 free_requested       3.0M addr 848439808 545:<lambda> <- 545:run_half
+   998527 free_completed       3.0M addr 848439808 545:<lambda> <- 545:run_half
+   998528 alloc                2.0M addr 373647360 545:<lambda> <- 545:run_half
+   998529 free_requested       0.5M addr 456175616 545:<lambda> <- 545:run_half
+   998530 free_completed       0.5M addr 456175616 545:<lambda> <- 545:run_half
+   998531 free_requested      12.0M addr 666465792 545:<lambda> <- 545:run_half
+   998532 free_completed      12.0M addr 666465792 545:<lambda> <- 545:run_half
+   998533 free_requested       2.0M addr 315023360 545:<lambda> <- 545:run_half
+   998534 free_completed       2.0M addr 315023360 545:<lambda> <- 545:run_half
+   998535 segment_alloc      480.0M addr 732549120 329:to <- 404:update
+   998536 alloc              478.8M addr 732549120 329:to <- 404:update
+   998537 segment_alloc      480.0M addr 227135488 329:to <- 404:update
