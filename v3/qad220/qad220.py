@@ -336,6 +336,9 @@ KV_LADDER = sorted({-(-int(4096 * 2 ** (k / 2)) // 4096) * 4096 for k in range(4
 
 
 KL_KEEP = [False]                # w233 --kl-keep: the head + KL chunks keep their activations (no checkpoint recompute of the head GEMM) in seg_kl
+KL_CHUNK = [int(os.environ.get("W245_KL_CHUNK", "256"))]  # w245: rows per checkpointed KL chunk. 256 is the shipped value;
+                                                           # 128 halves the 242.5 MiB LogsumexpBackward0 temporary at the FIN25 wall
+                                                           # (sum order changes: NEAR-EXACT, never an exact deploy claim)
 KV_FULL = [False]                # w233 --kv-full: a document's KV buffers at its full length from its first segment (no growth copies)
 
 
@@ -639,8 +642,9 @@ def use_ram_embed(stu):
     stu.embed = types.MethodType(embed, stu)
 
 
-def seg_kl(stu, gold, i, a, b, h, ch=256):
+def seg_kl(stu, gold, i, a, b, h, ch=None):
     """w225 (--pipeline): seg_loss's KL sum and rows from the final-norm hidden states h [n, H] of tokens a .. b - 1 of document i"""
+    ch = KL_CHUNK[0] if ch is None else ch
     j, r = gold.scored(i, a, b)
     if len(j) == 0: return torch.zeros((), device=h.device), 0
     dev = h.device
@@ -664,9 +668,10 @@ def tap_mse(tp, tt, jj):
     return ts / len(TAPS)
 
 
-def seg_loss(stu, g, it, a, b, prev, ch=256, per_row=False, tap=None):
+def seg_loss(stu, g, it, a, b, prev, ch=None, per_row=False, tap=None):
     """(KL sum over the segment's rows, rows, next state); per_row: the KL vector (no grad); tap (a TapStore): also
     the T term's sum over the same rows (a 4th value)"""
+    ch = KL_CHUNK[0] if ch is None else ch
     gi, i = it
     gold = g[gi]
     if tap is not None: h, nxt, tp = run_segment(stu, gold.ids(i, a, b), a, prev, taps=TAPS)
