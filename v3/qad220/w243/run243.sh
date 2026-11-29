@@ -21,10 +21,12 @@ if [ ! -e $OUT/state.pt ]; then
   done
 fi
 export MALLOC_MMAP_THRESHOLD_=1048576 MALLOC_TRIM_THRESHOLD_=67108864
+# W243_NO_EVICT_FIT=1 drops the placement-only --evict-fit flag (candidate F); default keeps the original T4 flags.
+EVFIT=(--evict-fit); [ "${W243_NO_EVICT_FIT:-}" = 1 ] && EVFIT=()
 ARGS=(--model $MODEL --level $IN/lv/$SIZE/trunk --chunks @$CHUNKS \
   --calib $CALIB --pools $IN/pools214.json --pool train214 --genmask $IN/genmask --head $IN/lv/$SIZE/head --head-perm $IN/lv/$SIZE/R16.npy --ab $IN/lv/$SIZE/ab.safetensors \
   --budgets 14.8e6 --fixed-eval 20000 --fe-every 12 --monitor 0 --build-lock $BUILD_LOCK --save-every 12 \
-  --lr $LR --V 24 --plan231 /data/q27/w236/plan236.json --pipe-procs --split-layers 32 --state-early --evict-fit --pipe-ahead 4 --state-budget-gb 10.5,9.5 \
+  --lr $LR --V 24 --plan231 /data/q27/w236/plan236.json --pipe-procs --split-layers 32 --state-early "${EVFIT[@]}" --pipe-ahead 4 --state-budget-gb 10.5,9.5 \
   --state-card-gb 5.5,4.5 --card-mem-gb 29.5 --park-pool-gb 16 --pool-strict --a8-int8 --compile-scales --compile-ew --attn-gqa --cap 262144 --snap-at auto \
   --max-steps $MAXS ${W243_EXTRA:-} "$@")
 GRP=(0 1 2 3); PORT=29470; pids=()
