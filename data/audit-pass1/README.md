@@ -19,13 +19,18 @@ digests, cards, timing and this README are committed.
 
 ```bash
 cd /workspace/forks/rad-exl3-mix-auditpass1
-python3 -P xcorp/audit_view.py /workspace/pi-sessions \
+python3 -P xcorp/audit_view.py /workspace/pi-sessions /root/.pi/agent/sessions \
   --out data/audit-pass1/view \
   --target-tokens 100000 --min-tokens 80000 --max-tokens 120000
 ```
 
-No `--session-list`, no `--budget-tokens`: this processes **every** deduped session in the
-manifest (target ~50–55M collapsed prompt tokens, roughly 450–700 chunks at 80–120k tokens).
+**Both roots are required, in that order**: `/workspace/pi-sessions` (archive) and
+`/root/.pi/agent/sessions` (live/current, including subagent sessions not yet archived).
+Roots are enumerated in the order given, sorted within each root; exact-turn dedupe keeps the
+first copy. The manifest records `roots` plus `stats.by_root` (files/turns/chunks/tokens per
+root) and `stats.by_class` — check these before the reviewer run. No `--session-list`, no
+`--budget-tokens`: this processes **every** deduped session in the manifest (target ~50–55M
+collapsed prompt tokens, roughly 450–700 chunks at 80–120k tokens).
 Re-running the command skips finished chunk files and rebuilds the manifest from them;
 outputs are written `.part` then renamed. Expect several minutes on the VM. The priority map
 is `lead/worker = 1`, `idea = 2`, `mining/watchdog = 3`; no session class is excluded.
@@ -37,7 +42,7 @@ Smoke-only flags (NOT for the full pass): `--session-list data/audit-pass1/smoke
 
 ```bash
 cd /workspace/forks/rad-exl3-mix-auditpass1
-python3 -P xcorp/audit_view.py /workspace/pi-sessions \
+python3 -P xcorp/audit_view.py /workspace/pi-sessions /root/.pi/agent/sessions \
   --out data/audit-pass1/view \
   --session-list data/audit-pass1/smoke-sessions.json --budget-tokens 52000
 python3 -P xcorp/audit_review.py \
@@ -86,7 +91,8 @@ STOP / SIGTERM / an actual error pauses the run.
 
 ## Outputs
 
-- `data/audit-pass1/view/manifest.json` — chunk list, priority map, dedupe stats.
+- `data/audit-pass1/view/manifest.json` — root list (in order), chunk list, priority map,
+  dedupe stats with per-root and per-class counts.
 - `data/audit-pass1/view/chunks/<chunk_id>.json` — prompt plus `view_items` with exact refs.
 - `data/audit-pass1/full/results/<chunk_id>.json` — envelope with `cards` and measured `timing`.
   `review_status` is `done` only when `timing.errors` is empty.

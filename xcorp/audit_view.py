@@ -339,8 +339,11 @@ def main():
         files = [p if os.path.isabs(p) else os.path.join(os.getcwd(), p)
                  for p in json.load(open(a.session_list))]
     else:
-        files = [p for root in a.roots for p in glob.glob(f"{root}/**/*.jsonl", recursive=True)]
-        files.sort()
+        # Enumerate roots in the order given (dedupe keeps the first copy of a turn),
+        # sorted within each root for reproducibility. No root is skipped.
+        files = []
+        for root in a.roots:
+            files.extend(sorted(glob.glob(f"{root}/**/*.jsonl", recursive=True)))
 
     os.makedirs(os.path.join(a.out, "chunks"), exist_ok=True)
     seen = set()
@@ -354,13 +357,24 @@ def main():
                                         "session": o["session"], "class": o["class"],
                                         "priority": o["priority"],
                                         "est_tokens": o["est_tokens"],
-                                        "n_items": o["n_items"]}
+                                        "n_items": o["n_items"],
+                                        "root": o.get("root", "unknown")}
         except Exception:
             continue
     chunks = [existing[k] for k in sorted(existing)]
     spent = 0
     stats = collections.Counter()
+    by_root = collections.defaultdict(collections.Counter)
+    by_class = collections.defaultdict(collections.Counter)
     cur = None  # {"lines": [], "tokens": 0, "items": [], "session": ..., "cls": ..., ...}
+
+    def root_for(path):
+        ap = os.path.abspath(path)
+        for r in a.roots:
+            ar = os.path.abspath(r)
+            if os.path.commonpath([ar, ap]) == ar:
+                return r
+        return os.path.dirname(os.path.dirname(path))
 
     def close_chunk():
         nonlocal cur
@@ -383,55 +397,67 @@ def main():
                       cid, cur["session"], cur["cls"], cur["priority"], cur["tokens"]))
         prompt = header + "\n".join(cur["lines"])
         obj = {"chunk_id": cid, "session": cur["session"], "class": cur["cls"],
-               "priority": cur["priority"], "est_tokens": cur["tokens"],
+               "root": cur["root"], "priority": cur["priority"],
+               "est_tokens": cur["tokens"],
                "n_items": len(cur["items"]), "view_items": cur["items"], "prompt": prompt}
         write_json_part(obj, final)
         chunks.append({"chunk_id": cid, "file": "chunks/" + cid + ".json",
                        "session": cur["session"], "class": cur["cls"],
-                       "priority": cur["priority"], "est_tokens": cur["tokens"],
-                       "n_items": len(cur["items"])})
+                       "root": cur["root"], "priority": cur["priority"],
+                       "est_tokens": cur["tokens"], "n_items": len(cur["items"])})
         stats["chunks"] += 1
+        by_root[cur["root"]]["chunks"] += 1
+        by_root[cur["root"]]["est_tokens"] += cur["tokens"]
+        by_class[cur["cls"]]["chunks"] += 1
         cur = None
 
     for path in files:
         if a.budget_tokens and spent >= a.budget_tokens:
             break
-        root = next((r for r in a.roots if os.path.commonpath([os.path.abspath(r), os.path.abspath(path)])
-                     == os.path.abspath(r)), os.path.dirname(os.path.dirname(path)))
+        root = root_for(path)
+        by_root[root]["files"] += 1
         try:
             msgs, refs = render_with_refs(path, root, a.max_tool_chars, pisess)
         except Exception:
             stats["render_fail"] += 1
+            by_root[root]["render_fail"] += 1
             continue
         if not any(m["role"] == "assistant" for m in msgs):
             stats["no_assistant"] += 1
+            by_root[root]["no_assistant"] += 1
             continue
         cls = classify_first_user(path, classifier.classify)
         priority = PRIORITY.get(cls, 3)
         session = os.path.relpath(path, root)
         sid = hashlib.sha256(session.encode()).hexdigest()[:10]
         stats["files_usable"] += 1
+        by_root[root]["files_usable"] += 1
+        by_class[cls]["files_usable"] += 1
         for ti, (tu, tu_r) in enumerate(turns_with_refs(msgs, refs)):
             h = hashlib.sha256(json.dumps(tu, sort_keys=True).encode()).hexdigest()
             if h in seen:
                 stats["turns_dup"] += 1
+                by_root[root]["turns_dup"] += 1
                 continue
             seen.add(h)
             stats["turns"] += 1
+            by_root[root]["turns"] += 1
+            by_class[cls]["turns"] += 1
             items = []
             lines, ntok, _ = item_lines(tu, tu_r, cls, priority, session, items)
             if cur is None:
                 cur = {"id": "a%s-%04d" % (sid, ti), "lines": [], "tokens": 0, "items": [],
-                       "session": session, "cls": cls, "priority": priority}
+                       "session": session, "cls": cls, "priority": priority, "root": root}
             if cur["lines"] and cur["tokens"] + ntok > a.max_tokens:
                 close_chunk()
                 if a.budget_tokens and spent >= a.budget_tokens:
                     break
                 cur = {"id": "a%s-%04d" % (sid, ti), "lines": [], "tokens": 0, "items": [],
-                       "session": session, "cls": cls, "priority": priority}
+                       "session": session, "cls": cls, "priority": priority, "root": root}
             cur["lines"].extend(lines)
             cur["tokens"] += ntok
             cur["items"].extend(items)
+            by_class[cls]["est_tokens"] += ntok
             spent += ntok
             if a.budget_tokens and spent >= a.budget_tokens:
                 close_chunk()
@@ -439,14 +465,19 @@ def main():
         close_chunk()
     if cur is not None:
         close_chunk()
+    manifest_stats = dict(stats)
+    manifest_stats["by_root"] = {r: dict(by_root[r]) for r in a.roots}
+    manifest_stats["by_class"] = {c: dict(by_class[c]) for c in sorted(by_class)}
     manifest = {"generated_by": "xcorp/audit_view.py", "cpt": a.cpt,
+                "roots": a.roots,
                 "target_tokens": [a.min_tokens, a.max_tokens],
                 "dedupe": "sha256(json.dumps(turn, sort_keys=True)) exact-turn, like audit_inventory_dedupe.py",
-                "priority_map": PRIORITY, "stats": dict(stats), "chunks": chunks,
+                "priority_map": PRIORITY, "stats": manifest_stats, "chunks": chunks,
                 "total_est_tokens": sum(c["est_tokens"] for c in chunks)}
     write_json_part(manifest, os.path.join(a.out, "manifest.json"))
-    print(json.dumps({"stats": dict(stats), "chunks": len(chunks),
-                      "total_est_tokens": manifest["total_est_tokens"]}))
+    print(json.dumps({"roots": a.roots, "by_root": manifest_stats["by_root"],
+                      "by_class": manifest_stats["by_class"], "stats": dict(stats),
+                      "chunks": len(chunks), "total_est_tokens": manifest["total_est_tokens"]}))
 
 
 if __name__ == "__main__":
