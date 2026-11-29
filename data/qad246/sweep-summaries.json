@@ -1,0 +1,184 @@
+[
+ {
+  "gap": 0,
+  "last": 1179,
+  "rows": 14800848,
+  "car_gib": 28.3,
+  "max_per_rank": 2,
+  "max_total": 3,
+  "planned_starts": [
+   0,
+   0,
+   127,
+   127,
+   367,
+   370,
+   607,
+   610
+  ],
+  "shares": {
+   "calib": 0.4008,
+   "calibdeep": 0.0497,
+   "tset1": 0.0362,
+   "tset2": 0.1466,
+   "xgap": 0.3522,
+   "xgdeep": 0.0146
+  }
+ },
+ {
+  "gap": 25,
+  "last": 1176,
+  "rows": 14802105,
+  "car_gib": 33.0,
+  "max_per_rank": 1,
+  "max_total": 2,
+  "planned_starts": [
+   0,
+   0,
+   152,
+   152,
+   417,
+   420,
+   682,
+   685
+  ],
+  "shares": {
+   "calib": 0.4007,
+   "calibdeep": 0.0497,
+   "tset1": 0.0365,
+   "tset2": 0.1466,
+   "xgap": 0.352,
+   "xgdeep": 0.0146
+  }
+ },
+ {
+  "gap": 50,
+  "last": 1177,
+  "rows": 14800414,
+  "car_gib": 28.3,
+  "max_per_rank": 1,
+  "max_total": 2,
+  "planned_starts": [
+   0,
+   0,
+   177,
+   177,
+   467,
+   470,
+   757,
+   760
+  ],
+  "shares": {
+   "calib": 0.4008,
+   "calibdeep": 0.0497,
+   "tset1": 0.0361,
+   "tset2": 0.1466,
+   "xgap": 0.3523,
+   "xgdeep": 0.0146
+  }
+ },
+ {
+  "gap": 75,
+  "last": 1174,
+  "rows": 14800411,
+  "car_gib": 26.6,
+  "max_per_rank": 1,
+  "max_total": 2,
+  "planned_starts": [
+   0,
+   0,
+   202,
+   202,
+   517,
+   520,
+   832,
+   835
+  ],
+  "shares": {
+   "calib": 0.4006,
+   "calibdeep": 0.0497,
+   "tset1": 0.0365,
+   "tset2": 0.1466,
+   "xgap": 0.3521,
+   "xgdeep": 0.0146
+  }
+ },
+ {
+  "gap": 90,
+  "last": 1195,
+  "rows": 14802198,
+  "car_gib": 31.3,
+  "max_per_rank": 1,
+  "max_total": 2,
+  "planned_starts": [
+   0,
+   0,
+   217,
+   217,
+   547,
+   550,
+   877,
+   880
+  ],
+  "shares": {
+   "calib": 0.4007,
+   "calibdeep": 0.0497,
+   "tset1": 0.0374,
+   "tset2": 0.1466,
+   "xgap": 0.3511,
+   "xgdeep": 0.0146
+  }
+ },
+ {
+  "gap": 105,
+  "last": 1182,
+  "rows": 14800862,
+  "car_gib": 40.3,
+  "max_per_rank": 1,
+  "max_total": 2,
+  "planned_starts": [
+   0,
+   0,
+   232,
+   232,
+   577,
+   580,
+   922,
+   925
+  ],
+  "shares": {
+   "calib": 0.4008,
+   "calibdeep": 0.0497,
+   "tset1": 0.0362,
+   "tset2": 0.1466,
+   "xgap": 0.3522,
+   "xgdeep": 0.0146
+  }
+ },
+ {
+  "gap": 110,
+  "last": 1179,
+  "rows": 14802425,
+  "car_gib": 38.8,
+  "max_per_rank": 1,
+  "max_total": 2,
+  "planned_starts": [
+   0,
+   0,
+   237,
+   237,
+   587,
+   590,
+   937,
+   940
+  ],
+  "shares": {
+   "calib": 0.4007,
+   "calibdeep": 0.0485,
+   "tset1": 0.0375,
+   "tset2": 0.1466,
+   "xgap": 0.3521,
+   "xgdeep": 0.0146
+  }
+ }
+]

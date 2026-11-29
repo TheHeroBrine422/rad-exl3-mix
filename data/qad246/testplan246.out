@@ -1,0 +1,18 @@
+PASS plan246 builds with max_deep_per_rank=1, trace_hold and share_windows
+PASS at most 1 active deep trace per rank, <= 2 total  [max/rank 1, max/total 2]
+PASS single epoch: no document twice (session history pieces aside)
+PASS no judge / verify / fixed-eval calib doc in the plan
+PASS all 4 traces start (at or after their planned step) and end by the budget step  [planned [0, 40, 80, 120], started [(0, 0), (7, 43), (6, 83), (7, 120)]]
+PASS traces spread over both ranks  [ranks [0, 1]]
+PASS carried bound held
+PASS source shares (rows, traces aside) within 3 points of the targets  [{'calib': 0.3211, 'long': 0.147, 'sess': 0.0944, 'teach': 0.1369, 'traces': 0.3006}]
+corpus 100 documents in 0 s: {"calib": {"docs": 80, "tokens": 581330, "rows": 465181}, "xcs": {"docs": 20, "tokens": 32147, "rows": 32127}}
+chunk list: 1 golden dirs, sha1 26b1027a497e (/tmp/tmpyrg7ato0/xcs .. /tmp/tmpyrg7ato0/xcs)
+fixed eval: 13 qad-pool docs, 21319 rows (first 2048 tokens), held out of training (13 items removed)
+--plan231: 49 cuts branched off 17 session histories
+--plan231 /tmp/tmpyrg7ato0/plan.json: 196 documents in 8 stream queues (single epoch), goldens calib, tset, tses, xgl, trd: {"calib": {"docs": 56, "tokens": 406301, "rows": 325218}, "trd": {"docs": 4, "tokens": 300962, "rows": 300958}, "tses": {"docs": 98, "tokens": 1497450, "rows": 102314}, "tset": {"docs": 27, "tokens": 421746, "rows": 146936}, "xgl": {"docs": 11, "tokens": 158751, "rows": 158740}}
+plan: 235 steps of 8 x 1024 (data 1034166 rows); main to step 205 (1001240 rows), decay from step 159; branches ; order shuffle seed 0 (sha1 e6f46d4b4a66); gen rows to the budget by corpus {"calib": [321488, 0.3211], "trd": [300958, 0.3006], "tses": [94562, 0.0944], "tset": [137026, 0.1369], "xgl": [147206, 0.147]}
+PASS qad220 build_data --plan231: same items and steps  [235 steps, last 205]
+PASS max_deep_per_rank absent: plan246 output byte-identical to plan231 (old plans unchanged)  [12777 vs 12777 bytes]
+
+ALL PASS

@@ -1,0 +1,56 @@
+{
+ "fails": [],
+ "last": 1174,
+ "rows": 14800411,
+ "shares": {
+  "calib": 0.4006,
+  "calibdeep": 0.0497,
+  "tset1": 0.0365,
+  "tset2": 0.1466,
+  "xgap": 0.3521,
+  "xgdeep": 0.0146
+ },
+ "max_share_dev": 0.0003,
+ "deep_rows": 950486,
+ "deep_rows_by_phase": {
+  "xgdeep": [
+   215555,
+   0,
+   0
+  ],
+  "calibdeep": [
+   601247,
+   39726,
+   93958
+  ]
+ },
+ "max_deep_per_rank": 1,
+ "max_deep_total": 2,
+ "trace_band_phase": {
+  "0k+": [
+   177531,
+   0,
+   0
+  ],
+  "64k+": [
+   313898,
+   1785,
+   0
+  ],
+  "128k+": [
+   194645,
+   37941,
+   34404
+  ],
+  "192k+": [
+   130728,
+   0,
+   59554
+  ]
+ },
+ "carried_gib_max": 26.6,
+ "build_data_steps": 1369,
+ "build_data_last": 1174,
+ "trainer": "/data/q27/queue/code/v3/qad220/qad220.py",
+ "plan_sha256": "53d6365112dbfc1d5dca984a917f2871998f42f21402040607735f397b14fc38"
+}

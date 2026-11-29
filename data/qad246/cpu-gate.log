@@ -1,0 +1,21 @@
+PASS same inventory: all sources identical except the deep starts
+PASS same budget, shares, share_windows, bounds, exclusions, fixed_eval
+PASS only the approved scheduling constraint was added
+PASS single epoch: no document twice (branch history pieces aside)
+PASS no judge / verify_v31 / near-duplicate calib doc
+PASS no qad220 fixed-eval calib doc
+PASS all 8 traces start and end before the budget step  [last 1174, starts [0, 0, 225, 239, 527, 534, 849, 859]]
+PASS max_deep_per_rank == 1 and max_deep_total <= 2  [1 / 2]
+PASS the same 950,486 deep gen rows  [950486]
+PASS source shares within 0.5 pp of w236  [max dev 0.0003; {'calib': 0.4006, 'calibdeep': 0.0497, 'tset1': 0.0365, 'tset2': 0.1466, 'xgap': 0.3521, 'xgdeep': 0.0146}]
+PASS rows_to_last within 0.01 % of w236  [14800411 vs 14800829]
+PASS carried state below the w236 smoke peak  [26.6 vs 27.3 GiB]
+corpus 1857 documents in 0 s: {"calib": {"docs": 416, "tokens": 569109, "rows": 510375}, "tr32k": {"docs": 62, "tokens": 477679, "rows": 355741}, "xc8k": {"docs": 1379, "tokens": 1955614, "rows": 1684182}}
+chunk list: 3 golden dirs, sha1 e650ee46b4b5 (/data/q27/w214/gold/xc8k-b2-c0 .. /data/q27/w214/gold/tr32k-b2-c0)
+fixed eval: 22 qad-pool docs, 21090 rows (first 2048 tokens), held out of training (22 items removed)
+--plan231: 1486 cuts branched off 355 session histories
+--plan231 /data/q27/w246/out/plan246.json: 12972 documents in 24 stream queues (single epoch), goldens xg-fin, calib, tset1, tset2: {"calib": {"docs": 4341, "tokens": 8731595, "rows": 6666442}, "tset1": {"docs": 2613, "tokens": 63789909, "rows": 689609}, "tset2": {"docs": 1045, "tokens": 2871180, "rows": 2170047}, "xg-fin": {"docs": 4973, "tokens": 7883983, "rows": 5429048}}
+plan: 1369 steps of 24 x 1024 (data 14955146 rows); main to step 1174 (14800411 rows), decay from step 985; branches ; order shuffle seed 0 (sha1 ff24808da714); gen rows to the budget by corpus {"calib": [6663396, 0.4502], "tset1": [539691, 0.0365], "tset2": [2170047, 0.1466], "xg-fin": [5427277, 0.3667]}
+PASS qad220 build_data --plan231 reproduces the items and every step  [1369 steps, last 1174]
+
+ALL PASS

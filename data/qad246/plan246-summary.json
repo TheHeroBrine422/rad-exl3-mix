@@ -1,0 +1,178 @@
+{
+ "steps": 1369,
+ "last": 1174,
+ "rows_to_last": 14800411,
+ "share_rows": {
+  "calib": 0.4006,
+  "calibdeep": 0.0497,
+  "tset1": 0.0365,
+  "tset2": 0.1466,
+  "xgap": 0.3521,
+  "xgdeep": 0.0146
+ },
+ "step_cost_per_rank": {
+  "mean": 10904.9,
+  "max": 16428.4,
+  "p95": 14565.4,
+  "rank_imbalance_mean": 1.057
+ },
+ "carried_gib_per_rank": {
+  "max": 26.6,
+  "p95": 21.4
+ },
+ "forced_over_bound": 154,
+ "source_exhausted_at_step": {
+  "tset2": 1113,
+  "calib": 1132,
+  "xgap": 1135
+ },
+ "planned_starts": [
+  0,
+  0,
+  202,
+  202,
+  517,
+  520,
+  832,
+  835
+ ],
+ "trace_starts_doc_tokens_stream_step": [
+  [
+   "xg-fin",
+   0,
+   129285,
+   0,
+   0
+  ],
+  [
+   "xg-fin",
+   1,
+   127512,
+   1,
+   0
+  ],
+  [
+   "calib",
+   2651,
+   245120,
+   21,
+   225
+  ],
+  [
+   "calib",
+   2300,
+   248066,
+   10,
+   239
+  ],
+  [
+   "calib",
+   4723,
+   245667,
+   17,
+   527
+  ],
+  [
+   "calib",
+   4029,
+   245199,
+   10,
+   534
+  ],
+  [
+   "calib",
+   1241,
+   245774,
+   7,
+   849
+  ],
+  [
+   "calib",
+   1772,
+   246898,
+   20,
+   859
+  ]
+ ],
+ "trace_ends_by_last": true,
+ "max_deep_per_rank": 1,
+ "max_deep_total": 2,
+ "rows_by_phase": {
+  "xgdeep": [
+   215555,
+   0,
+   0
+  ],
+  "xgap": [
+   4757873,
+   198187,
+   255662
+  ],
+  "calib": [
+   3887969,
+   255459,
+   1785037
+  ],
+  "tset2": [
+   1894456,
+   100279,
+   175312
+  ],
+  "tset1": [
+   483192,
+   14974,
+   41525
+  ],
+  "calibdeep": [
+   601247,
+   39726,
+   93958
+  ]
+ },
+ "phases_rows": [
+  11840000.0,
+  12448000.0
+ ],
+ "trace_rows_by_depth_band_64k_and_phase": {
+  "0k+": [
+   177531,
+   0,
+   0
+  ],
+  "64k+": [
+   313898,
+   1785,
+   0
+  ],
+  "128k+": [
+   194645,
+   37941,
+   34404
+  ],
+  "192k+": [
+   130728,
+   0,
+   59554
+  ]
+ },
+ "unused_entries": {
+  "xgdeep": -6,
+  "calibdeep": -2,
+  "calib": 0,
+  "xgap": 0,
+  "tset1": 24,
+  "tset2": 0
+ },
+ "calib_share_by_phase": [
+  0.379,
+  0.485,
+  0.799
+ ],
+ "wall_proxy_sum_max_rank_cost_to_last": 13506619,
+ "carried_tok_rank_max": 436247,
+ "deepest_20_step_window": {
+  "from_step": 1081,
+  "mean_max_trace_depth": 242213,
+  "cost_max_rank_mean": 15450.1
+ }
+}
