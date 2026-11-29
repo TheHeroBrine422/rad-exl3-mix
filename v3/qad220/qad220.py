@@ -325,11 +325,23 @@ class KVView:
     def to(self, dev, cap=0, pinned=False):
         """a copy on dev in a buffer of max(cap, n) positions (cap 0: just the valid part, the CPU park). w233: pinned (dev = cpu) = into pinned
         memory, asynchronously (the caller records an event); a pinned source copies to a card asynchronously (stream-ordered after the park's D2H)"""
-        sh = list(self.k.shape); sh[2] = max(cap, self.n); dev = torch.device(dev)
-        k = torch.empty(sh, dtype=self.k.dtype, device=dev, pin_memory=pinned); v = torch.empty(sh, dtype=self.v.dtype, device=dev, pin_memory=pinned)
-        nb = pinned or (dev.type == "cuda" and self.k.device.type == "cpu" and self.k.is_pinned())
-        k[:, :, :self.n].copy_(self.k[:, :, :self.n], non_blocking=nb); v[:, :, :self.n].copy_(self.v[:, :, :self.n], non_blocking=nb)
-        return KVView(k, v, self.n)
+        dev = torch.device(dev)
+        def once():
+            sh = list(self.k.shape); sh[2] = max(cap, self.n)
+            k = torch.empty(sh, dtype=self.k.dtype, device=dev, pin_memory=pinned); v = torch.empty(sh, dtype=self.v.dtype, device=dev, pin_memory=pinned)
+            nb = pinned or (dev.type == "cuda" and self.k.device.type == "cpu" and self.k.is_pinned())
+            k[:, :, :self.n].copy_(self.k[:, :, :self.n], non_blocking=nb); v[:, :, :self.n].copy_(self.v[:, :, :self.n], non_blocking=nb)
+            return KVView(k, v, self.n)
+        try:
+            return once()
+        except torch.OutOfMemoryError:
+            # w243: the step-483 growth wall leaves 2.58 GiB cached but in <=222 MiB blocks, so a fresh 440 MiB
+            # segment cannot be reserved under the 29.5 GiB cap. Drop the failed attempt's locals and release
+            # cached blocks (active tensors untouched), then retry once. No arithmetic / data-order change and
+            # no cost on the normal path.
+            if dev.type != "cuda" or not getattr(torch.cuda, "empty_cache", None): raise
+            torch.cuda.empty_cache()
+            return once()
 
 
 KV_LADDER = sorted({-(-int(4096 * 2 ** (k / 2)) // 4096) * 4096 for k in range(40)})   # 4k, 8k, 12k, 16k, 24k, 32k, 48k, 64k, 92k, 128k, 184k, 256k, ..
