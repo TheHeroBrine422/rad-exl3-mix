@@ -35,6 +35,16 @@ and barriers. Not applicable: IQR's LDS transposes, tables and scale-form tricks
 | D3 | **Fused producers:** gate_up's last-arriving block writes silu·up·suh_down already rotated for down | `r4d_gemm_iqr.hip:55-107` | — | later |
 | D4 | Hash dotted with the activation byte broadcast by `v_perm` (sum and product in one `sudot4`), scales through SGPRs | `r4d_gemm_iqr.hip:170-233` | part of IQR's 42 → 30 µs | moot: the hash codebook (#100) was dropped (2026-11-06) |
 
+## exl3r4d mad-codebook support / exl3i+r4d merge (user 11-28; not started)
+
+- exl3r4d supplies the **MoE / expert** kernels needed to use exl3 for experts. exl3i is **dense-only**.
+- User recently found that our provided exl3r4d kernels apparently do **not** support the mad codebook. Another developer
+  already has kernels that mostly fix this; near term, evaluate/adopt those instead of rebuilding from scratch.
+- Long term, likely EXL3-V4: merge exl3i and exl3r4d into one maintained kernel family covering dense and MoE/expert paths.
+  This is not “replace exl3r4d with exl3i” — the MoE/expert path must remain.
+- Validation before adoption: whole-model KLD within 1e-5 plus max per-row diff on dense and routed-expert paths, routing /
+  expert-selection equivalence, and measured prefill + decode. State explicitly whether prefill, decode, both or neither change.
+
 ## Format: the hash codebook (#100) — dropped (user, 2026-11-06)
 
 **Decision (2026-11-06 6:20 PM CST): dropped; `mul1i8` (with the closed-form decode) stays the V3 codebook.** The real
