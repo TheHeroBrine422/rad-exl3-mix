@@ -348,12 +348,10 @@ def kv_room(need, cap):
 
 
 PLACE_BUCKET = 4096                    # w242: placed-state room granularity = the plan's chunk granularity
-PLACE_CAP_MARGIN = 65536              # w243/w245: once a parked state is within this many positions of its document cap, use the full cap.
-                                      # w245: 32768 left a 204,800-position state one 4096 rung short of the cap; the next segment
-                                      # grew it while the earlier segment's KVPrefixView kept the old buffer alive. FIN25 needs the
-                                      # wider margin on BOTH stages (stage 0's growth wall is at step 708), with the cap raised
-                                      # 29.5 -> 30.0 GiB for the stage-0 backward GEMM.
-PLACE_CAP_MARGIN_LAST = 65536         # kept as the explicit last-stage override used by place_room()'s caller
+PLACE_CAP_MARGIN = 32768              # w243: once a parked state is within this many positions of its document cap, use the full cap.
+                                      # w245: the wider 65536 margin fixes FIN25 but fails FIN30 step 474 (many simultaneous
+                                      # cap-size place() buffers); keep w243's value for the portable policy.
+PLACE_CAP_MARGIN_LAST = 32768         # the last stage uses the same margin by default
 
 
 def place_room(need, cap, margin=PLACE_CAP_MARGIN):

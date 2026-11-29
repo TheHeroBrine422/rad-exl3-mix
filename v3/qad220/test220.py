@@ -455,11 +455,10 @@ check("a8 backward (STE): the tied gradient is the group sum of the untied one",
       torch.allclose(qa._parameters["r_t"].grad, qb.r.grad.view(-1, G).sum(1), rtol=1e-5, atol=1e-6 * float(qb.r.grad.abs().max())))
 
 # ---------------------------------------------------------------- w239: attention over the KV buffer in place (KVPrefixView) = the prefix cat, bit for bit
-ns.update(KV_LADDER=sorted({-(-int(4096 * 2 ** (k / 2)) // 4096) * 4096 for k in range(40)}), KV_FULL=[False], KV_CAT=[False], PLACE_BUCKET=4096, PLACE_CAP_MARGIN=65536, PLACE_CAP_MARGIN_LAST=65536)
+ns.update(KV_LADDER=sorted({-(-int(4096 * 2 ** (k / 2)) // 4096) * 4096 for k in range(40)}), KV_FULL=[False], KV_CAT=[False], PLACE_BUCKET=4096, PLACE_CAP_MARGIN=32768, PLACE_CAP_MARGIN_LAST=32768)
 grab("kv_room", "place_room", "storage_alias", classes=("KVView", "KVPrefixView", "SegCacheBuf"))
-check("w245 place_room: both stages' near-cap parked states get the whole cap (no per-layer growth through the last segment)",
-      ns["place_room"](204800, 245120, ns["PLACE_CAP_MARGIN"]) == 245120
-      and ns["place_room"](204800, 245120, ns["PLACE_CAP_MARGIN_LAST"]) == 245120
+check("w243/w245 place_room: only states within 32768 positions of the cap are presized; others keep the 4096 rung",
+      ns["place_room"](220000, 245120) == 245120 and ns["place_room"](204800, 245120) == 204800
       and ns["place_room"](100000, 245120) == 102400 and ns["place_room"](100000, 0) == 102400)
 SegCacheBuf = ns["SegCacheBuf"]
 
