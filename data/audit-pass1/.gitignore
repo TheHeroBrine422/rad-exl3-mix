@@ -1,0 +1,6 @@
+# Derived audit-view text (verbatim retained session text) and runtime markers: local only.
+view/
+*.part
+runner.pid
+STOP
+full-run.log

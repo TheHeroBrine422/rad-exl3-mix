@@ -1,0 +1,177 @@
+{
+ "chunk_id": "a501c5ee7ac-0000",
+ "model": "hy4flash",
+ "pass": 1,
+ "repo_commit_at_launch": "fcac35bdc3b47681e177b601d1e2cfe7b8f77901",
+ "cards": [
+  {
+   "id": "a501c5ee7ac-0000-1",
+   "status": "needs_raw_rereview",
+   "title": "night27 gen.u8 dependency omitted from final report",
+   "claim": "The extractor reviewed an unconfirmed dependency for the 27B gen-mask collection: gen.u8 must be present beside the calibration golden on iceman, but the final report omits it and lists only the K3 rule mismatch and LSA model-label issue.",
+   "mechanism": "The 27B collection was switched to YAQA_GENMASK=1. If gen.u8 is missing or the sync check does not actually enforce its presence beside the calibration golden, the trustworthiness of the 27B collection and H_out estimator is affected. The reviewed note also says iceman had been unreachable since 11-02, which bears on whether the dependency can be confirmed.",
+   "missed_why": "The item was classified as an operational detail and as a BACKLOG item to confirm, then dropped from the final report. The extractor explicitly noted it could not confirm the file from the log, but did not promote that unresolved verification as a report item.",
+   "better_option": "Promote an explicit verification/BLOCKED item: confirm gen.u8 is beside the calibration golden on iceman once reachable, verify the sync script fails on a missing gen.u8, and record the dependency in the night27/BACKLOG entry before citing the 27B gen-mask collection as valid.",
+   "evidence": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[0].thinking:chars=0-8750",
+     "kind": "thinking",
+     "quote": "the new gen.u8 presence check is an operational detail"
+    },
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[0].thinking:chars=0-8750",
+     "kind": "thinking",
+     "quote": "tracked as a BACKLOG item to confirm on iceman"
+    },
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[0].thinking:chars=0-8750",
+     "kind": "thinking",
+     "quote": "can't confirm from the log that it's actually present on iceman"
+    }
+   ],
+   "raw_refs_needed": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L5:ev=5b845f37:field=message.content:chars=0-29897",
+     "why": "The chunk902 attachment containing the night27 script/log lines is collapsed; retained text only contains the extractor's summary.",
+     "what_to_check": "Find exact lines mentioning gen.u8, calibration golden, iceman unreachability, and the sync/gen-mask check. Determine whether raw evidence already confirms gen.u8 presence or whether the check is untested.",
+     "priority": "high"
+    }
+   ],
+   "value": 7,
+   "effort": 3,
+   "confidence": 0.8,
+   "tags": [
+    "night27",
+    "gen.u8",
+    "27B",
+    "dependency",
+    "untested_risk"
+   ]
+  },
+  {
+   "id": "a501c5ee7ac-0000-2",
+   "status": "needs_raw_rereview",
+   "title": "Possible wrong-slice c23 timing not promoted",
+   "claim": "The extractor noticed that a 22.9-minute timing for 1,024 sequences looked inconsistent with roughly 21 hours expected for 2,048 sequences and suspected 'c23' referred to the 0.8B layers 22/23 gate test, not a 27B run. This was not included in the final report.",
+   "mechanism": "A wrong-slice bench could make a 0.8B layer-gate test look like 27B collection timing. Planning from that timing would badly understate 27B collection cost and could contaminate bench tables or queue estimates.",
+   "missed_why": "The extractor treated the ambiguity as unclear from one line and dropped it while narrowing the report to two items; no raw verification request or annotation was carried into the deliverable.",
+   "better_option": "Reread the raw c23 line, identify whether it is a 0.8B layers 22/23 gate test or a 27B collection, then annotate the bench/report as non-27B if it is the former or reconcile throughput math if it is the latter.",
+   "evidence": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[0].thinking:chars=0-8750",
+     "kind": "thinking",
+     "quote": "22.9 minutes looks much faster than the roughly 21 hours"
+    },
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[0].thinking:chars=0-8750",
+     "kind": "thinking",
+     "quote": "\"c23\" label more likely points to the 0.8B layers 22/23 gate test"
+    }
+   ],
+   "raw_refs_needed": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L5:ev=5b845f37:field=message.content:chars=0-29897",
+     "why": "The exact c23 timing line is in the collapsed chunk902 attachment, not retained in the audit view.",
+     "what_to_check": "Locate all occurrences of c23, 22.9 minutes, 1,024 sequences, 2,048 sequences, and 21 hours; identify the exact run label and whether the timing belongs to 0.8B layers 22/23 or 27B.",
+     "priority": "medium"
+    }
+   ],
+   "value": 6,
+   "effort": 3,
+   "confidence": 0.6,
+   "tags": [
+    "bench_slice",
+    "c23",
+    "timing",
+    "mislabel",
+    "27B"
+   ]
+  },
+  {
+   "id": "a501c5ee7ac-0000-3",
+   "status": "needs_raw_rereview",
+   "title": "INDEX K3 every-seed summary mismatch left as a thinking note",
+   "claim": "The extractor found that the INDEX summary calling K3 '0.979 (every seed)' does not hold up against seed 0 at 0.987 and the ≤0.985 every-seed rule, but the final report only proposes restating the LOG verdict and does not surface a concrete INDEX/doc correction.",
+   "mechanism": "Durable docs would continue to overstate K3 compliance. Future work may cite the INDEX phrase as evidence of a clean every-seed pass even though the retained numbers show seed 0 above the bar.",
+   "missed_why": "The issue was folded into the broader K3 conflict item and the final next step names the LOG but not the INDEX summary. The extractor did not turn the specific doc-level overclaim into a separate promoted fix.",
+   "better_option": "Add a doc fix alongside the LOG verdict change: update INDEX to state the K3 mean with seed-level values, mark seed 0 as above the stated bar, and avoid 'every seed' wording unless additional seeds are run and pass.",
+   "evidence": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[0].thinking:chars=0-8750",
+     "kind": "thinking",
+     "quote": "INDEX summary calling K3 \"0.979 (every seed)\" doesn't hold up"
+    },
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[1].text:chars=0-2325",
+     "kind": "assistant",
+     "quote": "write the verdict as \"PASS at K2; K3 borderline on seed 0\" in the LOG"
+    }
+   ],
+   "raw_refs_needed": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L5:ev=5b845f37:field=message.content:chars=0-29897",
+     "why": "The raw INDEX and LOG text are in the collapsed chunk902 attachment; retained text only has the extractor's paraphrase.",
+     "what_to_check": "Find the exact INDEX entry containing '0.979' and 'every seed', plus the LOG #83-02 rule and PASS verdict. Verify whether INDEX needs a separate correction beyond the LOG restatement.",
+     "priority": "medium"
+    }
+   ],
+   "value": 5,
+   "effort": 2,
+   "confidence": 0.7,
+   "tags": [
+    "INDEX",
+    "LOG",
+    "K3",
+    "doc_consistency",
+    "genmask"
+   ]
+  },
+  {
+   "id": "a501c5ee7ac-0000-4",
+   "status": "candidate",
+   "title": "Final extractor report truncated after LSA next step",
+   "claim": "The delivered report is corrupted/truncated immediately after starting the LSA cost/next step line, leaving the second finding incomplete and not reliably actionable.",
+   "mechanism": "The LSA model-label assumption needs a complete verification step before it can be promoted into V4 planning docs. The corrupted tail obscures the intended action and mixes in repeated garbage text, making the mined item unsafe to cite as a clean extractor output.",
+   "missed_why": "The generation degraded into repeated corruption/truncation text after 'with' and did not provide a clean close, summary line, or complete next step.",
+   "better_option": "Regenerate the report and finish the LSA next step explicitly: read the paper's model section and experiment setup, verify whether the speedups were measured on Qwen3.8-27B or GLM-5.3-Flash, and add a BACKLOG/V4 note if the numbers cannot transfer.",
+   "evidence": [
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[1].text:chars=0-2325",
+     "kind": "assistant",
+     "quote": "read the model section and experiment setup"
+    },
+    {
+     "ref": "--tmp--/2026-11-05T11-13-23-838Z_01a1ab69-db7d-725d-af11-c717b30c50fa.jsonl:L6:ev=eaa61435:field=message.content[1].text:chars=0-2325",
+     "kind": "assistant",
+     "quote": "The final answer is corrupted/truncated."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 1,
+   "confidence": 9,
+   "tags": [
+    "deliverable_quality",
+    "truncated_output",
+    "LSA",
+    "V4"
+   ]
+  }
+ ],
+ "timing": {
+  "prompt_tokens_est": 4350,
+  "prompt_tokens_api": 4224,
+  "completion_tokens_api": 9766,
+  "completion_tokens_est": 10941,
+  "ttft_ms": 5135.8,
+  "prefill_tok_s": 822.5,
+  "decode_tok_s": 68.9,
+  "wall_ms": 146873.1,
+  "errors": [],
+  "token_source": "api",
+  "api_model": "hy4flash",
+  "thinking_level": "max",
+  "thinking_chars": 30633,
+  "completion_chars": 8752
+ }
+}
