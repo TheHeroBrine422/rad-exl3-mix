@@ -20,7 +20,7 @@ digests, cards, timing and this README are committed.
 ```bash
 cd /workspace/forks/rad-exl3-mix-auditpass1
 python3 -P xcorp/audit_view.py /workspace/pi-sessions /root/.pi/agent/sessions \
-  --out data/audit-pass1/view \
+  --out data/audit-pass1/view-full4 \
   --target-tokens 100000 --min-tokens 80000 --max-tokens 120000
 ```
 
@@ -28,9 +28,13 @@ python3 -P xcorp/audit_view.py /workspace/pi-sessions /root/.pi/agent/sessions \
 `/root/.pi/agent/sessions` (live/current, including subagent sessions not yet archived).
 Roots are enumerated in the order given, sorted within each root; exact-turn dedupe keeps the
 first copy. The manifest records `roots` plus `stats.by_root` (files/turns/chunks/tokens per
-root) and `stats.by_class` — check these before the reviewer run. No `--session-list`, no
-`--budget-tokens`: this processes **every** deduped session in the manifest (target ~50–55M
-collapsed prompt tokens, roughly 450–700 chunks at 80–120k tokens).
+root), `stats.by_class`, per-chunk `roots`/`sessions`, and unique `v1-cNNNNNN` IDs — check these
+before the reviewer run. Use a **fresh** `--out` dir for a full rebuild (e.g. `view-full4`):
+stale chunk IDs in an older dir are skipped on restart by design. No `--session-list`, no
+`--budget-tokens`: this processes **every** deduped session in the manifest. Measured on a
+fresh two-root build in `view-full4` on 2026-11-15: **97.45M estimated prompt tokens / 840
+chunks**, median 117.8k, max 118,071, **zero chunks >120k**; 15 tail chunks are <80k where a
+class/priority buffer ends. Live session roots keep growing, so rebuild fresh before launch. The design's earlier 50–55M estimate undercounted tool digests (8 key lines each).
 Re-running the command skips finished chunk files and rebuilds the manifest from them;
 outputs are written `.part` then renamed. Expect several minutes on the VM. The priority map
 is `lead/worker = 1`, `idea = 2`, `mining/watchdog = 3`; no session class is excluded.
@@ -55,7 +59,7 @@ python3 -P xcorp/audit_review.py \
 ```bash
 cd /workspace/forks/rad-exl3-mix-auditpass1
 python3 -P xcorp/audit_review.py \
-  --view-dir data/audit-pass1/view --out data/audit-pass1/full \
+  --view-dir data/audit-pass1/view-full4 --out data/audit-pass1/full \
   --concurrency 4 --timeout 900 \
   > data/audit-pass1/full-run.log 2>&1
 ```
@@ -79,7 +83,7 @@ To run it detached, wrap that exact command in `setsid nohup bash -c '...' < /de
 rm -f data/audit-pass1/full/STOP
 cd /workspace/forks/rad-exl3-mix-auditpass1
 python3 -P xcorp/audit_review.py \
-  --view-dir data/audit-pass1/view --out data/audit-pass1/full \
+  --view-dir data/audit-pass1/view-full4 --out data/audit-pass1/full \
   --concurrency 4 --timeout 900 \
   >> data/audit-pass1/full-run.log 2>&1
 ```
@@ -91,9 +95,9 @@ STOP / SIGTERM / an actual error pauses the run.
 
 ## Outputs
 
-- `data/audit-pass1/view/manifest.json` — root list (in order), chunk list, priority map,
-  dedupe stats with per-root and per-class counts.
-- `data/audit-pass1/view/chunks/<chunk_id>.json` — prompt plus `view_items` with exact refs.
+- `data/audit-pass1/view-full4/manifest.json` — root list (in order), chunk list, priority
+  map, dedupe stats with per-root and per-class counts.
+- `data/audit-pass1/view-full4/chunks/<chunk_id>.json` — prompt plus `view_items` with exact refs.
 - `data/audit-pass1/full/results/<chunk_id>.json` — envelope with `cards` and measured `timing`.
   `review_status` is `done` only when `timing.errors` is empty.
 - `data/audit-pass1/full/cards.jsonl` — all cards with chunk/model/commit metadata; regenerated

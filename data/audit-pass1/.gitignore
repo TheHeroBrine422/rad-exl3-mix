@@ -1,5 +1,9 @@
 # Derived audit-view text (verbatim retained session text) and runtime markers: local only.
 view/
+view-full*/
+huge*-*/
+smokev2-*/
+*-build.log
 *.part
 runner.pid
 STOP

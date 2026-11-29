@@ -246,57 +246,112 @@ def classify_first_user(path, classify_fn):
 PRIORITY = {"lead": 1, "worker": 1, "idea": 2, "mining": 3, "watchdog": 3}
 
 
-def item_lines(tu, tu_r, cls, priority, session, digest_items):
-    """Render one deduped turn into audit-view lines; return (lines, est_tokens, n_items)."""
-    lines = []
+def make_unit(kind, lines, items, cls, priority, session, ref):
+    return {"kind": kind, "lines": lines, "tokens": math.ceil(len("\n".join(lines)) / 3.6),
+            "items": items, "cls": cls, "priority": priority, "session": session, "ref": ref}
+
+
+def _item(kind, ref, text, session):
+    return {"kind": kind, "ref": ref, "chars": len(text), "session": session,
+            "sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()}
+
+
+def turn_units(tu, tu_r, cls, priority, session):
+    """Render one deduped turn into packable blocks; every verbatim line appears once."""
+    units = []
     for m, r in zip(tu, tu_r):
         role = m["role"]
         content = m.get("content") or ""
         if isinstance(content, list):
             content = "".join(str(x) for x in content)
         if role == "user":
-            for x in r["items"]:
-                lines.append("[USER ref=%s class=%s priority=%d]" % (x["ref"], cls, priority))
-            lines.append(content)
-            lines.append("[/USER]")
-            digest_items.append({"kind": "user", "ref": r["items"][0]["ref"],
-                                 "chars": len(content), "session": session})
+            refs = [x["ref"] for x in r["items"]]
+            lines = ["[USER ref=%s class=%s priority=%d]" % (x, cls, priority) for x in refs]
+            units.append(make_unit("user", lines + [content, "[/USER]"],
+                                   [_item("user", refs[0], content, session)],
+                                   cls, priority, session, refs[0]))
         elif role == "assistant":
             th = m.get("reasoning_content") or ""
             if th:
-                for x in r["items"]["thinking"]:
-                    lines.append("[THINKING ref=%s]" % x["ref"])
-                lines.append(th)
-                lines.append("[/THINKING]")
-                digest_items.append({"kind": "thinking", "ref": r["items"]["thinking"][0]["ref"],
-                                     "chars": len(th), "session": session})
+                refs = [x["ref"] for x in r["items"]["thinking"]]
+                lines = ["[THINKING ref=%s]" % x for x in refs]
+                units.append(make_unit("thinking", lines + [th, "[/THINKING]"],
+                                       [_item("thinking", refs[0], th, session)],
+                                       cls, priority, session, refs[0]))
             if content:
-                for x in r["items"]["text"]:
-                    lines.append("[ASSISTANT_FINAL ref=%s]" % x["ref"])
-                lines.append(content)
-                lines.append("[/ASSISTANT_FINAL]")
-                digest_items.append({"kind": "assistant", "ref": r["items"]["text"][0]["ref"],
-                                     "chars": len(content), "session": session})
+                refs = [x["ref"] for x in r["items"]["text"]]
+                lines = ["[ASSISTANT_FINAL ref=%s]" % x for x in refs]
+                units.append(make_unit("assistant", lines + [content, "[/ASSISTANT_FINAL]"],
+                                       [_item("assistant", refs[0], content, session)],
+                                       cls, priority, session, refs[0]))
             for c in r["items"]["tool_calls"]:
-                lines.append("[TOOL_DIGEST kind=call ref=%s]" % c["ref"]["ref"])
-                lines.append(c["digest"])
-                lines.append("[/TOOL_DIGEST]")
-                digest_items.append({"kind": "tool_digest", "ref": c["ref"]["ref"],
-                                     "chars": len(c["digest"]), "session": session})
+                ref = c["ref"]["ref"]
+                lines = ["[TOOL_DIGEST kind=call ref=%s]" % ref, c["digest"], "[/TOOL_DIGEST]"]
+                units.append(make_unit("tool_digest", lines,
+                                       [_item("tool_digest", ref, c["digest"], session)],
+                                       cls, priority, session, ref))
         elif role == "tool":
             c = r["items"][0]
-            lines.append("[TOOL_DIGEST kind=result ref=%s]" % c["ref"]["ref"])
-            lines.append(c["digest"])
-            lines.append("[/TOOL_DIGEST]")
-            digest_items.append({"kind": "tool_digest", "ref": c["ref"]["ref"],
-                                 "chars": len(c["digest"]), "session": session})
+            ref = c["ref"]["ref"]
+            lines = ["[TOOL_DIGEST kind=result ref=%s]" % ref, c["digest"], "[/TOOL_DIGEST]"]
+            units.append(make_unit("tool_digest", lines,
+                                   [_item("tool_digest", ref, c["digest"], session)],
+                                   cls, priority, session, ref))
         elif role == "system":
-            for x in r["items"]:
-                lines.append("[SYSTEM ref=%s]" % x["ref"])
-            lines.append(content)
-            lines.append("[/SYSTEM]")
-    body = "\n".join(lines)
-    return lines, math.ceil(len(body) / 3.6), len(lines)
+            refs = [x["ref"] for x in r["items"]]
+            lines = ["[SYSTEM ref=%s]" % x for x in refs]
+            units.append(make_unit("system", lines + [content, "[/SYSTEM]"],
+                                   [_item("system", refs[0], content, session)],
+                                   cls, priority, session, refs[0]))
+    return units
+
+
+def split_unit(unit, budget, cpt):
+    """Split one oversized unit on line boundaries (or char slices within one line).
+
+    All retained text lines are preserved in order; each segment repeats the exact raw ref
+    and labels its retained-text char span. Segment estimates stay below `budget`.
+    """
+    if unit["tokens"] <= budget:
+        return [unit]
+    # A verbatim text block is stored as one string containing newlines. Expand it first
+    # so segment boundaries never add or remove a newline inside the retained text.
+    lines = []
+    for line in unit["lines"]:
+        lines.extend(line.split("\n") if "\n" in line else [line])
+    total = sum(len(x) + 1 for x in lines)
+    segments, cur, cur_tok, pos, start, n = [], [], 0, 0, 0, 0
+
+    def emit(chunk_lines, a, b):
+        nonlocal n
+        n += 1
+        hdr = "[SEGMENT %d ref=%s retained_chars=%d-%d of %d]" % (n, unit["ref"], a, b, total)
+        seg_lines = [hdr] + chunk_lines
+        items = [dict(it, chars=max(1, min(it["chars"], b - a)), segment=n) for it in unit["items"]]
+        segments.append(dict(unit, lines=seg_lines,
+                             tokens=math.ceil(len("\n".join(seg_lines)) / cpt),
+                             items=items, segment=n))
+
+    for line in lines:
+        ltok = math.ceil(len(line) / cpt)
+        if cur and cur_tok + ltok > budget:
+            emit(cur, start, pos)
+            cur, cur_tok, start = [], 0, pos
+        while ltok > budget:  # a single verbatim line larger than a whole chunk
+            if cur:
+                emit(cur, start, pos)
+                cur, cur_tok, start = [], 0, pos
+            room = max(1, int((budget - 100) * cpt))
+            piece, line = line[:room], line[room:]
+            emit([piece], pos, pos + len(piece))
+            pos += len(piece)
+            ltok = math.ceil(len(line) / cpt)
+        cur.append(line)
+        cur_tok += ltok
+        pos += len(line) + 1
+    if cur:
+        emit(cur, start, pos)
+    return segments
 
 
 def write_json_part(obj, final):
@@ -349,9 +404,13 @@ def main():
     seen = set()
     # Restart: reconstruct the manifest from finished chunk files; never clobber it.
     existing = {}
+    existing_signatures = {}
     for fp in glob.glob(os.path.join(a.out, "chunks", "*.json")):
         try:
             o = json.load(open(fp))
+            existing_signatures[o["chunk_id"]] = (
+                o["class"], o["priority"],
+                tuple(it["ref"] for it in o.get("view_items", [])))
             existing[o["chunk_id"]] = {"chunk_id": o["chunk_id"],
                                         "file": "chunks/" + os.path.basename(fp),
                                         "session": o["session"], "class": o["class"],
@@ -362,11 +421,22 @@ def main():
         except Exception:
             continue
     chunks = [existing[k] for k in sorted(existing)]
+    # Restart skip must be by content signature, not only by id: packing regenerates the
+    # same (class, priority, ordered refs) even though sequential ids would be new.
+    existing_sig = set(sig for sig in (existing_signatures.get(k) for k in existing) if sig)
     spent = 0
     stats = collections.Counter()
     by_root = collections.defaultdict(collections.Counter)
     by_class = collections.defaultdict(collections.Counter)
-    cur = None  # {"lines": [], "tokens": 0, "items": [], "session": ..., "cls": ..., ...}
+    # Reserve room for the chunk header + segment headers so prompt est stays <= max_tokens.
+    budget = max(1000, a.max_tokens - 2000)
+    seq = 0
+    for k in existing:
+        mm = re.match(r"v1-c(\d+)$", k)
+        if mm:
+            seq = max(seq, int(mm.group(1)))
+    buffers = {}  # (class, priority) -> chunk being packed across sessions
+    stop_build = False
 
     def root_for(path):
         ap = os.path.abspath(path)
@@ -376,43 +446,59 @@ def main():
                 return r
         return os.path.dirname(os.path.dirname(path))
 
-    def close_chunk():
-        nonlocal cur
-        if cur is None:
+    def new_chunk(key):
+        nonlocal seq
+        seq += 1
+        cls, priority = key
+        return {"id": "v1-c%06d" % seq, "lines": [], "tokens": 0, "items": [],
+                "cls": cls, "priority": priority, "sessions": [], "roots": [],
+                "root_tokens": collections.Counter(), "last_session": None}
+
+    def close_chunk(cur):
+        if cur is None or not cur["lines"]:
             return
+        sig = (cur["cls"], cur["priority"], tuple(it["ref"] for it in cur["items"]))
+        if sig in existing_sig:
+            stats["chunks_skipped"] += 1
+            return
+        existing_sig.add(sig)
         cid = cur["id"]
         final = os.path.join(a.out, "chunks", cid + ".json")
         if os.path.exists(final):
             try:
                 json.load(open(final))
                 stats["chunks_skipped"] += 1
-                cur = None
                 return
             except Exception:
                 pass
-        header = ("=== AUDIT VIEW chunk=%s session=%s class=%s priority=%d est_tokens=%d ===\n"
+        header = ("=== AUDIT VIEW chunk=%s sessions=%d roots=%s class=%s priority=%d est_tokens=%d ===\n"
                   "Rule: report MISSED IMPROVEMENTS only. Never infer intent/sabotage. "
                   "If a finding depends on collapsed tool output, mark needs_raw_rereview "
                   "and give an exact raw pointer; do not guess.\n" % (
-                      cid, cur["session"], cur["cls"], cur["priority"], cur["tokens"]))
+                      cid, len(cur["sessions"]), ",".join(cur["roots"]),
+                      cur["cls"], cur["priority"], cur["tokens"]))
         prompt = header + "\n".join(cur["lines"])
-        obj = {"chunk_id": cid, "session": cur["session"], "class": cur["cls"],
-               "root": cur["root"], "priority": cur["priority"],
-               "est_tokens": cur["tokens"],
-               "n_items": len(cur["items"]), "view_items": cur["items"], "prompt": prompt}
+        etok = math.ceil(len(prompt) / a.cpt)
+        obj = {"chunk_id": cid, "session": cur["sessions"][0],
+               "sessions": cur["sessions"],
+               "root": cur["roots"][0] if len(cur["roots"]) == 1 else "mixed",
+               "roots": cur["roots"], "class": cur["cls"], "priority": cur["priority"],
+               "est_tokens": etok, "n_items": len(cur["items"]),
+               "view_items": cur["items"], "prompt": prompt}
         write_json_part(obj, final)
         chunks.append({"chunk_id": cid, "file": "chunks/" + cid + ".json",
-                       "session": cur["session"], "class": cur["cls"],
-                       "root": cur["root"], "priority": cur["priority"],
-                       "est_tokens": cur["tokens"], "n_items": len(cur["items"])})
+                       "session": obj["session"], "class": cur["cls"],
+                       "root": obj["root"], "priority": cur["priority"],
+                       "est_tokens": etok, "n_items": len(cur["items"])})
         stats["chunks"] += 1
-        by_root[cur["root"]]["chunks"] += 1
-        by_root[cur["root"]]["est_tokens"] += cur["tokens"]
+        for rt in cur["roots"]:
+            by_root[rt]["chunks"] += 1
+        for rt, val in cur["root_tokens"].items():
+            by_root[rt]["est_tokens"] += val
         by_class[cur["cls"]]["chunks"] += 1
-        cur = None
 
     for path in files:
-        if a.budget_tokens and spent >= a.budget_tokens:
+        if stop_build:
             break
         root = root_for(path)
         by_root[root]["files"] += 1
@@ -429,11 +515,10 @@ def main():
         cls = classify_first_user(path, classifier.classify)
         priority = PRIORITY.get(cls, 3)
         session = os.path.relpath(path, root)
-        sid = hashlib.sha256(session.encode()).hexdigest()[:10]
         stats["files_usable"] += 1
         by_root[root]["files_usable"] += 1
         by_class[cls]["files_usable"] += 1
-        for ti, (tu, tu_r) in enumerate(turns_with_refs(msgs, refs)):
+        for tu, tu_r in turns_with_refs(msgs, refs):
             h = hashlib.sha256(json.dumps(tu, sort_keys=True).encode()).hexdigest()
             if h in seen:
                 stats["turns_dup"] += 1
@@ -443,33 +528,50 @@ def main():
             stats["turns"] += 1
             by_root[root]["turns"] += 1
             by_class[cls]["turns"] += 1
-            items = []
-            lines, ntok, _ = item_lines(tu, tu_r, cls, priority, session, items)
-            if cur is None:
-                cur = {"id": "a%s-%04d" % (sid, ti), "lines": [], "tokens": 0, "items": [],
-                       "session": session, "cls": cls, "priority": priority, "root": root}
-            if cur["lines"] and cur["tokens"] + ntok > a.max_tokens:
-                close_chunk()
-                if a.budget_tokens and spent >= a.budget_tokens:
+            for unit in turn_units(tu, tu_r, cls, priority, session):
+                for seg in split_unit(unit, budget, a.cpt):
+                    key = (cls, priority)
+                    cur = buffers.get(key)
+                    if cur is None:
+                        cur = new_chunk(key)
+                        buffers[key] = cur
+                    if cur["lines"] and cur["tokens"] + seg["tokens"] > budget:
+                        close_chunk(cur)
+                        cur = new_chunk(key)
+                        buffers[key] = cur
+                    cur["lines"].extend(seg["lines"])
+                    cur["tokens"] += seg["tokens"]
+                    cur["items"].extend(seg["items"])
+                    stats["thinking_items"] += sum(1 for it in seg["items"] if it["kind"] == "thinking")
+                    stats["tool_items"] += sum(1 for it in seg["items"] if it["kind"] == "tool_digest")
+                    by_class[cls]["est_tokens"] += seg["tokens"]
+                    if cur["last_session"] != session:
+                        cur["sessions"].append(session)
+                        cur["last_session"] = session
+                    if root not in cur["roots"]:
+                        cur["roots"].append(root)
+                    cur["root_tokens"][root] += seg["tokens"]
+                    spent += seg["tokens"]
+                    if a.budget_tokens and spent >= a.budget_tokens:
+                        for k in list(buffers):
+                            close_chunk(buffers[k])
+                            del buffers[k]
+                        stop_build = True
+                        break
+                if stop_build:
                     break
-                cur = {"id": "a%s-%04d" % (sid, ti), "lines": [], "tokens": 0, "items": [],
-                       "session": session, "cls": cls, "priority": priority, "root": root}
-            cur["lines"].extend(lines)
-            cur["tokens"] += ntok
-            cur["items"].extend(items)
-            by_class[cls]["est_tokens"] += ntok
-            spent += ntok
-            if a.budget_tokens and spent >= a.budget_tokens:
-                close_chunk()
+            if stop_build:
                 break
-        close_chunk()
-    if cur is not None:
-        close_chunk()
+    for k in list(buffers):
+        close_chunk(buffers[k])
+        del buffers[k]
     manifest_stats = dict(stats)
     manifest_stats["by_root"] = {r: dict(by_root[r]) for r in a.roots}
     manifest_stats["by_class"] = {c: dict(by_class[c]) for c in sorted(by_class)}
     manifest = {"generated_by": "xcorp/audit_view.py", "cpt": a.cpt,
                 "roots": a.roots,
+                "chunking": "packed across sessions within (class, priority); oversized units split "
+                             "at line boundaries with exact raw refs; prompt est <= max_tokens",
                 "target_tokens": [a.min_tokens, a.max_tokens],
                 "dedupe": "sha256(json.dumps(turn, sort_keys=True)) exact-turn, like audit_inventory_dedupe.py",
                 "priority_map": PRIORITY, "stats": manifest_stats, "chunks": chunks,
