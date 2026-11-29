@@ -956,8 +956,9 @@ quality metric.** User's reasoning (theoretical, not verified — poke holes):
 - **exl3r4d mad-codebook support / exl3i+r4d kernel merge (user 11-28; not started).** User recently found that the exl3r4d kernels
   we provided apparently do **not** support the mad codebook. exl3r4d provides the **MoE / expert** kernels needed to use exl3 for
   experts; exl3i is **dense-only**. Another developer already has kernels that mostly fix this; near term, evaluate/adopt those
-  kernels instead of rebuilding from scratch. Long term, likely for EXL3-V4, merge the exl3i and exl3r4d paths into one maintained
-  kernel family covering dense and MoE/expert decode+prefill, not replace the MoE path with dense-only code. Any adoption needs the
+  kernels instead of rebuilding from scratch. Long term, merge the exl3i and exl3r4d paths into one maintained kernel family
+  covering dense and MoE/expert decode+prefill, regardless of whether V4 happens; if V4 happens, do it there because there is no
+  reason to keep two paths then. This is not replacing the MoE path with dense-only code. Any adoption needs the
   usual equivalence check (whole-model KLD within 1e-5 plus max per-row diff) and prefill/decode timing; report whether prefill,
   decode, both or neither change.
 
