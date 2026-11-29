@@ -392,7 +392,17 @@ class SegCacheBuf(SegCache):
     def __init__(self, prev=None, cap=0, share=False):
         super().__init__(prev if share and prev is not None else dict(prev) if prev else None); self.cap = cap    # w231 share: grow in the caller's dict (the old buffer is freed at once)
     room0 = 0                                                # w231: a minimum capacity (prefix_state presizes to the rebuilt prefix + a segment: no growth copies)
-    def room(self, need): return max(kv_room(need, self.cap), min(self.room0, self.cap) if self.cap else self.room0)
+    def room(self, need):
+        """w243: bucket growth to the same 4096 granularity as place_room, instead of the sqrt(2) ladder clamped
+        to the document cap. A placed buffer filled at n+Q grew to the *whole* document (480 MiB per K/V tensor at
+        245,120 positions) at the very next segment, for every attention layer of the document at once; the cap-size
+        buffers accumulated until the allocator (2.58 GiB cached, largest block 222 MiB) could not serve another
+        one. The 4096 bucket keeps a handful of recurring sizes for allocator reuse and only raises capacity to
+        what the segment actually needs. Accounting (proj_bytes) is untouched."""
+        if KV_FULL[0] and self.cap: return max(need, self.cap)
+        b = -(-int(need) // PLACE_BUCKET) * PLACE_BUCKET
+        if self.cap: b = min(b, self.cap)
+        return max(b, min(self.room0, self.cap) if self.cap else self.room0)
     def update(self, k, v, l, *a, **kw):
         p = self.prev.get(("kv", l)); n = k.shape[2]
         P = p.n if p is not None else 0
