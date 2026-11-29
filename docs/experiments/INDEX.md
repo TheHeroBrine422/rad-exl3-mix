@@ -337,3 +337,4 @@ Next free number: **216**.
 | 230 | FIN30 step-483 growth-wall snapshot and next exact fix (w243) | QAD | none | done | 11-28 | 11-29 | Candidate G passes FIN40 stress + exact FIN30; FIN25 backward wall unsolved; no deploy |
 | 232 | FIN25 backward-wall snapshot and exact fix (w245) | QAD | none | done | 11-29 | 11-29 | No portable exact/near-exact fix; K+PA2 passes FIN25 but fails FIN30; no deploy; plan-level escalation pending user |
 | 231 | Pass-1 audit workflow implementation + smoke test (w244; view builder + hy4flash runner) | audit | none | running | 11-28 | 11-28 | Second review failed on full-view chunk sizing; worker resumed to fix |
+| 233 | V3.1 finals plan-level change: ≤1 deep trace per DP rank, existing 2×2 layout, same corpus weighting (w246) | QAD | none | starting 11-29 | 11-29 | — | user-approved escalation after w245; no deploy or QROOT edits without gates |
