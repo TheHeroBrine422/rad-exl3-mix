@@ -348,7 +348,9 @@ def kv_room(need, cap):
 
 
 PLACE_BUCKET = 4096                    # w242: placed-state room granularity = the plan's chunk granularity
-PLACE_CAP_MARGIN = 32768              # w243: once a parked state is within this many positions of its document cap, use the full cap
+PLACE_CAP_MARGIN = 65536              # w243/w245: once a parked state is within this many positions of its document cap, use the full cap.
+                                      # w245: 32768 left a 204,800-position state (FIN25 step 704) one 4096 rung short of the cap; the
+                                      # next segment grew it and KVPrefixView kept both buffers alive through the segment's backward.
 
 
 def place_room(need, cap):
