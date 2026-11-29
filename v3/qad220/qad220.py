@@ -348,19 +348,21 @@ def kv_room(need, cap):
 
 
 PLACE_BUCKET = 4096                    # w242: placed-state room granularity = the plan's chunk granularity
-PLACE_CAP_MARGIN = 65536              # w243/w245: once a parked state is within this many positions of its document cap, use the full cap.
-                                      # w245: 32768 left a 204,800-position state (FIN25 step 704) one 4096 rung short of the cap; the
-                                      # next segment grew it and KVPrefixView kept both buffers alive through the segment's backward.
+PLACE_CAP_MARGIN = 32768              # w243: once a parked state is within this many positions of its document cap, use the full cap
+PLACE_CAP_MARGIN_LAST = 65536         # w245: the last stage needs a wider margin: its KL backward allocates a 242.5 MiB f32
+                                      # logits-chunk temporary while a near-cap state is held twice by its KVPrefixView aliases.
+                                      # Stage 0 keeps 32768 (w243's value): presizing its deep states to the cap moved the wall
+                                      # to its own 80 MiB backward GEMM.
 
 
-def place_room(need, cap):
+def place_room(need, cap, margin=PLACE_CAP_MARGIN):
     """w242: room for a parked state copied back for one segment (n positions + Q): the document's cap is the *whole* document, not what this
     stream has consumed, so the sqrt(2) rung/cap rounds a 190k state up to a 212k–245k buffer and the slack of every placed layer is held at
     once. Bucket to 4096 positions instead: slack <= one chunk, while a handful of recurring sizes let the caching allocator reuse freed
     buffers. Only the copy target in place() uses this: proj_bytes() must keep kv_room's estimate so the state budget / eviction decisions
     (and therefore the carried prefix and data order) are exactly those of the original run."""
     room = -(-int(need) // PLACE_BUCKET) * PLACE_BUCKET
-    if cap and need >= cap - PLACE_CAP_MARGIN: room = cap   # w243: one full-size allocation beats a fresh cap-size buffer per layer per segment
+    if cap and need >= cap - margin: room = cap   # one full-size allocation beats a fresh cap-size buffer per layer per segment
     return min(room, cap) if cap else room
 
 
@@ -1471,10 +1473,11 @@ class Trainer:
         """a stored state on its layers' cards: a KV buffer kept on its card is used in place (SegCacheBuf.update grows it when the segment needs
         room), a parked one is copied into a buffer with room for the next segment (kv_room, at most the document's capacity stu.kv_cap)"""
         cap = self.stu.kv_cap; out = {}
+        margin = PLACE_CAP_MARGIN_LAST if (self.stage_mode and self.d.stage == self.d.stages - 1) else PLACE_CAP_MARGIN   # w245
         for e in getattr(st, "ev", ()): torch.cuda.current_stream(e.dev).wait_event(e)     # w233: an asynchronous park's D2H before the copies back (same card, no host wait)
         for key, v in st.items():
             dev = self.layer_dev(key)
-            if isinstance(v, KVView): out[key] = v if v.device == dev else v.to(dev, place_room(v.n + self.a.Q, cap))
+            if isinstance(v, KVView): out[key] = v if v.device == dev else v.to(dev, place_room(v.n + self.a.Q, cap, margin))
             elif isinstance(v, tuple): out[key] = tuple(t.to(dev, non_blocking=True) for t in v)
             else: out[key] = v.to(dev, non_blocking=True)
         return out
