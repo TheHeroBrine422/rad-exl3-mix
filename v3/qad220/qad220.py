@@ -348,6 +348,7 @@ def kv_room(need, cap):
 
 
 PLACE_BUCKET = 4096                    # w242: placed-state room granularity = the plan's chunk granularity
+PLACE_CAP_MARGIN = 32768              # w243: once a parked state is within this many positions of its document cap, use the full cap
 
 
 def place_room(need, cap):
@@ -357,6 +358,7 @@ def place_room(need, cap):
     buffers. Only the copy target in place() uses this: proj_bytes() must keep kv_room's estimate so the state budget / eviction decisions
     (and therefore the carried prefix and data order) are exactly those of the original run."""
     room = -(-int(need) // PLACE_BUCKET) * PLACE_BUCKET
+    if cap and need >= cap - PLACE_CAP_MARGIN: room = cap   # w243: one full-size allocation beats a fresh cap-size buffer per layer per segment
     return min(room, cap) if cap else room
 
 
