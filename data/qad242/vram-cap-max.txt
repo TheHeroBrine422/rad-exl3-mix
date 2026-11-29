@@ -1,0 +1,4 @@
+card0 30.94 GiB
+card1 28.54 GiB
+card2 26.64 GiB
+card3 28.11 GiB

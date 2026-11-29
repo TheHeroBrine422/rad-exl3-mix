@@ -1,0 +1,82 @@
+11-28 5:01:09 PM CST waiting for card 0
+11-28 5:01:09 PM CST took card 0
+11-28 5:01:09 PM CST waiting for card 1
+11-28 5:01:09 PM CST took card 1
+11-28 5:01:09 PM CST waiting for card 2
+11-28 5:01:09 PM CST took card 2
+11-28 5:01:09 PM CST waiting for card 3
+11-28 5:01:09 PM CST took card 3
+11-28 5:01:09 PM CST BEGIN DIAG=snap-fin30 RUNARGS=FIN30 3.00 1e-4 480 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=
+11-28 5:08:37 PM CST END DIAG=snap-fin30 rc=1
+11-28 5:08:37 PM CST released cards 0-3
+11-28 5:11:41 PM CST waiting for card 0
+11-28 5:11:41 PM CST took card 0
+11-28 5:11:41 PM CST waiting for card 1
+11-28 5:11:41 PM CST took card 1
+11-28 5:11:41 PM CST waiting for card 2
+11-28 5:11:41 PM CST took card 2
+11-28 5:11:41 PM CST waiting for card 3
+11-28 5:11:41 PM CST took card 3
+11-28 5:11:41 PM CST BEGIN DIAG=pa2-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=--pipe-ahead 2
+11-28 5:19:06 PM CST END DIAG=pa2-FIN30 rc=1
+11-28 5:19:06 PM CST released cards 0-3
+11-28 5:23:16 PM CST waiting for card 0
+11-28 5:23:16 PM CST took card 0
+11-28 5:23:16 PM CST waiting for card 1
+11-28 5:23:16 PM CST took card 1
+11-28 5:23:16 PM CST waiting for card 2
+11-28 5:23:16 PM CST took card 2
+11-28 5:23:16 PM CST waiting for card 3
+11-28 5:23:16 PM CST took card 3
+11-28 5:23:16 PM CST BEGIN DIAG=fix1-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=
+11-28 5:30:39 PM CST END DIAG=fix1-FIN30 rc=1
+11-28 5:30:39 PM CST released cards 0-3
+11-28 5:33:56 PM CST waiting for card 0
+11-28 5:33:56 PM CST took card 0
+11-28 5:33:56 PM CST waiting for card 1
+11-28 5:33:56 PM CST took card 1
+11-28 5:33:56 PM CST waiting for card 2
+11-28 5:33:56 PM CST took card 2
+11-28 5:33:56 PM CST waiting for card 3
+11-28 5:33:56 PM CST took card 3
+11-28 5:33:56 PM CST BEGIN DIAG=exact-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=
+11-28 5:40:37 PM CST waiting for card 0
+11-28 5:40:37 PM CST took card 0
+11-28 5:40:37 PM CST waiting for card 1
+11-28 5:40:37 PM CST took card 1
+11-28 5:40:37 PM CST waiting for card 2
+11-28 5:40:37 PM CST took card 2
+11-28 5:40:37 PM CST waiting for card 3
+11-28 5:40:37 PM CST took card 3
+11-28 5:40:37 PM CST BEGIN DIAG=b4096-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=
+11-28 5:46:40 PM CST waiting for card 0
+11-28 5:46:40 PM CST took card 0
+11-28 5:46:40 PM CST waiting for card 1
+11-28 5:46:40 PM CST took card 1
+11-28 5:46:40 PM CST waiting for card 2
+11-28 5:46:40 PM CST took card 2
+11-28 5:46:40 PM CST waiting for card 3
+11-28 5:46:40 PM CST took card 3
+11-28 5:46:40 PM CST BEGIN DIAG=b4096only-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=
+11-28 5:55:32 PM CST waiting for card 0
+11-28 5:55:32 PM CST took card 0
+11-28 5:55:32 PM CST waiting for card 1
+11-28 5:55:32 PM CST took card 1
+11-28 5:55:32 PM CST waiting for card 2
+11-28 5:55:32 PM CST took card 2
+11-28 5:55:32 PM CST waiting for card 3
+11-28 5:55:32 PM CST took card 3
+11-28 5:55:32 PM CST BEGIN DIAG=b4096final-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=
+11-28 6:05:53 PM CST END DIAG=b4096final-FIN30 rc=1
+11-28 6:05:53 PM CST released cards 0-3
+11-28 6:17:38 PM CST waiting for card 0
+11-28 6:17:38 PM CST took card 0
+11-28 6:17:38 PM CST waiting for card 1
+11-28 6:17:38 PM CST took card 1
+11-28 6:17:38 PM CST waiting for card 2
+11-28 6:17:38 PM CST took card 2
+11-28 6:17:38 PM CST waiting for card 3
+11-28 6:17:38 PM CST took card 3
+11-28 6:17:38 PM CST BEGIN DIAG=b4096cap-FIN30 RUNARGS=FIN30 3.00 1e-4 515 SNAPDIR=/data/q27/w242/snap-FIN30 EXTRA=--card-mem-gb 30.5
+11-28 6:28:01 PM CST END DIAG=b4096cap-FIN30 rc=1
+11-28 6:28:01 PM CST released cards 0-3

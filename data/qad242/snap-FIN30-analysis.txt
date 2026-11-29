@@ -1,0 +1,95 @@
+SNAPSHOT /data/q27/w242/snap-FIN30/rank3-oom.pickle
+segments 298  total 29.28 GiB  allocated 27.46 GiB  active 27.46 GiB  inactive 0.00 GiB
+allocator_settings {'PYTORCH_CUDA_ALLOC_CONF': 'garbage_collection_threshold:0.9,max_split_size_mb:256', 'max_split_size': 268435456, 'garbage_collection_threshold': 0.9, 'expandable_segments': False, 'roundup_power2_divisions': {'1': 0, '2': 0, '4': 0, '8': 0, '16': 0, '32': 0, '64': 0, '128': 0, '256': 0, '512': 0, '1024': 0, '2048': 0, '4096': 0, '8192': 0, '16384': 0, '32768': 0}}
+
+LIVE blocks 2912  sum 27.46 GiB   FREE/inactive blocks 142  sum 1.82 GiB
+
+LIVE bytes by innermost user frame (top 25):
+   14.158 GiB  n= 2491  python3.14:5782567 ??
+   13.287 GiB  n=   61  python3.14:5732058 ??
+    0.004 GiB  n=   64  cfj2ada4q2xndqfmubvjxrflmcon7daphg7wnaihffqdhu3gp3yg.py:165 call
+    0.003 GiB  n=  136  ctg3ikatupkmmr5j4lipajvks43ff5henzzhwyaa375csppegh5y.py:159 call
+    0.001 GiB  n=   64  cul3wjqxoz2k2mozek7khmxwjalv6zef7nomccd4gscjn6vgao6f.py:165 call
+    0.001 GiB  n=   24  cibpn2ud76cksbtd3xvmfu3lrv4le6lw5q3ha6d2cml6ftt7es7i.py:165 call
+    0.001 GiB  n=   32  c4ttvrbbm6bzzkbtwfsj6qke3vokp3ithtvfpa7vfmgdr3a27may.py:159 call
+    0.001 GiB  n=   24  c3xw5c5hgd7c7onkhwhkm6mfhpjnnfbqsmvqunewly3nrb4cvkmq.py:165 call
+    0.000 GiB  n=    8  c62zfsdgbynj76xpcb26tpkmqyzmemhhveww2mngfcdbqmmfwen7.py:165 call
+    0.000 GiB  n=    8  cltm2gb74l437jrdh3ldb2cbjekexwrhbxsxj5jrdbqhzcmxo3kr.py:276 call
+
+LARGEST live blocks (top 20):
+     2426.0 MiB  req    2425.0  seg   0 stream 0  python3.14:5782567 ??
+      480.0 MiB  req     478.8  seg  85 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  84 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  83 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  62 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  61 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  60 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  34 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  33 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  32 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  31 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  30 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  29 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  28 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  27 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  26 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  25 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  24 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   9 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   8 stream 0  python3.14:5732058 ??
+
+FREE/inactive block sizes (MiB, count), largest 25:
+  115MiB:1  106MiB:1  101MiB:1  99MiB:1  85MiB:1  83MiB:1  76MiB:1  71MiB:2  69MiB:1  59MiB:2  58MiB:1  57MiB:2  51MiB:1  50MiB:1  46MiB:1  45MiB:1  41MiB:2  36MiB:1  32MiB:4  20MiB:4  12MiB:7  9MiB:3  7MiB:2  3MiB:1  2MiB:14
+
+DEVICE trace events 1000000  OOM events 1
+OOM event size 414.0 MiB; user stack (innermost first):
+    python3.14:5782567 ??
+    python3.14:5462146 PyObject_Vectorcall
+    qad220.py:331 to
+    python3.14:5584058 _PyEval_EvalFrameDefault
+    python3.14:5537509 PyEval_EvalCode
+    python3.14:6173082 ??
+    python3.14:5462146 PyObject_Vectorcall
+    qad220.py:1447 place
+    python3.14:5571726 _PyEval_EvalFrameDefault
+    python3.14:5537509 PyEval_EvalCode
+    python3.14:7121664 ??
+    python3.14:7108288 ??
+    python3.14:7105898 ??
+    python3.14:7104568 ??
+    python3.14:7095528 Py_RunMain
+    python3.14:6764659 Py_BytesMain
+    libc.so.6:173568 ??
+    libc.so.6:173847 __libc_start_main
+
+Last 30 allocator events before OOM:
+  alloc                  0.1 MiB addr 131240613875712 python3.14:5782567 ??
+  alloc                  3.0 MiB addr 131237549502464 python3.14:5782567 ??
+  alloc                  0.1 MiB addr 131236109287424 python3.14:5782567 ??
+  alloc                  3.0 MiB addr 131237374138368 python3.14:5782567 ??
+  segment_free         414.0 MiB addr 131222741188608 python3.14:5732058 ??
+  segment_alloc        480.0 MiB addr 131200872087552 python3.14:5732058 ??
+  alloc                478.8 MiB addr 131200872087552 python3.14:5732058 ??
+  segment_alloc        480.0 MiB addr 131200366673920 python3.14:5732058 ??
+  alloc                478.8 MiB addr 131200366673920 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 131240608923648 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131242588635136 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131235548495872 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234451685376 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234447491072 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234430713856 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234390867968 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234321661952 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234055323648 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131234051129344 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233919008768 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233914814464 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233807859712 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233803665408 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233799471104 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233795276800 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233187102720 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233182908416 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233178714112 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233174519808 python3.14:5782567 ??
+  segment_free           2.0 MiB addr 131233113702400 python3.14:5782567 ??
