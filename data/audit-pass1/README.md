@@ -104,8 +104,11 @@ setsid nohup /workspace/rad-local/bin/launch-audit-full.sh \
 echo $! > /workspace/logs/audit-full.pid
 ```
 
-The wrapper runs the exact full command above (`--concurrency 4 --timeout 900`, no limit).
-Pause/resume exactly as described above; rerunning the wrapper is safe and resumes finished chunks.
+The wrapper runs the full command with no limit. Defaults are `--concurrency 2 --timeout 1200`
+after the first launch at concurrency 4 produced two 900-second timeouts on a busy local endpoint:
+`AUDIT_CONCURRENCY`/`AUDIT_TIMEOUT` can override them. Pause/resume exactly as described above;
+rerunning the wrapper is safe and resumes finished chunks. Error chunks are retried because only
+final envelopes with no `timing.errors` count as done.
 
 ## Outputs
 
