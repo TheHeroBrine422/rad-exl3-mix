@@ -93,6 +93,20 @@ pending chunks and error chunks. Files ending in `.part` are never counted as do
 overwritten on retry. There is no early stop for elapsed time or "enough for tonight" — only
 STOP / SIGTERM / an actual error pauses the run.
 
+### Lead launch on 2026-11-30 (fresh view)
+
+The launched view is `view-full5`, rebuilt from both live roots immediately before launch.
+Use the wrapper so the watchdog gets `AUDITFULL STARTED` / `AUDITFULL DONE` sentinels:
+
+```bash
+setsid nohup /workspace/rad-local/bin/launch-audit-full.sh \
+  > /workspace/logs/audit-full-launch.log 2>&1 < /dev/null &
+echo $! > /workspace/logs/audit-full.pid
+```
+
+The wrapper runs the exact full command above (`--concurrency 4 --timeout 900`, no limit).
+Pause/resume exactly as described above; rerunning the wrapper is safe and resumes finished chunks.
+
 ## Outputs
 
 - `data/audit-pass1/view-full4/manifest.json` — root list (in order), chunk list, priority
