@@ -146,12 +146,10 @@ def review_one(chunk_path, args, commit):
     cv = json.load(open(chunk_path, encoding="utf-8"))
     cid = cv["chunk_id"]
     result_path = os.path.join(args.out, "results", cid + ".json")
-    if os.path.exists(result_path):
-        try:
-            json.load(open(result_path))
-            return {"chunk_id": cid, "skipped": True}
-        except Exception:
-            pass
+    # Only finished, error-free envelopes are skipped. Error envelopes were being skipped
+    # on restart despite being in todo, so timed-out chunks never retried.
+    if is_done(result_path):
+        return {"chunk_id": cid, "skipped": True}
     prompt = cv["prompt"]
     user_msg = "chunk_id=%s\nclass=%s priority=%d\n\n%s" % (cid, cv["class"], cv["priority"], prompt)
     # Estimate covers BOTH messages actually sent (system prompt included), unlike a raw chunk char count.

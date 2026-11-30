@@ -108,7 +108,8 @@ The wrapper runs the full command with no limit. Defaults are `--concurrency 2 -
 after the first launch at concurrency 4 produced two 900-second timeouts on a busy local endpoint:
 `AUDIT_CONCURRENCY`/`AUDIT_TIMEOUT` can override them. Pause/resume exactly as described above;
 rerunning the wrapper is safe and resumes finished chunks. Error chunks are retried because only
-final envelopes with no `timing.errors` count as done.
+final envelopes with no `timing.errors` count as done; a restart-skip bug that skipped any existing
+result file (including errors) was fixed during the first restart.
 
 ## Outputs
 
