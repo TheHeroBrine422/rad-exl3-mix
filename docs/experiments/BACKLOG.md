@@ -120,6 +120,13 @@ Goal: start the eval stream soon after the level ladder finishes (late Nov 2 at 
 Scope: sizes below 6.00 bpw only (6.00 is already 0.00076). Stop exploring when a full round finds nothing worth
 more than ~1% KLD at the target sizes; then freeze menu + settings and build.
 
+- [ ] **Unfreeze-then-requant QAD for the most sensitive tensors** (user idea 12-01; for V4 / the next model; V3.1 is the last QAD on Qwen3.8-27B).
+  Swap a few of the most sensitive tensors (knapsack sensitivity / H_out) to a trainable bf16 (or MXFP4) copy, run QAD with their full weights
+  trainable alongside the scales, then either keep them high-precision (costs bytes; compare on the knapsack frontier at equal bytes) or
+  re-quantize them with the quantizer (LDLQ, Hessian from the student's own inputs = #87's asymmetric target) and heal briefly. Differs from
+  w218 / w234 (gradient steps on the codes: negative) by moving continuous weights and letting the encoder re-pick codes. Cheap test at 2.50,
+  0.5M rows, same seed / data: A scale-QAD; B + tensor X bf16 trainable; D + X bf16 frozen (precision alone); C = B then requant X at its K
+  (+ short heal). C vs A is the equal-bytes answer; B − D is what training the tensor buys. Related: #87 asym target never run on 27B.
 - [ ] **int8 codebook for K ≥ 5** (planned): write, validate one layer (DESIGN §6 A3), then requant K5–8 (~6–7 h).
 - [ ] **Definitive A4 (W4A4) test at < 3 bpw** (user, 2026-11-01): the earlier "A4 almost never chosen" came from
       the activation side (E1c fake-quant); weights on the int4 grid were only CPU-measured (E3: x1.01 K2, x1.07 K3).
