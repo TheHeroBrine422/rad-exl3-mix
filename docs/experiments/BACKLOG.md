@@ -127,6 +127,9 @@ more than ~1% KLD at the target sizes; then freeze menu + settings and build.
   w218 / w234 (gradient steps on the codes: negative) by moving continuous weights and letting the encoder re-pick codes. Cheap test at 2.50,
   0.5M rows, same seed / data: A scale-QAD; B + tensor X bf16 trainable; D + X bf16 frozen (precision alone); C = B then requant X at its K
   (+ short heal). C vs A is the equal-bytes answer; B − D is what training the tensor buys. Related: #87 asym target never run on 27B.
+  User 12-01: the unfrozen tensor trains against the error of the surrounding EXL3-V3 tensors (all others stay quantized). Add arm E: X kept as
+  MXFP4 trained on-grid (QAT / HEPH-style, 4.25 bpw) vs X at EXL3 K≈4 at equal bytes (HEPH may win quality:size on its own grid; #226 only
+  tested published HEPH vs LDLQ, not trained-on-grid). **Proxy first: 0.8B (then maybe 9B)**, just to see if it has a chance; not V3.1.
 - [ ] **int8 codebook for K ≥ 5** (planned): write, validate one layer (DESIGN §6 A3), then requant K5–8 (~6–7 h).
 - [ ] **Definitive A4 (W4A4) test at < 3 bpw** (user, 2026-11-01): the earlier "A4 almost never chosen" came from
       the activation side (E1c fake-quant); weights on the int4 grid were only CPU-measured (E3: x1.01 K2, x1.07 K3).
