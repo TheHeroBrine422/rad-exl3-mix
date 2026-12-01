@@ -247,7 +247,7 @@ PRIORITY = {"lead": 1, "worker": 1, "idea": 2, "mining": 3, "watchdog": 3}
 
 
 def make_unit(kind, lines, items, cls, priority, session, ref):
-    return {"kind": kind, "lines": lines, "tokens": math.ceil(len("\n".join(lines)) / CPT),
+    return {"kind": kind, "lines": lines, "tokens": ntok("\n".join(lines)),
             "items": items, "cls": cls, "priority": priority, "session": session, "ref": ref}
 
 
@@ -256,7 +256,14 @@ def _item(kind, ref, text, session):
             "sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()}
 
 
-CPT = 3.6  # chars per token for packing; main() sets it from --cpt
+CPT = 3.6  # chars per token for packing when no --tokenizer; main() sets it from --cpt
+TOK = None  # tokenizers.Tokenizer from --tokenizer: exact token counts
+
+
+def ntok(text):
+    if TOK is not None:
+        return len(TOK.encode(text, add_special_tokens=False).ids)
+    return math.ceil(len(text) / CPT)
 
 
 def turn_units(tu, tu_r, cls, priority, session):
@@ -332,11 +339,11 @@ def split_unit(unit, budget, cpt):
         seg_lines = [hdr] + chunk_lines
         items = [dict(it, chars=max(1, min(it["chars"], b - a)), segment=n) for it in unit["items"]]
         segments.append(dict(unit, lines=seg_lines,
-                             tokens=math.ceil(len("\n".join(seg_lines)) / cpt),
+                             tokens=ntok("\n".join(seg_lines)),
                              items=items, segment=n))
 
     for line in lines:
-        ltok = math.ceil(len(line) / cpt)
+        ltok = ntok(line)
         if cur and cur_tok + ltok > budget:
             emit(cur, start, pos)
             cur, cur_tok, start = [], 0, pos
@@ -348,7 +355,7 @@ def split_unit(unit, budget, cpt):
             piece, line = line[:room], line[room:]
             emit([piece], pos, pos + len(piece))
             pos += len(piece)
-            ltok = math.ceil(len(line) / cpt)
+            ltok = ntok(line)
         cur.append(line)
         cur_tok += ltok
         pos += len(line) + 1
@@ -377,6 +384,7 @@ def main():
     ap.add_argument("roots", nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cpt", type=float, default=3.6)
+    ap.add_argument("--tokenizer", default=None, help="tokenizer.json: exact token counts (else chars/--cpt)")
     ap.add_argument("--target-tokens", type=int, default=100000)
     ap.add_argument("--min-tokens", type=int, default=80000)
     ap.add_argument("--max-tokens", type=int, default=120000)
@@ -432,8 +440,11 @@ def main():
     by_root = collections.defaultdict(collections.Counter)
     by_class = collections.defaultdict(collections.Counter)
     # Reserve room for the chunk header + segment headers so prompt est stays <= max_tokens.
-    global CPT
+    global CPT, TOK
     CPT = a.cpt
+    if a.tokenizer:
+        import tokenizers
+        TOK = tokenizers.Tokenizer.from_file(a.tokenizer)
     budget = max(1000, a.max_tokens - 2000)
     seq = 0
     for k in existing:
@@ -483,7 +494,7 @@ def main():
                       cid, len(cur["sessions"]), ",".join(cur["roots"]),
                       cur["cls"], cur["priority"], cur["tokens"]))
         prompt = header + "\n".join(cur["lines"])
-        etok = math.ceil(len(prompt) / a.cpt)
+        etok = ntok(prompt)
         obj = {"chunk_id": cid, "session": cur["sessions"][0],
                "sessions": cur["sessions"],
                "root": cur["roots"][0] if len(cur["roots"]) == 1 else "mixed",
@@ -573,7 +584,7 @@ def main():
     manifest_stats = dict(stats)
     manifest_stats["by_root"] = {r: dict(by_root[r]) for r in a.roots}
     manifest_stats["by_class"] = {c: dict(by_class[c]) for c in sorted(by_class)}
-    manifest = {"generated_by": "xcorp/audit_view.py", "cpt": a.cpt,
+    manifest = {"generated_by": "xcorp/audit_view.py", "cpt": a.cpt, "tokenizer": a.tokenizer,
                 "roots": a.roots,
                 "chunking": "packed across sessions within (class, priority); oversized units split "
                              "at line boundaries with exact raw refs; prompt est <= max_tokens",
