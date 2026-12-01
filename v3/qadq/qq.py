@@ -74,7 +74,8 @@ def parse(line, root):
     if kind in ("T", "T2", "T4"):
         assert len(rest) >= 4, f"{kind} needs ARM SIZE BUDGETS READS: {line}"
         arm, size, bud, reads = rest[:4]; j = dict(kind=kind, arm=arm, size=size, budgets=bud, reads=[] if reads == "-" else reads.split(","), flags=rest[4:], key=f"{kind}-{arm}")
-        j["reads"] += [x for x in auto_snaps(root, j) if x not in j["reads"]]
+        if d.get("autoreads") != "no":                          # lead 12-01: @autoreads=no defers the snapshot reads (queued later as R lines, all cards)
+            j["reads"] += [x for x in auto_snaps(root, j) if x not in j["reads"]]
         if kind == "T2": assert "cards" in d and "partner" in d and "," not in d["partner"], f"T2 needs @cards= and @partner=N: {line}"
         if kind == "T4": assert "cards" in d and "partner" in d and len(d["partner"].split(",")) == 3, f"T4 needs @cards= and @partner=B,C,D: {line}"
     elif kind == "R":
