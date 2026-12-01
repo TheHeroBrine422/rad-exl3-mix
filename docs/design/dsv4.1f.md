@@ -257,6 +257,13 @@ fractional / sub-2 K untested; per-32 exponents along k need a per-block rescale
 encoder at K 2 / 3 vs our mad + Hadamard trellis at the same rate, H-weighted output error; if HEPH wins, a paired partial-swap KLD
 test on box2 (a block of layers' experts) like the K4-vs-MXFP4 plan.
 
+**HEPH test plan (user 12-01):** #226 (w235) is not evidence either way: it scored HEPH as a replacement for our bf16-style quantizer with
+a matrix error that favours LDLQ, while HEPH is meant only for experts whose source is already MXFP4 (QAT). The real test is **end-to-end KL,
+as a drop-in on a finished standard quant of a QAT'd MXFP4 model** (DS4.1-F first): swap the routed experts to HEPH at a K sweep incl.
+fractional K (our tile mixing; 2 / 2.5 / 3 / 3.25 / 3.5 / 4) vs the shipped expert option at equal bytes, KL vs the MXFP4 source. A HEPH
+expert decodes to exact MXFP4 elements, so it serves through the MXFP4 expert path with no new kernel. Diagnostics: bit-exact share vs the
+source and the atom distance of the misses. Waits until that standard quant exists.
+
 ## Competitor field (user 11-22; numbers on THEIR corpora — not comparable across rows or to ours)
 | who | quant | size | published KLD |
 |---|---|---|---|
