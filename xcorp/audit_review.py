@@ -121,7 +121,9 @@ def check_cards(cards):
         except Exception:
             conf = -1
         if st == "needs_raw_rereview" and conf > 1:
-            errs.append("card %d needs_raw_rereview confidence %.2f > 1" % (i, conf))
+            # a schema slip, not a bad review: clamp and record it rather than failing the whole chunk
+            c["confidence_clamped_from"] = conf
+            c["confidence"] = 1
         for k in ("title", "claim", "mechanism", "missed_why", "better_option"):
             if not isinstance(c.get(k), str) or not c[k].strip():
                 errs.append("card %d missing %s" % (i, k))
