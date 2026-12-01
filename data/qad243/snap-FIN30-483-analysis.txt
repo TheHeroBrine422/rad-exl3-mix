@@ -1,0 +1,116 @@
+SNAPSHOT /data/q27/w243/snap-FIN30-483/rank3-oom.pickle
+segments 299  total 29.31 GiB  allocated 26.73 GiB  active 26.73 GiB  inactive 0.00 GiB
+allocator_settings {'PYTORCH_CUDA_ALLOC_CONF': 'garbage_collection_threshold:0.9,max_split_size_mb:256', 'max_split_size': 268435456, 'garbage_collection_threshold': 0.9, 'expandable_segments': False, 'roundup_power2_divisions': {'1': 0, '2': 0, '4': 0, '8': 0, '16': 0, '32': 0, '64': 0, '128': 0, '256': 0, '512': 0, '1024': 0, '2048': 0, '4096': 0, '8192': 0, '16384': 0, '32768': 0}}
+
+LIVE blocks 2833  sum 26.73 GiB   FREE/inactive blocks 149  sum 2.58 GiB
+
+LIVE bytes by innermost user frame (top 25):
+   14.315 GiB  n= 2437  python3.14:5782567 ??
+   12.400 GiB  n=   35  python3.14:5732058 ??
+    0.004 GiB  n=   64  cfj2ada4q2xndqfmubvjxrflmcon7daphg7wnaihffqdhu3gp3yg.py:165 call
+    0.003 GiB  n=  136  ctg3ikatupkmmr5j4lipajvks43ff5henzzhwyaa375csppegh5y.py:159 call
+    0.002 GiB  n=    1  c2lbmi2p65mtivkisajmg4irv45krgbuzgg5gwyqo55pjn7id66p.py:141 call
+    0.001 GiB  n=   64  cul3wjqxoz2k2mozek7khmxwjalv6zef7nomccd4gscjn6vgao6f.py:165 call
+    0.001 GiB  n=   24  cibpn2ud76cksbtd3xvmfu3lrv4le6lw5q3ha6d2cml6ftt7es7i.py:165 call
+    0.001 GiB  n=   32  c4ttvrbbm6bzzkbtwfsj6qke3vokp3ithtvfpa7vfmgdr3a27may.py:159 call
+    0.001 GiB  n=   24  c3xw5c5hgd7c7onkhwhkm6mfhpjnnfbqsmvqunewly3nrb4cvkmq.py:165 call
+    0.000 GiB  n=    8  c62zfsdgbynj76xpcb26tpkmqyzmemhhveww2mngfcdbqmmfwen7.py:165 call
+    0.000 GiB  n=    8  cltm2gb74l437jrdh3ldb2cbjekexwrhbxsxj5jrdbqhzcmxo3kr.py:276 call
+
+LARGEST live blocks (top 40):
+     2426.0 MiB  req    2425.0  seg   0 stream 0  python3.14:5782567 ??
+      480.0 MiB  req     478.8  seg 141 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg 138 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  84 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg  63 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   8 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   7 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   6 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   5 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   4 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   3 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   2 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.8  seg   1 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  87 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  62 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  61 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  60 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  34 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  33 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  32 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  31 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  30 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  29 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  28 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  27 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  26 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  25 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg  24 stream 0  python3.14:5732058 ??
+      432.0 MiB  req     432.0  seg   9 stream 0  python3.14:5732058 ??
+       86.0 MiB  req      85.0  seg 245 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 243 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 232 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 223 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 219 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 216 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 215 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 214 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 208 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 185 stream 0  python3.14:5782567 ??
+       86.0 MiB  req      85.0  seg 184 stream 0  python3.14:5782567 ??
+
+FREE/inactive block sizes (MiB, count), largest 25:
+  222MiB:1  205MiB:1  199MiB:1  193MiB:1  190MiB:1  189MiB:1  151MiB:1  146MiB:1  126MiB:1  118MiB:1  104MiB:1  102MiB:1  94MiB:1  80MiB:1  76MiB:2  70MiB:1  68MiB:1  62MiB:1  50MiB:1  45MiB:1  12MiB:1  9MiB:1  8MiB:1  4MiB:1  2MiB:7
+
+DEVICE trace events 1000000  OOM events 1
+OOM event size 478.75 MiB; user stack (innermost first):
+    python3.14:5732058 ??
+    python3.14:5437195 _PyObject_MakeTpCall
+    qad220.py:329 to
+    python3.14:5584058 _PyEval_EvalFrameDefault
+    python3.14:5819619 ??
+    python3.14:6217194 ??
+    python3.14:5921020 ??
+    qad220.py:404 update
+    python3.14:5576123 _PyEval_EvalFrameDefault
+    python3.14:5819619 ??
+    python3.14:6217194 ??
+    python3.14:5921020 ??
+    modeling_qwen3_5.py:787 forward
+    python3.14:5576123 _PyEval_EvalFrameDefault
+    python3.14:5819619 ??
+    python3.14:5466956 ??
+    python3.14:6516825 ??
+    python3.14:5920898 ??
+
+Last 30 allocator events before OOM:
+  free_completed         0.5 MiB addr 125275392180224 python3.14:6127289 ??
+  alloc                 12.0 MiB addr 125261700020224 python3.14:5732058 ??
+  free_requested         3.0 MiB addr 125263851585536 python3.14:6127289 ??
+  free_completed         3.0 MiB addr 125263851585536 python3.14:6127289 ??
+  alloc                  2.0 MiB addr 125276373647360 python3.14:5732058 ??
+  free_requested         0.5 MiB addr 125280456175616 python3.14:6127289 ??
+  free_completed         0.5 MiB addr 125280456175616 python3.14:6127289 ??
+  free_requested        12.0 MiB addr 125261687437312 python3.14:6127289 ??
+  free_completed        12.0 MiB addr 125261687437312 python3.14:6127289 ??
+  free_requested         2.0 MiB addr 125264315023360 python3.14:6127289 ??
+  free_completed         2.0 MiB addr 125264315023360 python3.14:6127289 ??
+  segment_free           2.0 MiB addr 125274295369728 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125274291175424 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125274286981120 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125274282786816 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273899008000 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273762693120 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273758498816 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273651544064 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273647349760 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273643155456 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273638961152 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273030787072 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273026592768 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273022398464 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125273018204160 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125272957386752 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125279611650048 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125279607455744 python3.14:5732058 ??
+  segment_free           2.0 MiB addr 125279603261440 python3.14:5732058 ??

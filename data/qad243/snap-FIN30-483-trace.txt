@@ -1,0 +1,421 @@
+events 1000000
+    33261  free_completed   4-16M      (torch/interp)
+    33261  free_requested   4-16M      (torch/interp)
+    32052  free_completed   <1M        (torch/interp)
+    32052  free_requested   <1M        (torch/interp)
+    26782  alloc            4-16M      (torch/interp)
+    23675  free_completed   4-16M      545:<lambda> <- 545:run_half <- 1846:run_stage
+    23675  free_requested   4-16M      545:<lambda> <- 545:run_half <- 1846:run_stage
+    22124  free_completed   <1M        545:<lambda> <- 545:run_half <- 1846:run_stage
+    22124  free_requested   <1M        545:<lambda> <- 545:run_half <- 1846:run_stage
+    21836  alloc            <1M        545:<lambda> <- 545:run_half <- 1846:run_stage
+    18255  free_completed   16-64M     (torch/interp)
+    18255  free_requested   16-64M     (torch/interp)
+    17903  alloc            <1M        (torch/interp)
+    17728  alloc            <1M        545:<lambda>
+    15295  alloc            4-16M      545:<lambda> <- 545:run_half <- 1846:run_stage
+    15179  free_completed   1-4M       (torch/interp)
+    15179  free_requested   1-4M       (torch/interp)
+    14882  alloc            64-128M    (torch/interp)
+    14882  free_completed   64-128M    (torch/interp)
+    14882  free_requested   64-128M    (torch/interp)
+    14833  alloc            16-64M     (torch/interp)
+    12850  alloc            1-4M       (torch/interp)
+    11492  alloc            4-16M      545:<lambda>
+    11092  free_completed   16-64M     545:<lambda> <- 545:run_half <- 1846:run_stage
+    11092  free_requested   16-64M     545:<lambda> <- 545:run_half <- 1846:run_stage
+    10941  free_completed   <1M        545:<lambda>
+    10941  free_requested   <1M        545:<lambda>
+    10246  alloc            <1M        111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     9960  free_completed   <1M        111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     9960  free_requested   <1M        111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     9478  free_completed   4-16M      546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     9478  free_requested   4-16M      546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     9337  free_completed   4-16M      545:<lambda>
+     9337  free_requested   4-16M      545:<lambda>
+     9053  alloc            4-16M      111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     8503  free_completed   1-4M       545:<lambda> <- 545:run_half <- 1846:run_stage
+     8503  free_requested   1-4M       545:<lambda> <- 545:run_half <- 1846:run_stage
+     8256  alloc            <1M        546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     8256  free_completed   <1M        546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     8256  free_requested   <1M        546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     7584  alloc            4-16M      132:pre <- 131:pre <- 137:fwd
+     7248  alloc            16-64M     545:<lambda> <- 545:run_half <- 1846:run_stage
+     6464  free_completed   16-64M     546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     6464  free_requested   16-64M     546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     6114  alloc            1-4M       545:<lambda> <- 545:run_half <- 1846:run_stage
+     5712  alloc            4-16M      546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     5653  alloc            16-64M     545:<lambda>
+     5520  alloc            4-16M      134:post <- 133:post <- 144:fwd
+     5374  alloc            1-4M       111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     5268  alloc            1-4M       545:<lambda>
+     5171  alloc            64-128M    138:fwd <- 545:<lambda> <- 545:run_half
+     5171  alloc            64-128M    143:fwd <- 545:<lambda> <- 545:run_half
+     5171  free_completed   64-128M    138:fwd <- 545:<lambda> <- 545:run_half
+     5171  free_completed   64-128M    143:fwd <- 545:<lambda> <- 545:run_half
+     5171  free_requested   64-128M    138:fwd <- 545:<lambda> <- 545:run_half
+     5171  free_requested   64-128M    143:fwd <- 545:<lambda> <- 545:run_half
+     4625  free_completed   1-4M       545:<lambda>
+     4625  free_requested   1-4M       545:<lambda>
+     4477  free_completed   4-16M      111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     4477  free_requested   4-16M      111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     4325  alloc            <1M        134:post
+     4181  alloc            64-128M    138:fwd <- 545:<lambda>
+     4181  alloc            64-128M    143:fwd <- 545:<lambda>
+     4181  free_completed   64-128M    138:fwd <- 545:<lambda>
+     4181  free_completed   64-128M    143:fwd <- 545:<lambda>
+     4181  free_requested   64-128M    138:fwd <- 545:<lambda>
+     4181  free_requested   64-128M    143:fwd <- 545:<lambda>
+     4160  alloc            16-64M     546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     4048  free_completed   16-64M     545:<lambda>
+     4048  free_requested   16-64M     545:<lambda>
+     3858  free_completed   4-16M      132:pre
+     3858  free_requested   4-16M      132:pre
+     3548  alloc            16-64M     134:post <- 133:post <- 144:fwd
+     3536  free_completed   1-4M       111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     3536  free_requested   1-4M       111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     3514  alloc            <1M        132:pre
+     3384  alloc            4-16M      138:fwd <- 545:<lambda> <- 545:run_half
+     3384  free_completed   4-16M      138:fwd <- 545:<lambda> <- 545:run_half
+     3384  free_requested   4-16M      138:fwd <- 545:<lambda> <- 545:run_half
+     3383  alloc            16-64M     111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+     3188  free_completed   4-16M      134:post
+     3188  free_requested   4-16M      134:post
+     2571  alloc            4-16M      143:fwd <- 545:<lambda> <- 545:run_half
+     2571  free_completed   4-16M      143:fwd <- 545:<lambda> <- 545:run_half
+     2571  free_requested   4-16M      143:fwd <- 545:<lambda> <- 545:run_half
+     2522  alloc            4-16M      132:pre
+     2520  alloc            4-16M      138:fwd <- 545:<lambda>
+     2520  free_completed   4-16M      138:fwd <- 545:<lambda>
+     2520  free_requested   4-16M      138:fwd <- 545:<lambda>
+     2496  alloc            1-4M       132:pre <- 131:pre <- 137:fwd
+     2352  alloc            4-16M      111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     2308  free_completed   16-64M     134:post
+     2308  free_requested   16-64M     134:post
+     2052  alloc            128-200M   (torch/interp)
+     2052  free_completed   128-200M   (torch/interp)
+     2052  free_requested   128-200M   (torch/interp)
+     2007  alloc            4-16M      134:post
+     2005  alloc            4-16M      143:fwd <- 545:<lambda>
+     2005  free_completed   4-16M      143:fwd <- 545:<lambda>
+     2005  free_requested   4-16M      143:fwd <- 545:<lambda>
+     2000  alloc            <1M        111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     2000  alloc            64-128M    138:fwd <- 546:run_half <- 1846:run_stage
+     2000  alloc            64-128M    143:fwd <- 546:run_half <- 1846:run_stage
+     2000  free_completed   <1M        111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     2000  free_completed   64-128M    138:fwd <- 546:run_half <- 1846:run_stage
+     2000  free_completed   64-128M    143:fwd <- 546:run_half <- 1846:run_stage
+     2000  free_requested   <1M        111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     2000  free_requested   64-128M    138:fwd <- 546:run_half <- 1846:run_stage
+     2000  free_requested   64-128M    143:fwd <- 546:run_half <- 1846:run_stage
+     1998  alloc            1-4M       134:post <- 133:post <- 144:fwd
+     1920  free_completed   1-4M       132:pre
+     1920  free_requested   1-4M       132:pre
+     1843  alloc            <1M        635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+     1823  free_completed   <1M        635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+     1823  free_requested   <1M        635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+     1680  alloc            4-16M      138:fwd <- 546:run_half <- 1846:run_stage
+     1680  free_completed   4-16M      138:fwd <- 546:run_half <- 1846:run_stage
+     1680  free_requested   4-16M      138:fwd <- 546:run_half <- 1846:run_stage
+     1498  alloc            16-64M     143:fwd <- 545:<lambda> <- 545:run_half
+     1498  free_completed   16-64M     143:fwd <- 545:<lambda> <- 545:run_half
+     1498  free_requested   16-64M     143:fwd <- 545:<lambda> <- 545:run_half
+     1408  free_completed   4-16M      111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     1408  free_requested   4-16M      111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     1272  alloc            16-64M     132:pre <- 131:pre <- 137:fwd
+     1248  alloc            1-4M       132:pre
+     1248  alloc            1-4M       138:fwd <- 545:<lambda>
+     1248  alloc            1-4M       138:fwd <- 545:<lambda> <- 545:run_half
+     1248  free_completed   1-4M       138:fwd <- 545:<lambda>
+     1248  free_completed   1-4M       138:fwd <- 545:<lambda> <- 545:run_half
+     1248  free_requested   1-4M       138:fwd <- 545:<lambda>
+     1248  free_requested   1-4M       138:fwd <- 545:<lambda> <- 545:run_half
+     1242  alloc            64-128M    545:<lambda> <- 545:run_half <- 1846:run_stage
+     1242  free_completed   64-128M    545:<lambda> <- 545:run_half <- 1846:run_stage
+     1242  free_requested   64-128M    545:<lambda> <- 545:run_half <- 1846:run_stage
+     1232  free_completed   1-4M       546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     1232  free_requested   1-4M       546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     1154  alloc            16-64M     134:post
+     1154  alloc            16-64M     143:fwd <- 545:<lambda>
+     1154  free_completed   16-64M     143:fwd <- 545:<lambda>
+     1154  free_requested   16-64M     143:fwd <- 545:<lambda>
+     1152  alloc            16-64M     111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+     1152  alloc            1-4M       546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+     1152  free_completed   1-4M       134:post
+     1152  free_requested   1-4M       134:post
+     1004  alloc            64-128M    545:<lambda>
+     1004  free_completed   64-128M    545:<lambda>
+     1004  free_requested   64-128M    545:<lambda>
+      958  alloc            1-4M       143:fwd <- 545:<lambda> <- 545:run_half
+      958  free_completed   1-4M       143:fwd <- 545:<lambda> <- 545:run_half
+      958  free_requested   1-4M       143:fwd <- 545:<lambda> <- 545:run_half
+      944  alloc            4-16M      143:fwd <- 546:run_half <- 1846:run_stage
+      944  free_completed   4-16M      143:fwd <- 546:run_half <- 1846:run_stage
+      944  free_requested   4-16M      143:fwd <- 546:run_half <- 1846:run_stage
+      896  alloc            16-64M     143:fwd <- 546:run_half <- 1846:run_stage
+      896  free_completed   16-64M     143:fwd <- 546:run_half <- 1846:run_stage
+      896  free_requested   16-64M     143:fwd <- 546:run_half <- 1846:run_stage
+      880  alloc            1-4M       134:post
+      880  alloc            1-4M       143:fwd <- 545:<lambda>
+      880  free_completed   1-4M       143:fwd <- 545:<lambda>
+      880  free_requested   1-4M       143:fwd <- 545:<lambda>
+      871  free_completed   <1M        1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      871  free_requested   <1M        1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      848  free_completed   1-4M       1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      848  free_requested   1-4M       1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      824  alloc            <1M        481:seg_attention <- 545:<lambda> <- 545:run_half
+      824  free_completed   <1M        481:seg_attention <- 545:<lambda> <- 545:run_half
+      824  free_requested   <1M        481:seg_attention <- 545:<lambda> <- 545:run_half
+      731  free_completed   16-64M     111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+      731  free_requested   16-64M     111:_a8_int8_gemm <- 139:fwd <- 545:<lambda>
+      720  alloc            <1M        1404:run_group <- 3032:main <- 3066:<module>
+      720  alloc            <1M        1420:run_group <- 3032:main <- 3066:<module>
+      720  alloc            <1M        1423:run_group <- 3032:main <- 3066:<module>
+      720  free_completed   <1M        1362:run_group <- 3032:main <- 3066:<module>
+      720  free_completed   <1M        1404:run_group <- 3032:main <- 3066:<module>
+      720  free_completed   <1M        1420:run_group <- 3032:main <- 3066:<module>
+      720  free_completed   <1M        1423:run_group <- 3032:main <- 3066:<module>
+      720  free_requested   <1M        1362:run_group <- 3032:main <- 3066:<module>
+      720  free_requested   <1M        1404:run_group <- 3032:main <- 3066:<module>
+      720  free_requested   <1M        1420:run_group <- 3032:main <- 3066:<module>
+      720  free_requested   <1M        1423:run_group <- 3032:main <- 3066:<module>
+      668  alloc            <1M        481:seg_attention <- 545:<lambda>
+      660  alloc            200-256M   (torch/interp)
+      660  free_completed   200-256M   (torch/interp)
+      660  free_requested   200-256M   (torch/interp)
+      621  alloc            <1M        307:update_conv_state <- 545:<lambda> <- 545:run_half
+      539  alloc            16-64M     138:fwd <- 545:<lambda> <- 545:run_half
+      539  free_completed   16-64M     138:fwd <- 545:<lambda> <- 545:run_half
+      539  free_requested   16-64M     138:fwd <- 545:<lambda> <- 545:run_half
+      502  alloc            <1M        307:update_conv_state <- 545:<lambda>
+      502  free_completed   <1M        307:update_conv_state <- 545:<lambda>
+      502  free_completed   1-4M       309:update_recurrent_state <- 545:<lambda>
+      502  free_requested   <1M        307:update_conv_state <- 545:<lambda>
+      502  free_requested   1-4M       309:update_recurrent_state <- 545:<lambda>
+      496  alloc            1-4M       111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+      480  alloc            64-128M    546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+      480  free_completed   64-128M    546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+      480  free_requested   64-128M    546:run_half <- 1846:run_stage <- 1566:run_segs_w225
+      413  alloc            16-64M     132:pre
+      413  alloc            16-64M     138:fwd <- 545:<lambda>
+      413  free_completed   16-64M     132:pre
+      413  free_completed   4-16M      133:post <- 144:fwd <- 545:<lambda>
+      413  free_completed   16-64M     138:fwd <- 545:<lambda>
+      413  free_requested   16-64M     132:pre
+      413  free_requested   4-16M      133:post <- 144:fwd <- 545:<lambda>
+      413  free_requested   16-64M     138:fwd <- 545:<lambda>
+      380  free_completed   <1M        134:post
+      380  free_requested   <1M        134:post
+      360  alloc            <1M        538:run_half <- 1846:run_stage <- 1566:run_segs_w225
+      336  free_completed   1-4M       111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+      336  free_requested   1-4M       111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+      328  free_completed   1-4M       1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      328  free_completed   <1M        1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      328  free_requested   1-4M       1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      328  free_requested   <1M        1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      321  alloc            64-128M    635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      321  free_completed   64-128M    635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      321  free_requested   64-128M    635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      320  alloc            16-64M     138:fwd <- 546:run_half <- 1846:run_stage
+      320  alloc            <1M        481:seg_attention <- 546:run_half <- 1846:run_stage
+      320  free_completed   16-64M     138:fwd <- 546:run_half <- 1846:run_stage
+      320  free_completed   <1M        481:seg_attention <- 546:run_half <- 1846:run_stage
+      320  free_requested   16-64M     138:fwd <- 546:run_half <- 1846:run_stage
+      320  free_requested   <1M        481:seg_attention <- 546:run_half <- 1846:run_stage
+      309  alloc            16-64M     306:update_conv_state <- 545:<lambda> <- 545:run_half
+      288  free_completed   <1M        538:run_half <- 1846:run_stage <- 1566:run_segs_w225
+      288  free_requested   <1M        538:run_half <- 1846:run_stage <- 1566:run_segs_w225
+      286  alloc            <1M        134:post <- 133:post <- 144:fwd
+      272  free_completed   4-16M      1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      272  free_requested   4-16M      1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      256  free_completed   16-64M     111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+      256  free_completed   1-4M       133:post <- 144:fwd <- 545:<lambda>
+      256  free_requested   16-64M     111:_a8_int8_gemm <- 139:fwd <- 546:run_half
+      256  free_requested   1-4M       133:post <- 144:fwd <- 545:<lambda>
+      240  alloc            1-4M       1462:place <- 1548:state_in <- 1831:run_stage
+      240  alloc            <1M        1462:place <- 1548:state_in <- 1831:run_stage
+      240  alloc            16-64M     306:update_conv_state <- 545:<lambda>
+      240  alloc            <1M        307:update_conv_state <- 546:run_half <- 1846:run_stage
+      220  alloc            200-256M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      220  free_completed   200-256M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      220  free_requested   200-256M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      192  alloc            16-64M     306:update_conv_state <- 546:run_half <- 1846:run_stage
+      175  alloc            <1M        1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      167  free_completed   <1M        481:seg_attention <- 545:<lambda>
+      167  free_requested   <1M        481:seg_attention <- 545:<lambda>
+      166  alloc            4-16M      481:seg_attention <- 545:<lambda> <- 545:run_half
+      166  alloc            4-16M      482:seg_attention <- 545:<lambda> <- 545:run_half
+      160  alloc            1-4M       143:fwd <- 546:run_half <- 1846:run_stage
+      160  free_completed   1-4M       143:fwd <- 546:run_half <- 1846:run_stage
+      160  free_requested   1-4M       143:fwd <- 546:run_half <- 1846:run_stage
+      144  alloc            <1M        143:fwd <- 545:<lambda> <- 545:run_half
+      144  free_completed   <1M        143:fwd <- 545:<lambda> <- 545:run_half
+      144  free_requested   <1M        143:fwd <- 545:<lambda> <- 545:run_half
+      142  alloc            <1M        143:fwd <- 545:<lambda>
+      142  free_completed   <1M        143:fwd <- 545:<lambda>
+      142  free_requested   <1M        143:fwd <- 545:<lambda>
+      135  free_completed   <1M        1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      135  free_requested   <1M        1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      129  free_completed   <1M        1566:run_segs_w225 <- 1399:run_group <- 3032:main
+      129  free_requested   <1M        1566:run_segs_w225 <- 1399:run_group <- 3032:main
+      127  alloc            4-16M      481:seg_attention <- 545:<lambda>
+      127  alloc            4-16M      482:seg_attention <- 545:<lambda>
+      120  free_completed   1-4M       1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      120  free_completed   <1M        1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      120  free_requested   1-4M       1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      120  free_requested   <1M        1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+      112  free_completed   1-4M       1566:run_segs_w225 <- 1399:run_group <- 3032:main
+      112  free_requested   1-4M       1566:run_segs_w225 <- 1399:run_group <- 3032:main
+      109  alloc            1-4M       635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      109  free_completed   1-4M       635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+      109  free_requested   1-4M       635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       96  alloc            4-16M      306:update_conv_state <- 545:<lambda> <- 545:run_half
+       96  free_completed   16-64M     1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       96  free_requested   16-64M     1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       80  alloc            4-16M      1517:pin <- 1520:to_host_state <- 1489:park
+       80  alloc            16-64M     1517:pin <- 1520:to_host_state <- 1828:run_stage
+       80  alloc            16-64M     1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       80  alloc            16-64M     329:to <- 1460:place <- 1548:state_in
+       80  alloc            16-64M     331:to <- 1460:place <- 1548:state_in
+       80  alloc            4-16M      481:seg_attention <- 546:run_half <- 1846:run_stage
+       80  alloc            4-16M      482:seg_attention <- 546:run_half <- 1846:run_stage
+       80  free_completed   4-16M      1517:pin <- 1520:to_host_state <- 1489:park
+       80  free_completed   16-64M     1517:pin <- 1520:to_host_state <- 1828:run_stage
+       80  free_completed   4-16M      1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       80  free_completed   16-64M     331:to <- 1460:place <- 1548:state_in
+       80  free_requested   4-16M      1517:pin <- 1520:to_host_state <- 1489:park
+       80  free_requested   16-64M     1517:pin <- 1520:to_host_state <- 1828:run_stage
+       80  free_requested   4-16M      1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       80  free_requested   16-64M     331:to <- 1460:place <- 1548:state_in
+       79  alloc            4-16M      1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       70  free_completed   16-64M     1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       70  free_requested   16-64M     1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       64  alloc            16-64M     1517:pin <- 1520:to_host_state <- 1489:park
+       64  alloc            <1M        401:update <- 545:<lambda> <- 545:run_half
+       64  free_completed   16-64M     1517:pin <- 1520:to_host_state <- 1489:park
+       64  free_completed   16-64M     1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       64  free_requested   16-64M     1517:pin <- 1520:to_host_state <- 1489:park
+       64  free_requested   16-64M     1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       59  free_completed   4-16M      1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       59  free_requested   4-16M      1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       48  alloc            1-4M       1517:pin <- 1520:to_host_state <- 1489:park
+       48  alloc            4-16M      306:update_conv_state <- 545:<lambda>
+       48  alloc            4-16M      306:update_conv_state <- 546:run_half <- 1846:run_stage
+       48  alloc            16-64M     329:to <- 404:update <- 545:<lambda>
+       48  alloc            1-4M       401:update <- 545:<lambda> <- 545:run_half
+       48  alloc            4-16M      635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       48  alloc            1-4M       830:clone_state <- 1326:branch_in <- 1545:state_in
+       48  alloc            <1M        830:clone_state <- 1326:branch_in <- 1545:state_in
+       48  free_completed   1-4M       1517:pin <- 1520:to_host_state <- 1489:park
+       48  free_completed   4-16M      635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       48  free_requested   1-4M       1517:pin <- 1520:to_host_state <- 1489:park
+       48  free_requested   4-16M      635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       42  free_completed   <1M        1859:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       42  free_requested   <1M        1859:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       40  alloc            <1M        1859:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       40  alloc            1-4M       481:seg_attention <- 545:<lambda>
+       40  alloc            1-4M       481:seg_attention <- 545:<lambda> <- 545:run_half
+       40  alloc            1-4M       482:seg_attention <- 545:<lambda>
+       40  alloc            1-4M       482:seg_attention <- 545:<lambda> <- 545:run_half
+       38  alloc            16-64M     635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       38  free_completed   16-64M     635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       38  free_requested   16-64M     635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       36  alloc            <1M        537:run_half <- 1846:run_stage <- 1566:run_segs_w225
+       32  alloc            4-16M      329:to <- 1460:place <- 1548:state_in
+       32  alloc            400-450M   329:to <- 1460:place <- 1548:state_in
+       32  alloc            4-16M      329:to <- 404:update <- 545:<lambda>
+       32  alloc            4-16M      329:to <- 404:update <- 546:run_half
+       32  alloc            16-64M     329:to <- 828:clone_state <- 1326:branch_in
+       32  alloc            4-16M      331:to <- 1460:place <- 1548:state_in
+       32  alloc            400-450M   331:to <- 1460:place <- 1548:state_in
+       32  free_completed   4-16M      1566:run_segs_w225 <- 1399:run_group <- 3032:main
+       32  free_completed   16-64M     1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       32  free_completed   4-16M      331:to <- 1460:place <- 1548:state_in
+       32  free_completed   400-450M   331:to <- 1460:place <- 1548:state_in
+       32  free_completed   16-64M     404:update <- 545:<lambda> <- 545:run_half
+       32  free_requested   4-16M      1566:run_segs_w225 <- 1399:run_group <- 3032:main
+       32  free_requested   16-64M     1809:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       32  free_requested   4-16M      331:to <- 1460:place <- 1548:state_in
+       32  free_requested   400-450M   331:to <- 1460:place <- 1548:state_in
+       32  free_requested   16-64M     404:update <- 545:<lambda> <- 545:run_half
+       32  segment_alloc    400-450M   329:to <- 1460:place <- 1548:state_in
+       30  free_completed   <1M        1846:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       30  free_requested   <1M        1846:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       28  alloc            4-16M      569:h2d <- 1724:stage_in <- 1842:run_stage
+       24  alloc            <1M        1517:pin <- 1522:to_host_state <- 1828:run_stage
+       24  alloc            1-4M       306:update_conv_state <- 545:<lambda>
+       24  alloc            1-4M       306:update_conv_state <- 545:<lambda> <- 545:run_half
+       24  free_completed   <1M        1517:pin <- 1522:to_host_state <- 1828:run_stage
+       24  free_requested   <1M        1517:pin <- 1522:to_host_state <- 1828:run_stage
+       21  alloc            <1M        629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       20  alloc            <1M        569:h2d <- 592:gold_targets <- 630:seg_kl
+       20  segment_free     400-450M   (torch/interp)
+       19  segment_free     1-4M       329:to <- 404:update <- 545:<lambda>
+       16  alloc            400-450M   (torch/interp)
+       16  alloc            400-450M   1517:pin <- 1520:to_host_state <- 1489:park
+       16  alloc            1-4M       1517:pin <- 1520:to_host_state <- 1828:run_stage
+       16  alloc            4-16M      1517:pin <- 1520:to_host_state <- 1828:run_stage
+       16  alloc            1-4M       1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       16  alloc            1-4M       329:to <- 1460:place <- 1548:state_in
+       16  alloc            16-64M     329:to <- 404:update <- 546:run_half
+       16  alloc            1-4M       331:to <- 1460:place <- 1548:state_in
+       16  alloc            4-16M      401:update <- 545:<lambda> <- 545:run_half
+       16  free_completed   400-450M   (torch/interp)
+       16  free_completed   400-450M   1517:pin <- 1520:to_host_state <- 1489:park
+       16  free_completed   1-4M       1517:pin <- 1520:to_host_state <- 1828:run_stage
+       16  free_completed   4-16M      1517:pin <- 1520:to_host_state <- 1828:run_stage
+       16  free_completed   16-64M     1566:run_segs_w225 <- 1399:run_group <- 3032:main
+       16  free_completed   4-16M      1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       16  free_completed   400-450M   1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       16  free_completed   1-4M       331:to <- 1460:place <- 1548:state_in
+       16  free_requested   400-450M   (torch/interp)
+       16  free_requested   400-450M   1517:pin <- 1520:to_host_state <- 1489:park
+       16  free_requested   1-4M       1517:pin <- 1520:to_host_state <- 1828:run_stage
+       16  free_requested   4-16M      1517:pin <- 1520:to_host_state <- 1828:run_stage
+       16  free_requested   16-64M     1566:run_segs_w225 <- 1399:run_group <- 3032:main
+       16  free_requested   4-16M      1828:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       16  free_requested   400-450M   1865:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+       16  free_requested   1-4M       331:to <- 1460:place <- 1548:state_in
+       15  alloc            <1M        627:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       15  alloc            128-200M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       15  free_completed   128-200M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       15  free_requested   128-200M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       14  alloc            1-4M       590:gold_targets <- 630:seg_kl <- 1857:run_stage
+       14  alloc            1-4M       631:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       14  free_completed   1-4M       631:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       14  free_requested   1-4M       631:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       13  segment_free     200-256M   329:to <- 1460:place <- 1548:state_in
+       12  alloc            450-500M   329:to <- 404:update <- 545:<lambda>
+       12  free_completed   4-16M      629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       12  free_requested   4-16M      629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       12  segment_alloc    450-500M   329:to <- 404:update <- 545:<lambda>
+       11  alloc            1-4M       569:h2d <- 590:gold_targets <- 630:seg_kl
+       11  alloc            1-4M       569:h2d <- 591:gold_targets <- 630:seg_kl
+       11  alloc            4-16M      629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+       11  free_completed   1-4M       590:gold_targets <- 630:seg_kl <- 1857:run_stage
+       11  free_requested   1-4M       590:gold_targets <- 630:seg_kl <- 1857:run_stage
+       11  segment_alloc    200-256M   (torch/interp)
+       10  segment_free     64-128M    329:to <- 404:update <- 545:<lambda>
+        9  alloc            <1M        569:h2d <- 590:gold_targets <- 630:seg_kl
+        9  alloc            <1M        569:h2d <- 591:gold_targets <- 630:seg_kl
+        9  free_completed   <1M        590:gold_targets <- 630:seg_kl <- 1857:run_stage
+        9  free_requested   <1M        590:gold_targets <- 630:seg_kl <- 1857:run_stage
+        9  segment_free     200-256M   329:to <- 404:update <- 545:<lambda>
+        8  alloc            1-4M       569:h2d <- 1724:stage_in <- 1842:run_stage
+        8  alloc            1-4M       629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        8  free_completed   1-4M       629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        8  free_requested   1-4M       629:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        6  alloc            <1M        590:gold_targets <- 630:seg_kl <- 1857:run_stage
+        6  alloc            <1M        631:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        6  free_completed   1-4M       1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+        6  free_completed   <1M        631:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        6  free_requested   1-4M       1857:run_stage <- 1566:run_segs_w225 <- 1399:run_group
+        6  free_requested   <1M        631:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        6  segment_alloc    200-256M   635:seg_kl <- 1857:run_stage <- 1566:run_segs_w225
+        4  segment_alloc    128-200M   (torch/interp)
+        3  segment_free     128-200M   (torch/interp)
+        3  segment_free     200-256M   (torch/interp)
+        3  segment_free     128-200M   329:to <- 1460:place <- 1548:state_in
+
+Chronology of >=300MiB allocations at update/place sites (last 60):
+  total 0

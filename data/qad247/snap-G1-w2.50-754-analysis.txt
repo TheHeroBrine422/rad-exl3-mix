@@ -1,0 +1,101 @@
+SNAPSHOT rank0-oom.pickle
+segments 393  total 29.07 GiB  allocated 27.86 GiB  active 27.86 GiB  inactive 0.00 GiB
+allocator_settings {'PYTORCH_CUDA_ALLOC_CONF': 'garbage_collection_threshold:0.9,max_split_size_mb:256', 'max_split_size': 268435456, 'garbage_collection_threshold': 0.9, 'expandable_segments': False, 'roundup_power2_divisions': {'1': 0, '2': 0, '4': 0, '8': 0, '16': 0, '32': 0, '64': 0, '128': 0, '256': 0, '512': 0, '1024': 0, '2048': 0, '4096': 0, '8192': 0, '16384': 0, '32768': 0}}
+
+LIVE blocks 4117  sum 27.86 GiB   FREE/inactive blocks 358  sum 1.21 GiB
+
+LIVE bytes by innermost user frame (top 25):
+   15.083 GiB  n= 3523  python3.14:5782567 ??
+   12.768 GiB  n=  234  python3.14:5732058 ??
+    0.004 GiB  n=   64  cfj2ada4q2xndqfmubvjxrflmcon7daphg7wnaihffqdhu3gp3yg.py:165 call
+    0.003 GiB  n=  134  ctg3ikatupkmmr5j4lipajvks43ff5henzzhwyaa375csppegh5y.py:159 call
+    0.001 GiB  n=   64  cul3wjqxoz2k2mozek7khmxwjalv6zef7nomccd4gscjn6vgao6f.py:165 call
+    0.001 GiB  n=   24  cibpn2ud76cksbtd3xvmfu3lrv4le6lw5q3ha6d2cml6ftt7es7i.py:165 call
+    0.001 GiB  n=   32  c4ttvrbbm6bzzkbtwfsj6qke3vokp3ithtvfpa7vfmgdr3a27may.py:159 call
+    0.001 GiB  n=   24  c3xw5c5hgd7c7onkhwhkm6mfhpjnnfbqsmvqunewly3nrb4cvkmq.py:165 call
+    0.000 GiB  n=    8  c62zfsdgbynj76xpcb26tpkmqyzmemhhveww2mngfcdbqmmfwen7.py:165 call
+    0.000 GiB  n=    2  c5gqe63tsbgrrkb3gfgdlkvfyw3hart7w42dwmnvvortb3rvh4kr.py:142 call
+    0.000 GiB  n=    8  cltm2gb74l437jrdh3ldb2cbjekexwrhbxsxj5jrdbqhzcmxo3kr.py:276 call
+
+LARGEST live blocks (top 40):
+      480.0 MiB  req     478.9  seg 117 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg 116 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg 111 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg 110 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg 109 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg 108 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  70 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  69 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  68 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  67 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  66 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  65 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  24 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  17 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg  16 stream 0  python3.14:5732058 ??
+      480.0 MiB  req     478.9  seg   9 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 159 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 158 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 157 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 156 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 115 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 114 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 113 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 112 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg 107 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  64 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  63 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  55 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  54 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  52 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  35 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  34 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  23 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  22 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  21 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  20 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg  19 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg   8 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg   7 stream 0  python3.14:5732058 ??
+       96.0 MiB  req      95.2  seg   6 stream 0  python3.14:5732058 ??
+
+FREE/inactive block sizes (MiB, count), largest 25:
+  446MiB:1  76MiB:2  75MiB:2  50MiB:1  44MiB:1  6MiB:1  4MiB:2  2MiB:124  1MiB:64  0MiB:160
+
+DEVICE trace events 1000000  OOM events 1
+OOM event size 444.49609375 MiB; user stack (innermost first):
+    libstdc++.so.6:1007352 ??
+    libc.so.6:671225 ??
+    libc.so.6:1275339 ??
+
+Last 30 allocator events before OOM:
+  free_requested        12.0 MiB addr 131300165943296 libstdc++.so.6:1007352 ??
+  free_completed        12.0 MiB addr 131300165943296 libstdc++.so.6:1007352 ??
+  alloc                 12.0 MiB addr 131300103028736 c4ttvrbbm6bzzkbtwfsj6qke3vokp3ithtvfpa7vfmgdr3a27may.py:158 call
+  alloc                  0.0 MiB addr 131327881007104 c4ttvrbbm6bzzkbtwfsj6qke3vokp3ithtvfpa7vfmgdr3a27may.py:159 call
+  free_requested        12.0 MiB addr 131299126962176 python3.14:6127289 ??
+  free_completed        12.0 MiB addr 131299126962176 python3.14:6127289 ??
+  free_requested        12.0 MiB addr 131299139545088 python3.14:6127289 ??
+  free_completed        12.0 MiB addr 131299139545088 python3.14:6127289 ??
+  free_requested         0.0 MiB addr 131327881007104 python3.14:6127289 ??
+  free_completed         0.0 MiB addr 131327881007104 python3.14:6127289 ??
+  alloc                 12.0 MiB addr 131299126962176 libstdc++.so.6:1007352 ??
+  alloc                 12.0 MiB addr 131299139545088 libstdc++.so.6:1007352 ??
+  free_requested        12.0 MiB addr 131299101796352 libstdc++.so.6:1007352 ??
+  free_completed        12.0 MiB addr 131299101796352 libstdc++.so.6:1007352 ??
+  free_requested        12.0 MiB addr 131300103028736 libstdc++.so.6:1007352 ??
+  free_completed        12.0 MiB addr 131300103028736 libstdc++.so.6:1007352 ??
+  alloc                 12.0 MiB addr 131299101796352 libstdc++.so.6:1007352 ??
+  free_requested        12.0 MiB addr 131299114379264 libstdc++.so.6:1007352 ??
+  free_completed        12.0 MiB addr 131299114379264 libstdc++.so.6:1007352 ??
+  free_requested        12.0 MiB addr 131299126962176 libstdc++.so.6:1007352 ??
+  free_completed        12.0 MiB addr 131299126962176 libstdc++.so.6:1007352 ??
+  alloc                 12.0 MiB addr 131299114379264 libstdc++.so.6:1007352 ??
+  alloc                 12.0 MiB addr 131299126962176 libstdc++.so.6:1007352 ??
+  segment_free          80.0 MiB addr 131299673112576 libstdc++.so.6:1007352 ??
+  segment_free         170.0 MiB addr 131273599221760 libstdc++.so.6:1007352 ??
+  segment_free          80.0 MiB addr 131320988565504 libstdc++.so.6:1007352 ??
+  segment_alloc        446.0 MiB addr 131273309814784 libstdc++.so.6:1007352 ??
+  alloc                444.5 MiB addr 131273309814784 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 131325778460672 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 131328150339584 libstdc++.so.6:1007352 ??

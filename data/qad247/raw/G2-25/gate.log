@@ -1,0 +1,19 @@
+11-30 10:06:38 PM CST cards 0-3 held; TRAINER=/data/q27/w247/code-G/v3/qad220/qad220.py md5=93f85f463c65a0c5f442998f7e89f8ea MODE=gates SIZES=2.50 WINDOWS=754 1154 1080 434 EXTRA=--pipe-ahead 2
+11-30 10:06:38 PM CST w2.50-754: 2.50 at plan step 754 -> 774
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G2-25/w2.50-754/state.pt: resumes at step 754
+11-30 10:20:44 PM CST W247 G2-25 w2.50-754 rc 0 PASS steps 755-774 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [28.96, 28.43, 27.07, 27.64] vram_max [28.22, 27.79, 28.92, 29.42] kl_first 0.08705271834016326 wall_mean 28.1 wall_first 224.07
+11-30 10:20:44 PM CST w2.50-1154: 2.50 at plan step 1154 -> 1174
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G2-25/w2.50-1154/state.pt: resumes at step 1154
+11-30 10:28:03 PM CST W247 G2-25 w2.50-1154 rc 0 PASS steps 1155-1174 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [27.16, 26.32, 27.73, 25.42] vram_max [26.18, 28.44, 27.08, 27.85] kl_first 0.03799739088398085 wall_mean 12.0 wall_first 127.75
+11-30 10:28:03 PM CST w2.50-1080: 2.50 at plan step 1080 -> 1100
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G2-25/w2.50-1080/state.pt: resumes at step 1080
+11-30 10:43:17 PM CST W247 G2-25 w2.50-1080 rc 0 PASS steps 1081-1100 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [27.02, 28.8, 27.81, 28.14] vram_max [28.9, 27.67, 29.6, 27.76] kl_first 0.03222284500792362 wall_mean 30.8 wall_first 246.46
+11-30 10:43:17 PM CST w2.50-434: 2.50 at plan step 434 -> 454
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G2-25/w2.50-434/state.pt: resumes at step 434
+11-30 10:55:56 PM CST W247 G2-25 w2.50-434 rc 0 PASS steps 435-454 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [26.97, 29.01, 26.98, 27.71] vram_max [28.48, 27.69, 29.23, 27.68] kl_first 0.04935575846524857 wall_mean 24.3 wall_first 215.34
+11-30 10:55:57 PM CST smokeA: 2.50 steps 0 -> 120
+11-30 11:32:34 PM CST W247 G2-25 smokeA rc 0 PASS steps 1-120 logged 120 oom_lines 0 retries [0, 0, 0, 0] res_peak [27.97, 26.6, 26.79, 26.99] vram_max [27.85, 27.44, 27.23, 27.96] kl_first 0.06078672334623187 wall_mean 16.5 wall_first 40.25
+11-30 11:32:34 PM CST smokeB: 2.50 resume -> 130
+11-30 11:39:42 PM CST W247 G2-25 smokeB rc 0 PASS steps 121-130 logged 10 oom_lines 0 retries [0, 0, 0, 0] res_peak [26.73, 26.71, 26.74, 26.66] vram_max [27.85, 27.44, 27.48, 27.96] kl_first 0.04772916944479403 wall_mean 19.1 wall_first 179.83
+11-30 11:39:42 PM CST W247 G2-25 ALL GATES PASS (TRAINER=/data/q27/w247/code-G/v3/qad220/qad220.py md5=93f85f463c65a0c5f442998f7e89f8ea MODE=gates SIZES=2.50 WINDOWS=754 1154 1080 434 EXTRA=--pipe-ahead 2)
+11-30 11:39:42 PM CST cards released

@@ -1,0 +1,13 @@
+11-30 9:38:05 PM CST cards 0-3 held; TRAINER=/data/q27/w247/code-G/v3/qad220/qad220.py md5=93f85f463c65a0c5f442998f7e89f8ea MODE=gates SIZES=2.50 WINDOWS=1080 754 1154 434 EXTRA=
+11-30 9:38:05 PM CST w2.50-1080: 2.50 at plan step 1080 -> 1100
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G1-25/w2.50-1080/state.pt: resumes at step 1080
+11-30 9:53:18 PM CST W247 G1-25 w2.50-1080 rc 0 PASS steps 1081-1100 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [28.28, 28.8, 28.71, 28.14] vram_max [28.9, 29.43, 29.6, 29.03] kl_first 0.03222284500792362 wall_mean 30.8 wall_first 245.23
+11-30 9:53:18 PM CST w2.50-754: 2.50 at plan step 754 -> 774
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G1-25/w2.50-754/state.pt: resumes at step 754
+11-30 9:59:13 PM CST   a rank (pid 4090407) rc 1: stopping the others
+11-30 9:59:15 PM CST W247 G1-25 w2.50-754 rc 1 FAIL steps 755-774 logged 2 oom_lines 1 retries [1, 0, None, None] res_peak [29.08, 27.71, None, None] vram_max [28.22, 27.64, 28.14, 29.84] kl_first 0.08641253948970758 wall_mean 31.7 wall_first 220.83
+11-30 9:59:15 PM CST snapshot rerun of w2.50-754 on rank 0 -> /data/q27/w247/G1-25/snap-w2.50-754
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G1-25/snap-w2.50-754/state.pt: resumes at step 754
+11-30 10:05:09 PM CST   a rank (pid 4092997) rc 1: stopping the others
+11-30 10:05:11 PM CST W247 G1-25 snap-w2.50-754 rc 1 rank 0 FAIL steps 755-774 logged 2 oom_lines 2 retries [1, 0, None, None] res_peak [29.08, 27.71, None, None] vram_max [28.39, 27.43, 27.96, 29.48] kl_first 0.08705271834016326 wall_mean 31.7 wall_first 220.44 /data/q27/w247/G1-25/snap-w2.50-754/rank0-oom.pickle
+11-30 10:05:11 PM CST cards released

@@ -1,0 +1,10 @@
+11-30 9:27:07 PM CST cards 0-3 held; TRAINER=/data/q27/w247/code-G/v3/qad220/qad220.py md5=93f85f463c65a0c5f442998f7e89f8ea MODE=gates SIZES=4.00 2.50 WINDOWS=1080 754 1154 434 EXTRA=
+11-30 9:27:07 PM CST seed40: 4.00 steps 0 -> 12 (G1's trainer)
+11-30 9:33:01 PM CST W247 G1 seed40 rc 0 PASS steps 1-12 logged 12 oom_lines 0 retries [0, 0, 0, 0] res_peak [19.61, 26.29, 18.83, 26.29] vram_max [20.2, 19.59, 22.07, 20.37] kl_first 0.009358251188218031 wall_mean 17.5 wall_first 39.14
+11-30 9:33:01 PM CST w4.00-1080: 4.00 at plan step 1080 -> 1100
+/data/q27/w247/seed40/state.pt -> /data/q27/w247/G1/w4.00-1080/state.pt: resumes at step 1080
+11-30 9:35:16 PM CST   a rank (pid 4083504) rc 143: stopping the others
+11-30 9:35:16 PM CST W247 G1 w4.00-1080 rc 143 FAIL steps 1081-1100 logged 0 oom_lines 0 retries [None, None, None, None] res_peak [None, None, None, None] vram_max [18.33, 23.7, 20.71, 18.21] kl_first None wall_mean None wall_first None killed: 11-30 9:35:13 PM CST MemAvailable 14 GB < 15: killing the ranks
+11-30 9:35:16 PM CST snapshot rerun of w4.00-1080 on rank 0 -> /data/q27/w247/G1/snap-w4.00-1080
+/data/q27/w247/seed40/state.pt -> /data/q27/w247/G1/snap-w4.00-1080/state.pt: resumes at step 1080
+11-30 9:37:03 PM CST cards released

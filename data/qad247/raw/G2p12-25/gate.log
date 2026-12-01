@@ -1,0 +1,9 @@
+12-01 1:30:50 AM CST cards 0-3 held; TRAINER=/data/q27/w247/code-G/v3/qad220/qad220.py md5=93f85f463c65a0c5f442998f7e89f8ea MODE=gates SIZES=2.50 WINDOWS=754 1080 EXTRA=--pipe-ahead 2 --park-pool-gb 12
+12-01 1:30:50 AM CST w2.50-754: 2.50 at plan step 754 -> 774
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G2p12-25/w2.50-754/state.pt: resumes at step 754
+12-01 1:44:32 AM CST W247 G2p12-25 w2.50-754 rc 0 PASS steps 755-774 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [27.09, 28.35, 27.21, 27.64] vram_max [28.21, 27.7, 28.74, 27.81] kl_first 0.08705271834016326 wall_mean 26.7 wall_first 228.03
+12-01 1:44:32 AM CST w2.50-1080: 2.50 at plan step 1080 -> 1100
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/G2p12-25/w2.50-1080/state.pt: resumes at step 1080
+12-01 1:59:20 AM CST W247 G2p12-25 w2.50-1080 rc 0 PASS steps 1081-1100 logged 20 oom_lines 0 retries [0, 0, 0, 0] res_peak [27.02, 28.8, 26.96, 28.14] vram_max [28.9, 27.63, 29.6, 27.77] kl_first 0.03222284500792362 wall_mean 29.5 wall_first 245.72
+12-01 1:59:20 AM CST smokeA: 2.50 steps 0 -> 120
+12-01 1:59:24 AM CST cards released
