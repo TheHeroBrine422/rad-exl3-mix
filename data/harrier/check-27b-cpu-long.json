@@ -1,0 +1,47 @@
+{
+ "url": "http://127.0.0.1:8023",
+ "ref": "ref/27b",
+ "ref_meta": {
+  "transformers": "4.57.6",
+  "sentence_transformers": "5.7.0",
+  "torch": "2.15.0+cpu",
+  "dtype": "fp32",
+  "max_seq_length": 131072,
+  "prompts": {
+   "query": "",
+   "document": "",
+   "web_search_query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: ",
+   "sts_query": "Instruct: Retrieve semantically similar text\nQuery: ",
+   "bitext_query": "Instruct: Retrieve parallel sentences\nQuery: "
+  },
+  "default_prompt_name": null,
+  "model": "hf/27b-st"
+ },
+ "n_texts": 1,
+ "tok_identical": 1,
+ "tok_mismatch": [],
+ "usage_mismatch": [],
+ "cos_batch_min": 0.9998333017932042,
+ "cos_batch_mean": 0.9998333017932042,
+ "cos_single_min": 0.9998333017932042,
+ "cos_single_mean": 0.9998333017932042,
+ "n_below_0999": 0,
+ "retrieval": {},
+ "dimensions": {
+  "dims": 256,
+  "n": 1,
+  "len_ok": true,
+  "norm_max_dev": 2.6702086874941244e-08,
+  "cos_min": 0.9997968026678514
+ },
+ "rows": [
+  {
+   "id": "long-license",
+   "n_tok": 2324,
+   "cos_batch": 0.9998333017932042,
+   "cos_single": 0.9998333017932042,
+   "cos_batch_vs_single": 1.0000000000000002,
+   "norm": 1.0000000095561072
+  }
+ ]
+}

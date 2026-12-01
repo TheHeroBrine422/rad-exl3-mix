@@ -1,0 +1,266 @@
+[
+ {
+  "id": "short-en",
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "short-1word",
+  "text": "hello",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "short-q",
+  "text": "how do I reverse a linked list in place?",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "short-num",
+  "text": "3.14159 2.71828 1.41421 1.73205",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "short-emoji",
+  "text": "Deployment went fine 🎉 but the logs say ⚠️ disk at 91%.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "zh",
+  "text": "量子计算利用量子比特的叠加和纠缠来执行某些计算任务，速度可能远超经典计算机。",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "ja",
+  "text": "東京は日本の首都であり、世界で最も人口の多い都市圏の一つです。",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "ko",
+  "text": "서울은 대한민국의 수도이며 한강을 중심으로 발전한 도시입니다.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "de",
+  "text": "Die Bundesregierung hat beschlossen, den Ausbau erneuerbarer Energien deutlich zu beschleunigen.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "fr",
+  "text": "La tour Eiffel a été construite pour l'Exposition universelle de 1889 à Paris.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "es",
+  "text": "El aprendizaje automático permite a las computadoras aprender a partir de datos sin ser programadas explícitamente.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "ru",
+  "text": "Москва — столица России и крупнейший по численности населения город страны.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "ar",
+  "text": "القاهرة هي عاصمة مصر وأكبر مدينة في العالم العربي.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "hi",
+  "text": "भारत दुनिया का सबसे बड़ा लोकतंत्र है और इसकी राजधानी नई दिल्ली है।",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "mixed",
+  "text": "The function `计算总和` returns la somme of all элементы in the list.",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "py",
+  "text": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "c",
+  "text": "static int cmp(const void* a, const void* b) {\n    return *(const int*)a - *(const int*)b;\n}\n",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "sql",
+  "text": "SELECT user_id, COUNT(*) AS n FROM orders WHERE created_at > NOW() - INTERVAL '7 days' GROUP BY user_id ORDER BY n DESC LIMIT 10;",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "rust",
+  "text": "fn main() {\n    let v: Vec<u32> = (1..=10).filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", v);\n}\n",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "medium-en",
+  "text": "Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. ",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "medium-code",
+  "text": "/* Qwen3 retrieval: a causal backbone, last-token pooling, and an optional\n * two-row vocabulary head. Whole sequences share one prefill, without KV.\n * The endpoint normalises embeddings; rerank scores are already probabilities. */\n#include <arch/rad_linear.h>\n#include <cmath>\n#include <cstring>\n#include <vector>\n\nnamespace qwen3_embed {\nusing namespace rad::arch;\n#ifdef RAD_QWEN3_EMBED_FFN_IQ8R\nconstexpr bool ffn_iq8r = true;\nconstexpr char quant[] = \"w8a8_ffn_fwht128\";\n#else\nconstexpr bool ffn_iq8r = false;\nconstexpr char quant[] = \"\";\n#endif\n\nstruct Layer {\n    rad_weight norm = 0, ff_norm = 0, qkv = 0, qnorm = 0, knorm = 0, out = 0;\n    LinearQ gate_up, down;\n    rad_op pre = 0, project = 0, qk_norm = 0, rotary = 0, attn = 0, output = 0, add = 0;\n    rad_op pre_ff = 0, silu = 0, mul = 0, add_ff = 0;\n};\nstruct Model {\n    Geom g{};\n    bool rerank = false;\n    ActQ ff_input, ff_product;\n    rad_buf x = 0, h = 0, qkv = 0, a = 0, o = 0, gu = 0, ff = 0;\n    rad_buf final = 0, last = 0, logits = 0, probs = 0, pooled = 0;\n    rad_weight tok = 0, norm = 0, head = 0;\n    rad_op embed = 0, final_norm = 0, gather = 0, project = 0, softmax = 0, cast = 0;\n    std::vector<Layer> layers;\n};\nstatic Model models[RAD_MAX_SLOTS];\n\nstatic int declare(RadBuilder* b, const RadModelMeta* meta, const RadBuildCtx* ctx) {\n    if (!b || !meta || !ctx || ctx->rank < 0 || rad_build_slot(ctx) >= RAD_MAX_SLOTS ||\n        ctx->max_seqs <= 0 || ctx->max_ctx <= 0) return RAD_E_INVAL;\n    // rad-convert declares with a nonzero speculative capacity to include optional heads.\n    // A pooled graph has no sampler or draft head; that capacity does not alter its weights.\n    if (ctx->world_size > 1 || ctx->rank || ctx->is_draft ||\n        ctx->max_audio_frames > 0 || std::strcmp(meta->quant ? meta->quant : \"\", quant)) return RAD_E_UNSUPPORTED;\n    if (std::strcmp(rad_meta_gets(meta, \"model_type\", \"\"), \"qwen3\") ||\n        std::strcmp(rad_meta_gets(meta, \"hidden_act\", \"silu\"), \"silu\") ||\n        rad_meta_geti(meta, \"attention_bias\", 0) || rad_meta_geti(meta, \"use_sliding_window\", 0))\n        return RAD_E_UNSUPPORTED;\n    // Do not mistake a generative Qwen3 checkpoint for a retrieval model.\n    const char* role = rad_meta_gets(meta, \"retrieval.type\", \"\");\n    const bool rerank = !std::strcmp(role, \"rerank\");\n    if (!rerank && std::strcmp(role, \"embedding\")) {\n        std::fprintf(stderr, \"radiance: qwen3 retrieval requires pooling/LogitScore metadata or \"\n                             \"an explicit retrieval.type=embedding|rerank\\n\");\n        return RAD_E_UNSUPPORTED;\n    }\n    if (!rerank) {\n        if (!rad_meta_geti(meta, \"pooling.pooling_mode_lasttoken\", 1)) return RAD_E_UNSUPPORTED;\n        for (const char* key : {\"pooling.pooling_mode_cls_token\", \"pooling.pooling_mode_mean_tokens\",\n             \"pooling.pooling_mode_max_tokens\", \"pooling.pooling_mode_mean_sqrt_len_tokens\",\n             \"pooling.pooling_mode_weightedmean_tokens\"})\n            if (rad_meta_geti(meta, key, 0)) re",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "long-license",
+  "text": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "long-code",
+  "text": "/* Qwen3 retrieval: a causal backbone, last-token pooling, and an optional\n * two-row vocabulary head. Whole sequences share one prefill, without KV.\n * The endpoint normalises embeddings; rerank scores are already probabilities. */\n#include <arch/rad_linear.h>\n#include <cmath>\n#include <cstring>\n#include <vector>\n\nnamespace qwen3_embed {\nusing namespace rad::arch;\n#ifdef RAD_QWEN3_EMBED_FFN_IQ8R\nconstexpr bool ffn_iq8r = true;\nconstexpr char quant[] = \"w8a8_ffn_fwht128\";\n#else\nconstexpr bool ffn_iq8r = false;\nconstexpr char quant[] = \"\";\n#endif\n\nstruct Layer {\n    rad_weight norm = 0, ff_norm = 0, qkv = 0, qnorm = 0, knorm = 0, out = 0;\n    LinearQ gate_up, down;\n    rad_op pre = 0, project = 0, qk_norm = 0, rotary = 0, attn = 0, output = 0, add = 0;\n    rad_op pre_ff = 0, silu = 0, mul = 0, add_ff = 0;\n};\nstruct Model {\n    Geom g{};\n    bool rerank = false;\n    ActQ ff_input, ff_product;\n    rad_buf x = 0, h = 0, qkv = 0, a = 0, o = 0, gu = 0, ff = 0;\n    rad_buf final = 0, last = 0, logits = 0, probs = 0, pooled = 0;\n    rad_weight tok = 0, norm = 0, head = 0;\n    rad_op embed = 0, final_norm = 0, gather = 0, project = 0, softmax = 0, cast = 0;\n    std::vector<Layer> layers;\n};\nstatic Model models[RAD_MAX_SLOTS];\n\nstatic int declare(RadBuilder* b, const RadModelMeta* meta, const RadBuildCtx* ctx) {\n    if (!b || !meta || !ctx || ctx->rank < 0 || rad_build_slot(ctx) >= RAD_MAX_SLOTS ||\n        ctx->max_seqs <= 0 || ctx->max_ctx <= 0) return RAD_E_INVAL;\n    // rad-convert declares with a nonzero speculative capacity to include optional heads.\n    // A pooled graph has no sampler or draft head; that capacity does not alter its weights.\n    if (ctx->world_size > 1 || ctx->rank || ctx->is_draft ||\n        ctx->max_audio_frames > 0 || std::strcmp(meta->quant ? meta->quant : \"\", quant)) return RAD_E_UNSUPPORTED;\n    if (std::strcmp(rad_meta_gets(meta, \"model_type\", \"\"), \"qwen3\") ||\n        std::strcmp(rad_meta_gets(meta, \"hidden_act\", \"silu\"), \"silu\") ||\n        rad_meta_geti(meta, \"attention_bias\", 0) || rad_meta_geti(meta, \"use_sliding_window\", 0))\n        return RAD_E_UNSUPPORTED;\n    // Do not mistake a generative Qwen3 checkpoint for a retrieval model.\n    const char* role = rad_meta_gets(meta, \"retrieval.type\", \"\");\n    const bool rerank = !std::strcmp(role, \"rerank\");\n    if (!rerank && std::strcmp(role, \"embedding\")) {\n        std::fprintf(stderr, \"radiance: qwen3 retrieval requires pooling/LogitScore metadata or \"\n                             \"an explicit retrieval.type=embedding|rerank\\n\");\n        return RAD_E_UNSUPPORTED;\n    }\n    if (!rerank) {\n        if (!rad_meta_geti(meta, \"pooling.pooling_mode_lasttoken\", 1)) return RAD_E_UNSUPPORTED;\n        for (const char* key : {\"pooling.pooling_mode_cls_token\", \"pooling.pooling_mode_mean_tokens\",\n             \"pooling.pooling_mode_max_tokens\", \"pooling.pooling_mode_mean_sqrt_len_tokens\",\n             \"pooling.pooling_mode_weightedmean_tokens\"})\n            if (rad_meta_geti(meta, key, 0)) return RAD_E_UNSUPPORTED;\n        if (rad_meta_geti(meta, \"pooling.word_embedding_dimension\", meta->n_embd) != meta->n_embd ||\n            !rad_meta_geti(meta, \"pooling.include_prompt\", 1)) return RAD_E_UNSUPPORTED;\n    }\n    const char* scaling = rad_meta_gets(meta, \"rope_scaling.rope_type\",\n        rad_meta_gets(meta, \"rope_scaling.type\", rad_meta_gets(meta, \"rope_parameters.rope_type\", \"default\")));\n    if (std::strcmp(scaling, \"default\")) return RAD_E_UNSUPPORTED;\n    if (meta->n_ctx_train <= 0 || ctx->max_ctx > meta->n_ctx_train) return RAD_E_INVAL;\n    Model& m = models[rad_build_slot(ctx)];\n    m = Model{};\n    m.rerank = rerank;\n    RAD_ARCH_TRY(geom_from(m.g, meta, ctx, \"bf16\", RAD_BF16));\n    m.g.w_bf16 = !ffn_iq8r;\n    const Geom& g = m.g;\n    if (g.n_head_kv <= 0 || g.n_head % g.n_head_kv || g.head_dim % 2) return RAD_E_INVAL;\n    Names nm(ctx->scope), src(rerank ? \"model\" : \"\");\n    const int64_t T = g.max_tok, S = g.max_seqs, E = g.n_embd, Q = g.q_dim(), K = g.kv_dim(), F = g.n_ff;\n    m.x = decl_b(b, nm.f(\"x\"), RAD_BF16, {T, E});\n    m.h = decl_b(b, nm.f(\"h\"), RAD_BF16, {T, E});\n    m.qkv = decl_b(b, nm.f(\"qkv\"), RAD_BF16, {T, Q + 2 * K});\n    m.a = decl_b(b, nm.f(\"attn\"), RAD_BF16, {T, Q});\n    m.o = decl_b(b, nm.f(\"o\"), RAD_BF16, {T, E});\n    m.gu = decl_b(b, nm.f(\"gate_up\"), RAD_BF16, {T, 2 * F});\n    m.ff = decl_b(b, nm.f(\"ff\"), RAD_BF16, {T, F});\n    m.ff_input.x = m.h;\n    m.ff_product.x = m.ff;\n    if constexpr (ffn_iq8r) {\n        RAD_ARCH_TRY(m.ff_input.declare_qs(b, nm, g, \"ff_input\", E, T, true, false));\n        RAD_ARCH_TRY(m.ff_product.declare_qs(b, nm, g, \"ff_product\", F, T, true, false));\n    }\n    // Store final states starting at row 1: cu[s+1] then directly indexes the last\n    // token. Row 0 is never read. This avoids a host readback or an index kernel.\n    m.final = decl_b(b, nm.f(\"final\"), RAD_BF16, {T + 1, E});\n    m.last = decl_b(b, nm.f(\"last\"), RAD_BF16, {S, E});\n    m.pooled = decl_b(b, nm.f(\"pooled\"), RAD_F32, {S, rerank ? 1 : E}, RAD_BUF_PERSIST);\n    RAD_ARCH_TRY(rad_declare_pooled(b, m.pooled));\n    auto weight = [&](const char* dest, const char* source, std::initializer_list<int64_t> shape,\n                      RadWeightGroup group, uint32_t dtype = RAD_BF16) {\n        if (map_copy(b, dest, source) < 0) return rad_weight(0);\n        return decl_w(b, dest, dtype, shape, RAD_ACCESS_PER_TOKEN, RAD_SHARD_NONE, group);\n    };\n    auto rms = [&](rad_weight w) {\n        return RAD_OP(b, \"rmsnorm\", RAD_PARAMS(RAD_RANGE(\"M\", 1, T), RAD_INT(\"n\", E),\n                      RAD_F64(\"eps\", g.eps), RAD_STR(\"dtype\", \"bf16\")), RAD_WEIGHTS(w));\n    };\n    auto gemm = [&](int64_t n, int64_t k, rad_weight w) {\n        return RAD_OP(b, \"gemm_nt\", RAD_PARAMS(RAD_RANGE(\"M\", 1, T), RAD_INT(\"N\", n),\n                      RAD_INT(\"K\", k), RAD_STR(\"dtype\", \"bf16\")), RAD_WEIGHTS(w));\n    };\n    auto ffn_linear = [&](LinearQ& linear, const char* base, int64_t n, int64_t k,\n                          RadWeightGroup group, std::initializer_list<const char*> sources,\n                          const ActQ& input, rad_buf output) -> int {\n        if constexpr (ffn_iq8r) {\n            RAD_ARCH_TRY(linear.probe(b, nm, g, base, sources));\n            RadEncoding enc{};\n            if (k % RAD_SCALE_GROUP || !weight_enc(b, nm.f(\"%s.weight\", base), &enc) ||\n                linear_w8h_form(enc) != W8hForm::I8 || enc.n_planes != 2) {\n                std::fprintf(stderr, \"radiance: %s.weight requires rotated INT8 with BF16 scales \"\n                                     \"per 128 columns; use the Qwen3 FFN IQ8R recipe\\n\", base);\n                return RAD_E_UNSUPPORTED;\n            }\n        }\n        return linear.declare(b, nm, g, base, n, k, RAD_SHARD_NONE, group, sources, input, output);\n    };\n    auto unary = [&](const char* op, int64_t n) {\n        return RAD_OP(b, op, RAD_PARAMS(RAD_RANGE(\"M\", 1, T), RAD_INT(\"n\", n),\n                      RAD_STR(\"dtype\", \"bf16\")), RAD_NOWEIGHTS);\n    };\n    m.tok = weight(nm.f(\"token_embd.weight\"), src.f(\"embed_tokens.weight\"), {g.n_vocab, E}, grp_model());\n    m.norm = weight(nm.f(\"output_norm.weight\"), src.f(\"norm.weight\"), {E}, grp_model(), RAD_F32);\n    m.embed = rw(b, RAD_OP(b, \"embed_lookup\", RAD_PARAMS(RAD_RANGE(\"M\", 1, T),\n                 RAD_INT(\"n_embd\", E), RAD_INT(\"n_vocab\", g.n_vocab), RAD_STR(\"dtype\", \"bf16\")),\n                 RAD_WEIGHTS(m.tok)), {}, {m.x});\n    m.layers.resize(g.n_layer);\n    for (int i = 0; i < g.n_layer; ++i) {\n        Layer& l = m.layers[i];\n        const auto group = grp_layer(i);\n        l.norm = weight(nm.f(\"blk.%d.attn_norm.weight\", i), src.f(\"layers.%d.input_layernorm.weight\", i), {E}, group, RAD_F32);\n        l.ff_norm = weight(nm.f(\"blk.%d.ffn_norm.weight\", i), src.f(\"layers.%d.post_attention_layernorm.weight\", i), {E}, group, RAD_F32);\n        l.qnorm = weight(nm.f(\"blk.%d.q_norm.weight\", i), src.f(\"layers.%d.self_attn.q_norm.weight\", i), {g.head_dim}, group, RAD_F32);\n        l.knorm = weight(nm.f(\"blk.%d.k_norm.weight\", i), src.f(\"layers.%d.self_attn.k_norm.weight\", i), {g.head_dim}, group, RAD_F32);\n        RAD_ARCH_TRY(map_concat(b, nm.f(\"blk.%d.qkv.weight\", i),\n            {src.f(\"layers.%d.self_attn.q_proj.weight\", i), src.f(\"layers.%d.self_attn.k_proj.weight\", i),\n             src.f(\"layers.%d.self_attn.v_proj.weight\", i)}, 0));\n        l.qkv = decl_w(b, nm.f(\"blk.%d.qkv.weight\", i), RAD_BF16, {Q + 2 * K, E}, RAD_ACCESS_PER_TOKEN, RAD_SHARD_NONE, group);\n        l.out = weight(nm.f(\"blk.%d.attn_o.weight\", i), src.f(\"layers.%d.self_attn.o_proj.weight\", i), {E, Q}, group);\n        l.pre = rw(b, rms(l.norm), {m.x}, {m.h});\n        l.project = rw(b, gemm(Q + 2 * K, E, l.qkv), {m.h}, {m.qkv});\n        l.qk_norm = rw(b, RAD_OP(b, \"qk_norm_rope\", RAD_PARAMS(RAD_RANGE(\"M\", 1, T),\n            RAD_INT(\"head_dim\", g.head_dim), RAD_INT(\"n_head\", g.n_head), RAD_INT(\"n_head_kv\", g.n_head_kv),\n            RAD_F64(\"theta\", g.theta), RAD_F64(\"eps\", g.eps), RAD_INT(\"rotary_dim\", 0)),\n            RAD_WEIGHTS(l.qnorm, l.knorm)), {m.qkv}, {m.qkv});\n        // Qwen's rotary casts cos/sin and rounds each product before adding, as Ministral does.\n        l.rotary = rw(b, RAD_OP(b, \"ministral_rope\", RAD_PARAMS(RAD_RANGE(\"M\", 1, T),\n            RAD_INT(\"head_dim\", g.head_dim), RAD_INT(\"n_head\", g.n_head), RAD_INT(\"n_head_kv\", g.n_head_kv),\n            RAD_F64(\"theta\", g.theta), RAD_STR(\"dtype\", \"bf16\")), RAD_NOWEIGHTS), {m.qkv}, {m.qkv});\n        l.attn = rw(b, RAD_OP(b, \"attn_dense\", RAD_PARAMS(RAD_RANGE(\"M\", 1, T),\n            RAD_INT(\"head_dim\", g.head_dim), RAD_INT(\"gqa\", g.gqa()), RAD_INT(\"causal\", 1),\n            RAD_INT(\"max_seqlen\", std::min(T, g.max_ctx)), RAD_STR(\"dtype\", \"bf16\"),\n            RAD_F64(\"scale\", 1.0 / std::sqrt(double(g.head_dim)))), RAD_NOWEIGHTS), {m.qkv}, {m.a});\n        l.output = rw(b, gemm(E, Q, l.out), {m.a}, {m.o});\n        l.add = rw(b, unary(\"add\", E), {m.x, m.o}, {m.x});\n        l.pre_ff = rw(b, rms(l.ff_norm), {m.x}, {m.h});\n        RAD_ARCH_TRY(ffn_linear(l.gate_up, nm.f(\"blk.%d.gate_up\", i), 2 * F, E, group,\n            {src.f(\"layers.%d.mlp.gate_proj.weight\", i), src.f(\"layers.%d.mlp.up_proj.weight\", i)},\n            m.ff_input, m.gu));\n        // Transformers rounds SiLU before the product with up.\n        l.silu = rw(b, unary(\"silu\", F), {m.gu}, {m.gu});\n        l.mul = rw(b, unary(\"mul\", F), {m.gu}, {m.ff});\n        RAD_ARCH_TRY(ffn_linear(l.down, nm.f(\"blk.%d.ffn_down\", i), E, F, group,\n            {src.f(\"layers.%d.mlp.down_proj.weight\", i)}, m.ff_product, m.o));\n        l.add_ff = rw(b, unary(\"add\", E), {m.x, m.o}, {m.x});\n    }\n    m.final_norm = rw(b, rms(m.norm), {m.x}, {m.final});\n    m.gather = rw(b, RAD_OP(b, \"gather_rows\", RAD_PARAMS(RAD_RANGE(\"M\", 1, S),\n        RAD_INT(\"n\", E), RAD_STR(\"dtype\", \"bf16\")), RAD_NOWEIGHTS), {m.final}, {m.last});\n    if (rerank) {\n        const int64_t yes = rad_meta_geti(meta, \"logit_score.true_token_id\", -1);\n        const int64_t no = rad_meta_geti(meta, \"logit_score.false_token_id\", -1);\n        if (yes < 0 || no < 0 || yes >= g.n_vocab || no >= g.n_vocab || yes == no) return RAD_E_INVAL;\n        const char* head = rad_meta_geti(meta, \"tie_word_embeddings\", 0)\n            ? src.f(\"embed_tokens.weight\") : \"lm_head.weight\";\n        RAD_ARCH_TRY(map_rows(b, nm.f(\"score.weight\"),\n            {{head, int(no), 1}, {head, int(yes), 1}}));\n        m.head = decl_w(b, nm.f(\"score.weight\"), RAD_BF16, {2, E}, RAD_ACCESS_PER_TOKEN, RAD_SHARD_NONE, grp_model());\n        m.logits = decl_b(b, nm.f(\"scores\"), RAD_F32, {S, 2});\n        m.probs = decl_b(b, nm.f(\"probabilities\"), RAD_F32, {S, 2});\n        m.project = rw(b, RAD_OP(b, \"logits_gemm\", RAD_PARAMS(RAD_RANGE(\"M\", 1, S),\n            RAD_INT(\"n_vocab\", 2), RAD_INT(\"n_embd\", E), RAD_STR(\"dtype\", \"bf16\")),\n            RAD_WEIGHTS(m.head)), {m.last}, {m.logits});\n        m.softmax = rw(b, RAD_OP(b, \"softmax\", RAD_PARAMS(RAD_RANGE(\"M\", 1, S),\n            RAD_INT(\"n\", 2), RAD_STR(\"dtype\", \"f32\")), RAD_NOWEIGHTS), {m.logits}, {m.probs});\n        m.cast = rw(b, RAD_OP(b, \"cast\", RAD_PARAMS(RAD_RANGE(\"M\", 1, S), RAD_INT(\"n\", 1),\n            RAD_STR(\"from\", \"f32\"), RAD_STR(\"to\", \"f32\")), RAD_NOWEIGHTS), {m.probs}, {m.pooled});\n    } else {\n        m.cast = rw(b, RAD_OP(b, \"cast\", RAD_PARAMS(RAD_RANGE(\"M\", 1, S), RAD_INT(\"n\", E),\n            RAD_STR(\"from\", \"bf16\"), RAD_STR(\"to\", \"f32\")), RAD_NOWEIGHTS), {m.last}, {m.pooled});\n    }\n    // Reject any recipe that quantises weights outside the supported FFN variant.\n    auto plain = [&](const char* name, uint32_t dtype) -> int {\n        RadEncoding enc{};\n        const int rc = rad_weight_encoding(b, name, &enc, nullptr, nullptr);\n        if (rc == RAD_E_NOTFOUND) return RAD_OK;\n        const RadEncoding expected = rad_enc_plain(dtype);\n        const RadEncoding bf16 = rad_enc_plain(RAD_BF16);\n        if (rc == RAD_OK && dtype == RAD_F32 && rad_enc_equal(&enc, &bf16)) return RAD_OK;\n        if (rc < 0) return rc;\n        if (rad_enc_equal(&enc, &expected)) return RAD_OK;\n        std::fprintf(stderr, \"radiance: qwen3 retrieval cannot read the encoding of '%s'; \"\n                             \"keep this weight unquantised\\n\", name);\n        return RAD_E_UNSUPPORTED;\n    };\n    RAD_ARCH_TRY(plain(nm.f(\"token_embd.weight\"), RAD_BF16));\n    RAD_ARCH_TRY(plain(nm.f(\"output_norm.weight\"), RAD_F32));\n    if (rerank) RAD_ARCH_TRY(plain(nm.f(\"score.weight\"), RAD_BF16));\n    for (int i = 0; i < g.n_layer; ++i) {\n        for (const char* s : {\"qkv\", \"attn_o\"})\n            RAD_ARCH_TRY(plain(nm.f(\"blk.%d.%s.weight\", i, s), RAD_BF16));\n        if constexpr (!ffn_iq8r) {\n            RAD_ARCH_TRY(plain(nm.f(\"blk.%d.gate_up.weight\", i), RAD_BF16));\n            RAD_ARCH_TRY(plain(nm.f(\"blk.%d.ffn_down.weight\", i), RAD_BF16));\n        }\n        for (const char* s : {\"attn_norm\", \"ffn_norm\", \"q_norm\", \"k_norm\"})\n            RAD_ARCH_TRY(plain(nm.f(\"blk.%d.%s.weight\", i, s), RAD_F32));\n    }\n    rad_note(b, \"Qwen3 %s %s, causal last-token pooling, TP1\", ffn_iq8r ? \"FFN IQ8R\" : \"BF16\", role);\n    return RAD_OK;\n}\n\nstatic void step(RadCtx* c, const RadBatch* batch) {\n    const Model& m = models[rad_slot(c)];\n    const Geom& g = m.g;\n    const int64_t T = batch->n_tok, S = batch->n_seq, Q = g.q_dim(), K = g.kv_dim(), E = g.n_embd;\n    if (batch->phase != RAD_PHASE_PREFILL || batch->enc || batch->n_mm_rows || T <= 0 || T > g.max_tok ||\n        S <= 0 || S > g.max_seqs || batch->max_q_len > g.max_ctx || !batch->token_ids ||\n        !batch->positions || !batch->cu_seqlens) {\n        rad_step_fail(c, \"qwen3 retrieval requires whole text sequences within the declared bounds\");\n        return;\n    }\n    const auto pos = praw(batch->positions, RAD_I32, T), cu = praw(batch->cu_seqlens, RAD_I32, S + 1);\n    RAD_ISSUE(c, m.embed, praw(batch->token_ids, RAD_I32, T), RAD_W(m.tok), brows(m.x, T));\n    for (const Layer& l : m.layers) {\n        RAD_ISSUE(c, l.pre, brows(m.x, T), RAD_W(l.norm), brows(m.h, T));\n        RAD_ISSUE(c, l.project, brows(m.h, T), RAD_W(l.qkv), brows(m.qkv, T));\n        RAD_ISSUE(c, l.qk_norm, brows(m.qkv, T), RAD_NONE, RAD_W(l.qnorm), RAD_W(l.knorm));\n        RAD_ISSUE(c, l.rotary, brows(m.qkv, T), pos);\n        RAD_ISSUE(c, l.attn, bcol(m.qkv, 0, Q, T), bcol(m.qkv, Q, K, T), bcol(m.qkv, Q + K, K, T), cu, brows(m.a, T));\n        RAD_ISSUE(c, l.output, brows(m.a, T), RAD_W(l.out), brows(m.o, T));\n        RAD_ISSUE(c, l.add, brows(m.x, T), brows(m.o, T), brows(m.x, T));\n        RAD_ISSUE(c, l.pre_ff, brows(m.x, T), RAD_W(l.ff_norm), brows(m.h, T));\n        l.gate_up.step(c, m.ff_input, m.gu, T);\n        RAD_ISSUE(c, l.silu, bcol(m.gu, 0, g.n_ff, T), bcol(m.gu, 0, g.n_ff, T));\n        RAD_ISSUE(c, l.mul, bcol(m.gu, 0, g.n_ff, T), bcol(m.gu, g.n_ff, g.n_ff, T), brows(m.ff, T));\n        l.down.step(c, m.ff_product, m.o, T);\n        RAD_ISSUE(c, l.add_ff, brows(m.x, T), brows(m.o, T), brows(m.x, T));\n    }\n    RAD_ISSUE_N(c, m.final_norm, T, brows(m.x, T), RAD_W(m.norm), brow_slice(m.final, 1, T, E));\n    RAD_ISSUE_N(c, m.gather, S, brows(m.final, T + 1), praw(batch->cu_seqlens + 1, RAD_I32, S), brows(m.last, S));\n    if (m.rerank) {\n        RAD_ISSUE_N(c, m.project, S, brows(m.last, S), RAD_W(m.head), brows(m.logits, S));\n        RAD_ISSUE_N(c, m.softmax, S, brows(m.logits, S), brows(m.probs, S));\n        RAD_ISSUE_N(c, m.cast, S, bcol(m.probs, 1, 1, S), brows(m.pooled, S));\n    } else {\n        RAD_ISSUE_N(c, m.cast, S, brows(m.last, S), brows(m.pooled, S));\n    }\n}\n} // namespace qwen3_embed\n\n#ifndef RAD_ARCH_NO_EXPORTS\nRAD_ARCH_MULTI_INSTANCE()\n#ifdef RAD_QWEN3_EMBED_FFN_IQ8R\nnamespace qwen3_embed_ffn_iq8r = qwen3_embed;\nRAD_ARCH_PLUGIN(qwen3_embed_ffn_iq8r, \"qwen3\", qwen3_embed::quant, \"0.1.0\",\n                \"Qwen3 FFN IQ8R text embeddings and reranking, TP1\")\n#else\nRAD_ARCH_PLUGIN(qwen3_embed, \"qwen3\", \"\", \"0.1.0\", \"Qwen3 BF16 text embeddings and reranking, TP1\")\n#endif\n#endif\n",
+  "prompt_name": null,
+  "role": "misc"
+ },
+ {
+  "id": "p-web-short",
+  "text": "how do I reverse a linked list in place?",
+  "prompt_name": "web_search_query",
+  "role": "misc"
+ },
+ {
+  "id": "p-sts-en",
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "prompt_name": "sts_query",
+  "role": "misc"
+ },
+ {
+  "id": "p-bitext-de",
+  "text": "Die Bundesregierung hat beschlossen, den Ausbau erneuerbarer Energien deutlich zu beschleunigen.",
+  "prompt_name": "bitext_query",
+  "role": "misc"
+ },
+ {
+  "id": "p-web-zh",
+  "text": "量子计算机的原理是什么？",
+  "prompt_name": "web_search_query",
+  "role": "misc"
+ },
+ {
+  "id": "p-sts-medium",
+  "text": "Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. Embedding models map text to vectors so that semantically similar passages land close together. A retrieval system embeds a corpus once, stores the vectors in an index, and at query time embeds the question and returns the nearest documents by cosine similarity. ",
+  "prompt_name": "sts_query",
+  "role": "misc"
+ },
+ {
+  "id": "rq0",
+  "text": "what is the capital of france",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd0",
+  "text": "Paris is the capital and largest city of France, on the Seine.",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq1",
+  "text": "how do vaccines train the immune system",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd1",
+  "text": "Vaccines expose the immune system to a harmless antigen so it builds memory cells and antibodies.",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq2",
+  "text": "python sort list of dicts by key",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd2",
+  "text": "Use sorted(items, key=lambda d: d['name']) to order a list of dictionaries by one field.",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq3",
+  "text": "why is the sky blue",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd3",
+  "text": "Rayleigh scattering makes short blue wavelengths scatter more in the atmosphere than red ones.",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq4",
+  "text": "best way to store passwords in a database",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd4",
+  "text": "Store a salted hash made with a slow function such as bcrypt, scrypt or Argon2, never the plain text.",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq5",
+  "text": "photosynthesis inputs and outputs",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd5",
+  "text": "Plants turn carbon dioxide and water into glucose and oxygen using light energy in chloroplasts.",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq6",
+  "text": "如何学习一门新的编程语言",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd6",
+  "text": "学习编程语言最好的方法是边写小项目边阅读官方文档，并经常练习。",
+  "prompt_name": null,
+  "role": "doc"
+ },
+ {
+  "id": "rq7",
+  "text": "Wann wurde die Berliner Mauer gebaut?",
+  "prompt_name": "web_search_query",
+  "role": "query"
+ },
+ {
+  "id": "rd7",
+  "text": "Die Berliner Mauer wurde im August 1961 errichtet und fiel im November 1989.",
+  "prompt_name": null,
+  "role": "doc"
+ }
+]

@@ -1,0 +1,16 @@
+{
+ "transformers": "4.57.6",
+ "sentence_transformers": "5.7.0",
+ "torch": "2.15.0+cpu",
+ "dtype": "fp32",
+ "max_seq_length": 131072,
+ "prompts": {
+  "query": "",
+  "document": "",
+  "web_search_query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: ",
+  "sts_query": "Instruct: Retrieve semantically similar text\nQuery: ",
+  "bitext_query": "Instruct: Retrieve parallel sentences\nQuery: "
+ },
+ "default_prompt_name": null,
+ "model": "hf/27b-st"
+}
