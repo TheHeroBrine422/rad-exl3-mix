@@ -14,11 +14,12 @@
 set -u
 VAR=${1:?variant name}; W=/data/q27/w247; VD=$W/$VAR; D0=$(dirname "$(readlink -f "$0")")
 MODE=${MODE:-gates}; SIZES=${SIZES:-"4.00 2.50"}; WINDOWS=${WINDOWS:-"1080 754 1154 434"}; SNAPONFAIL=${SNAPONFAIL:-1}
-TRAINER=${TRAINER:?trainer path}; EXTRA=${EXTRA:-}
+TRAINER247=${TRAINER:?trainer path}; EXTRA=${EXTRA:-}
 LAUNCH=$D0/launch247.py; MKSTATE=$W/code-dep/v3/qad233/mkstate233.py; SMK=$W/code-dep/v3/qad236/smk236.py
 BUDGET_STEP=1174; MINAVAIL=15
 mkdir -p $VD
 source /data/q27/queue/code/v3/qadq/qenv.sh box2
+TRAINER=$TRAINER247                                     # qenv.sh sets TRAINER to QROOT's deployed trainer
 export MALLOC_MMAP_THRESHOLD_=1048576 MALLOC_TRIM_THRESHOLD_=67108864 PYTORCH_HIP_ALLOC_CONF=garbage_collection_threshold:0.9,max_split_size_mb:256
 ts() { TZ=America/Chicago date "+%m-%d %-I:%M:%S %p CST"; }
 log() { echo "$(ts) $*" | tee -a $VD/gate.log; }
