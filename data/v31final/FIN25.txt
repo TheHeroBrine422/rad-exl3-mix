@@ -1,0 +1,4 @@
+12-01 FIN25 (plan246, last checkpoint ckpt-1e+07 = 14.8M rows) vs the unhealed 2.50 release, paired per-document bootstrap (cmp214, 2000 resamples), KL / gen row:
+JV31 unhealed 0.04756 FIN25 0.04115 ratio 0.8653 [0.7829, 0.9298] docs better/worse 388 34
+JT31 unhealed 0.02971 FIN25 0.02742 ratio 0.9228 [0.9179, 0.9280] docs better/worse 2 0
+JX31 unhealed 0.08280 FIN25 0.05454 ratio 0.6587 [0.5056, 0.8303] docs better/worse 248 22
