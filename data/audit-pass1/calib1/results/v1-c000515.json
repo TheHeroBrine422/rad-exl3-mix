@@ -1,0 +1,338 @@
+{
+ "chunk_id": "v1-c000515",
+ "model": "qwen38-27b",
+ "pass": 1,
+ "repo_commit_at_launch": "152bf1e1f708b2369ecd1e0e89d899d1cc79a2e8",
+ "cards": [
+  {
+   "id": "v1-c000515-1",
+   "status": "candidate",
+   "title": "No pre-flight lint for qad220 WSD budget assertion",
+   "claim": "Four lr-screen step-schedule arms were queued with --lr-steps and multiple budgets and failed rc1 because qad220.py asserts one budget for WSD schedules.",
+   "mechanism": "build_data in qad220.py rejects multi-budget lines when --lr-steps is present. The invalid T lines were written directly into jobs.txt, so they were only discovered after the queue claimed them, wasting card time and leaving stale R lines.",
+   "missed_why": "The lead wrote the new lines by hand and did not dry-run the trainer arg parser or check the known valid single-budget --lr-steps recipe before enqueueing.",
+   "better_option": "Add a queue lint or qq.py status check that rejects --lr-steps with more than one budget, or run the qad220 parser on proposed T lines before adding them to jobs.txt.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36207:ev=e6277063:field=message.content:chars=0-3723",
+     "kind": "user",
+     "quote": "AssertionError: w220 schedule flags: one budget (no WSD branches)"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36208:ev=25acb793:field=message.content[0].thinking:chars=0-255",
+     "kind": "thinking",
+     "quote": "I made an error: --lr-steps needs a single budget."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36219:ev=659dd351:field=message.content[0].text:chars=0-1397",
+     "kind": "assistant",
+     "quote": "The trainer only accepts a step schedule on a run with a single budget"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 2,
+   "confidence": 8,
+   "tags": [
+    "queue",
+    "validation",
+    "lr-screens",
+    "qad220"
+   ]
+  },
+  {
+   "id": "v1-c000515-2",
+   "status": "candidate",
+   "title": "Missing j217 controls for new bpw sizes",
+   "claim": "L35-a j217 reads failed because ctl-3.50.json.rows was missing, and ctl-2.00 was also missing and would have blocked the 2.0 arms.",
+   "mechanism": "The T job's read-vs-control step requires w217/scores/ctl-SIZE.json.rows. Controls existed only for 2.50, 3.00 and 4.00 from the Nov 22 run, so adding new sizes without generating or copying controls caused read failures and idle cards.",
+   "missed_why": "The lead queued unhealed U scores but did not verify that the corresponding j217 control artifacts existed for each new size before starting the train lines.",
+   "better_option": "For every new size, generate the control or verify that the U score is byte-identical to the control and copy it into w217/scores, then add an @needs dependency on the control file before queueing T/R lines.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36319:ev=afc26497:field=message.content:chars=0-3665",
+     "kind": "user",
+     "quote": "FileNotFoundError: [Errno 2] No such file or directory: '/data/q27/w217/scores/ctl-3.50.json.rows'"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36334:ev=35514ad4:field=message.content[0].thinking:chars=0-151",
+     "kind": "thinking",
+     "quote": "Ctl-2.00 is missing too"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36340:ev=1cefaaa0:field=message.content[1].text:chars=0-1210",
+     "kind": "assistant",
+     "quote": "The 3.5 flat lr arm's j217 reads failed"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 2,
+   "confidence": 8,
+   "tags": [
+    "lr-screens",
+    "scoring",
+    "dependencies",
+    "j217"
+   ]
+  },
+  {
+   "id": "v1-c000515-3",
+   "status": "candidate",
+   "title": "Host-RAM overlap killed crash300",
+   "claim": "crash300 was killed by the host OOM killer because two old qad220 lr arms retained 32-process inductor compile pools while two pipe233 ranks ramped to 30-36 GB.",
+   "mechanism": "Box2 had 113 GB. The 2-rank crash test plus two qad220 arms with old compile pools consumed nearly all host RAM, so checkpoint writes pushed MemAvailable under the floor and the kernel killed one rank. The test then had to be resumed from state.",
+   "missed_why": "Transient b2mem dips were treated as harmless until the OOM kill, and the crash test was not gated on an explicit host-RAM budget or paused while the old-pool arms were still running.",
+   "better_option": "Before launching a RAM-heavy 2-rank pipe233 job alongside qad220 jobs, require available memory above the known RSS sum plus margin, or set only-card0/1 to NONE until the old-pool arms finish. Later w233 added a MemAvailable wait, which should have been used earlier.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36293:ev=e07d3418:field=message.content[0].text:chars=0-1238",
+     "kind": "assistant",
+     "quote": "I misjudged them as harmless."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36290:ev=6812c079:field=message.content[0].thinking:chars=0-661",
+     "kind": "thinking",
+     "quote": "The host OOM killer took out rank 0"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36303:ev=89c0250a:field=message.content:chars=0-4923",
+     "kind": "user",
+     "quote": "b2mem (box2 MemAvailable) sustained below the 15 GB floor"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 8,
+   "effort": 3,
+   "confidence": 8,
+   "tags": [
+    "host-ram",
+    "oom",
+    "scheduling",
+    "w233"
+   ]
+  },
+  {
+   "id": "v1-c000515-4",
+   "status": "candidate",
+   "title": "Watchdog b2mem floor false-firing not tuned",
+   "claim": "The 15 GB b2mem floor repeatedly false-fired during a known 4-way overlap; the lead added a watch-note instead of lowering the floor or requiring sustained sub-floor readings.",
+   "mechanism": "With crash300 plus two qad220 arms, steady MemAvailable was near the floor and checkpoint writes caused brief dips. A fixed single-threshold alarm consumed watchdog cycles and lead attention for expected transient conditions.",
+   "missed_why": "The lead chose not to modify the floor because it is an operational threshold, and only inserted a note for the watchdog to ignore the known window.",
+   "better_option": "Temporarily lower the floor to 12 GB or add hysteresis requiring two consecutive sub-floor polls during known high-RAM overlaps, then restore it after the old compile-pool arms finish.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36276:ev=d6413eb4:field=message.content:chars=0-7336",
+     "kind": "user",
+     "quote": "Decide on the b2mem floor: lower it (e.g. 12000 MB) or require sustained-below"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36277:ev=24a566ea:field=message.content[0].thinking:chars=0-615",
+     "kind": "thinking",
+     "quote": "I'm leaving the rule alone"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36280:ev=9d39d401:field=message.content[0].text:chars=0-844",
+     "kind": "assistant",
+     "quote": "I told the watchdog these dips are expected until then."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 3,
+   "effort": 1,
+   "confidence": 7,
+   "tags": [
+    "watchdog",
+    "host-ram",
+    "alerting"
+   ]
+  },
+  {
+   "id": "v1-c000515-5",
+   "status": "candidate",
+   "title": "lr screens used calib-only slice for finals lr choice",
+   "claim": "The lr screens and grid were run on the calib-only plan, not the finals mix, so gap-judge regressions at 3.5 and 4.0 were partly a data-slice artifact used to guide finals learning rates.",
+   "mechanism": "Calib-only training is known to regress the WildChat long-chat gap cell, while the finals mix includes xgap data that previously mitigated that regression. A learning rate that looks harmful on the calib-only gap slice may not be equally harmful on the actual finals distribution.",
+   "missed_why": "The screens reused the existing calib plan for speed and comparability. The mismatch was noted, but no mixed-data probe was run before settling the lr direction.",
+   "better_option": "Run at least one lr arm per high-bpw size on a small finals-like mix, or add a gap-heavy ending to the screen, before using the gap judge as a primary lr constraint.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36364:ev=c8107821:field=message.content[1].text:chars=0-1315",
+     "kind": "assistant",
+     "quote": "These screens use the calib-only plan, while the finals mix includes xgap"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36264:ev=1a0f0880:field=message.content[1].text:chars=0-1434",
+     "kind": "assistant",
+     "quote": "shares calib 45 / xgap 36 / teacher 19"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36360:ev=978521db:field=message.content[0].thinking:chars=0-661",
+     "kind": "thinking",
+     "quote": "the WildChat regression there is expected"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 4,
+   "confidence": 6,
+   "tags": [
+    "lr-screens",
+    "data-slice",
+    "gap-judge",
+    "finals"
+   ]
+  },
+  {
+   "id": "v1-c000515-6",
+   "status": "candidate",
+   "title": "2M lr grid extrapolated to 15M finals without long-budget probe",
+   "claim": "The new lr grid was fitted at 2M rows and then applied to 15M finals with a manual shade-lower adjustment instead of measuring longer-budget lr sensitivity.",
+   "mechanism": "The optimal lr can shift with run length: short runs reward higher lr, while long runs may be more stable at lower lr. The grid did not include a 5M-10M arm for most sizes, so the finals lr choice relied on prior 2.5 data and inference.",
+   "missed_why": "The 12-hour user window and card-hour budget favored dense 2M coverage over a longer-budget validation arm.",
+   "better_option": "Trade some grid density for at least one long-budget probe per critical size, or reuse the existing 10M 2.5 run as a calibration point and fit an lr-by-rows interaction term.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36372:ev=3a8079aa:field=message.content[1].text:chars=0-1354",
+     "kind": "assistant",
+     "quote": "the best lr at 2M rows isn't the best at 15M"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36502:ev=21514e26:field=message.content[1].text:chars=0-1874",
+     "kind": "assistant",
+     "quote": "The fitted optimum is for 2M rows"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 7,
+   "effort": 4,
+   "confidence": 7,
+   "tags": [
+    "lr-grid",
+    "finals",
+    "extrapolation",
+    "curve-fit"
+   ]
+  },
+  {
+   "id": "v1-c000515-7",
+   "status": "candidate",
+   "title": "No unattended auth token for long overnight runs",
+   "claim": "The lead and w233 worker stopped due to OAuth time limits, causing an overnight pause and ~35 minutes of idle cards before the user refreshed auth.",
+   "mechanism": "Claude Code login sessions expire and unattended jobs require a long-lived token or refreshed authentication. The long w233 run and lead session were not protected by CLAUDE_CODE_OAUTH_TOKEN or a refresh check.",
+   "missed_why": "The work was about to enter a long unattended window, but no auth-expiry guard or token setup was performed beforehand.",
+   "better_option": "Before long unattended runs, set up a persistent token, verify token expiry, or add a watchdog check for auth failures that alerts the user or pauses dependent work cleanly.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36320:ev=05185b9d:field=message.content[0].text:chars=0-99",
+     "kind": "assistant",
+     "quote": "OAuth access token has expired"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36321:ev=42c4ed83:field=message.content:chars=0-814",
+     "kind": "user",
+     "quote": "this login reached its time limit"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36342:ev=10b0bc3c:field=message.content[0].text:chars=0-300",
+     "kind": "assistant",
+     "quote": "The one cost was ~35 minutes of idle cards 0-1"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 1,
+   "confidence": 8,
+   "tags": [
+    "auth",
+    "unattended",
+    "ops"
+   ]
+  },
+  {
+   "id": "v1-c000515-8",
+   "status": "needs_raw_rereview",
+   "title": "Deferred 8:40-9:03 idle-card gap",
+   "claim": "The lead noticed cards 0-1 idle from 8:40 to 9:03 before w233's 4-card check but deferred investigating why.",
+   "mechanism": "Unknown. The gap may have been caused by queue locks, only-card state, w233 flock waiting, or missing job pickup. If so, it represents lost card time during a handoff.",
+   "missed_why": "The lead explicitly set the discrepancy aside instead of checking the queue and w233 state at the time.",
+   "better_option": "Inspect the raw run233.log, cards.log, q.log and only-card files for 16:40-17:03 UTC to determine whether cards 0-1 were blocked by a reservation, lock, or queue-state issue, then apply the fix for future handoffs.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36471:ev=529c131f:field=message.content[0].thinking:chars=0-584",
+     "kind": "thinking",
+     "quote": "I'm noting the cards were idle from 8:40 to 9:03"
+    }
+   ],
+   "raw_refs_needed": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36470:ev=94e0a7f2:call=toolu_01EJeP7Hc9gBRHT5h8QNSVRq:field=message.content:chars=0-1151",
+     "why": "The digest omits 15 lines from run233.log, cards.log, q.log and results.tsv around the reported idle gap.",
+     "what_to_check": "Determine whether cards 0-1 were waiting on qcard locks, only-card files, w233 chain233w/f22-dp flock state, or simply idle between L40 finishes and w233 pickup.",
+     "priority": "high"
+    }
+   ],
+   "value": 3,
+   "effort": 2,
+   "confidence": 1,
+   "tags": [
+    "scheduling",
+    "idle-cards",
+    "queue"
+   ]
+  },
+  {
+   "id": "v1-c000515-9",
+   "status": "candidate",
+   "title": "Delayed direct fix for chain233h exec-bit failure",
+   "claim": "The chain233h permission-denied launch failure was left to a stuck worker instead of being fixed directly by the lead, delaying w233 GPU block 5.",
+   "mechanism": "chain233h.sh was root-owned with no exec bit, so nohup could not run it. The worker was stuck in a long bash command and did not process the steer immediately, so the chain had no auto-retry and cards 2-3 remained reserved for w233 while that block stayed down.",
+   "missed_why": "The lead deferred to worker ownership and waited for the worker to act, even though the fix was a simple chmod and relaunch that the lead could have done directly.",
+   "better_option": "For a known one-line infrastructure blocker, the lead should have run chmod +x and relaunched the chain, or used subagent command controls to interrupt the stuck bash and unblock the worker.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36192:ev=d1672827:field=message.content[0].thinking:chars=0-250",
+     "kind": "thinking",
+     "quote": "I'd rather flag it to w233 than run its script myself"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36216:ev=fc6f3255:field=message.content[0].thinking:chars=0-249",
+     "kind": "thinking",
+     "quote": "it's stuck in a long bash run and hasn't picked up my steer"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36227:ev=4f6d4673:field=message.content:chars=0-3631",
+     "kind": "user",
+     "quote": "lead-relaunched chain233h ran yW0/yW1/yW2"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 1,
+   "confidence": 8,
+   "tags": [
+    "w233",
+    "permissions",
+    "lead-intervention",
+    "gpu-blocks"
+   ]
+  }
+ ],
+ "timing": {
+  "prompt_tokens_est": 118983,
+  "prompt_tokens_api": 195138,
+  "completion_tokens_api": 22623,
+  "completion_tokens_est": 18971,
+  "ttft_ms": 185822.6,
+  "prefill_tok_s": 1050.1,
+  "decode_tok_s": 91.2,
+  "wall_ms": 433888.7,
+  "errors": [],
+  "token_source": "api",
+  "api_model": "qwen38-27b",
+  "thinking_level": "xhigh",
+  "thinking_chars": 50115,
+  "completion_chars": 18178
+ },
+ "review_status": "done"
+}

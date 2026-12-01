@@ -1,0 +1,160 @@
+{
+ "chunk_id": "v1-c000516",
+ "model": "qwen38-27b",
+ "pass": 1,
+ "repo_commit_at_launch": "152bf1e1f708b2369ecd1e0e89d899d1cc79a2e8",
+ "cards": [
+  {
+   "id": "v1-c000516-1",
+   "status": "candidate",
+   "title": "w234 code-update probe launched without checking w218 (6-day-old negative)",
+   "claim": "The lead presented a PV-tuning-style code-update probe as a novel idea, obtained user approval, wrote a 5KB brief, and launched a 9-hour Opus worker (w234) before discovering that w218 (11-21) had already run this exact experiment and found it negative (gradient ~80% noise at 300k rows, flipped tiles add error). The prior result was in LOG.md which the lead had been actively grepping all session.",
+   "mechanism": "The lead was in idea-evaluation mode and skipped the standard 'check our own log' step before presenting. w218's entry was at LOG.md ~line 9680 (discovered only when the user asked about the native quantizer, triggering a grep for 'native quantizer|lq_exl3v3'). The lead had grepped LOG.md extensively for other purposes (spacing, deploy) but not for 'code-QAD', 're-encode', 'w218', or 'gradient step' before designing the probe. Cost: multiple conversation turns, user attention, a worker slot, an interrupt, and user trust erosion ('hrmph').",
+   "missed_why": "The idea was presented as 'there's a principled way, and it's close to what you describe' without a prior-experiment check. The lead's mental model was 'new user question → new probe' rather than 'user question → check if we already answered it → present delta'. The w218 entry used different vocabulary ('code-QAD', 'flipped tiles') than the lead's presentation ('PV-Tuning', 're-encode toward target'), so a semantic match was needed that a keyword grep for the user's words would have surfaced.",
+   "better_option": "Before presenting any experimental idea, run: grep -i 're-encode\\|code.qad\\|gradient.*step\\|w218\\|PV.tun\\|flip.*tile' docs/experiments/LOG.md docs/experiments/BACKLOG.md. If a prior negative exists, present it as 'we tried X on 11-21 and it was negative because Y; here's what would be different this time' BEFORE asking for approval. This would have turned a 4-turn approval→launch→discovery→interrupt sequence into a 1-turn 'we already know this is noisy, here's the 2M-row variant that might work' exchange.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36763:ev=af7022ee:field=message.content[0].thinking:chars=0-167",
+     "kind": "thinking",
+     "quote": "I already ran this probe back on 11-21 (entry #w218), and it came back negative. I'd forgotten that, so I'll go read the rest of that entry before going any further."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36768:ev=9a8ec55c:field=message.content[0].text:chars=0-2089",
+     "kind": "assistant",
+     "quote": "I need to correct myself: **we already ran this probe on 11-21 (w218), and it was negative.** I should have checked the log before launching w234."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36762:ev=552c4739:call=toolu_01FvUBgjyA361MirWW4Q47xd:field=message.content:chars=0-2263",
+     "kind": "tool_digest",
+     "quote": "9680: tensors in layers 8 / 23 / 40 / 55, KL-gradient step → re-encode with the native quantizer at the released scales. First design"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36737:ev=3ab90dff:call=toolu_0169fNb1Skh912aU2NeqxGW2:field=message.content[1].arguments:chars=0-5080",
+     "kind": "tool_digest",
+     "quote": "path: /workspace/rad-local/workers/instr3/w234.md, content: # w234 — code-update probe (PV-tuning style) on the QAD'd 2.50"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36769:ev=fe7c1eec:field=message.content:chars=0-109",
+     "kind": "user",
+     "quote": "hrmph. ok yea lets just ignore then this tbh. i just dont think we have enough comptue to do this in practice"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 3,
+   "confidence": 9,
+   "tags": [
+    "process",
+    "duplicate-experiment",
+    "log-check",
+    "worker-launch"
+   ]
+  },
+  {
+   "id": "v1-c000516-2",
+   "status": "candidate",
+   "title": "Deploy diff used commit-range (w233 parent→w233) instead of machine-state (last-deployed→HEAD)",
+   "claim": "The r6 deploy to box2 used a diff scoped to the w233 commit (b837db6c~1..HEAD), which excluded w231's data181.py change (plan() signature: added starts= kwarg). This shipped qad220.py with the new plan(starts=) call but not the matching data181.py, causing all 10 single-card grid arms to crash with TypeError in seconds. The lead only computed the correct full-range diff (3277c6de..HEAD) after the crash was reported.",
+   "mechanism": "In a multi-worker pipeline where workers push sequentially to the same branch (w226→w231→w233), 'deploy the latest worker's changes' via HEAD~1..HEAD is insufficient. The correct invariant is: diff from the last commit KNOWN-DEPLOYED on the target machine to HEAD. The lead had no record of what commit box2 was running (3277c6de per their later discovery), so they defaulted to the visible commit range. Cost: ~1h of grid time (10 arms crashed 12:01–12:02, requeued 12:05, finish slipped to ~11 PM–midnight), plus watchdog cycle consumed on diagnosis.",
+   "missed_why": "The lead's deploy script (r6) was designed around 'ship this worker's files' rather than 'sync the machine to HEAD'. There was no deployment manifest tracking the last-synced commit per machine. The lead's thinking ('The diff stat only covered v3/qad, v3/qad181, v3/qad220 and v3/qadq, and qad181 didn't appear in it') shows they noticed the absence but attributed it to the file 'living somewhere else' rather than to the commit range being too narrow. They did log the lesson afterward.",
+   "better_option": "Maintain a per-machine last-deployed commit file (e.g., /data/q27/queue/.deployed_commit on box2). Before any deploy: read that file, compute `git diff --name-only $LAST_DEPLOYED HEAD -- <trainer-import-paths>`, and ship the full closure. Alternatively, a one-line `md5sum` comparison of every file the trainer imports (qad220.py, data181.py, plan231.py, qmodel.py, etc.) between the repo and the machine, which the lead actually did AFTER the crash (the md5 loop at L36611). Making that the pre-deploy check rather than the post-crash diagnosis would have prevented the incident.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36607:ev=e7b6e07a:field=message.content[0].thinking:chars=0-304",
+     "kind": "thinking",
+     "quote": "My deploy left out data181.py, and I'm not sure whether w233 changed it. The diff stat only covered v3/qad, v3/qad181, v3/qad220 and v3/qadq, and qad181 didn't appear in it"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36609:ev=cd465cde:field=message.content[0].thinking:chars=0-701",
+     "kind": "thinking",
+     "quote": "I'm finding that data181 was changed by w231 (commit b924c28d), which landed before the w233 base, and the queue had the older qad220 code at 3277c6de. That means w231's changes to qad220, data181, and plan231 never got deployed"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36606:ev=6200ac54:field=message.content:chars=0-6749",
+     "kind": "user",
+     "quote": "box2 #223 grid arms all crash at startup: every newly dispatched train arm fails rc 1 in seconds (10 so far, 18:01–18:02 UTC)"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36625:ev=6c8c3540:call=toolu_01FnjaSDnoWGLc672M29wa7H:field=message.content[1].arguments:chars=0-975",
+     "kind": "tool_digest",
+     "quote": "**#223 deploy fix** — my r6 deploy shipped qad220.py (which includes w231's branch-training plan call) without w231's data181.py (plan(starts=))"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36630:ev=2ad4d865:field=message.content[0].text:chars=0-2161",
+     "kind": "assistant",
+     "quote": "The lesson is logged: deploy by comparing the queue's code against the repo for everything the trainer imports, not just the last worker's files."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 4,
+   "confidence": 8,
+   "tags": [
+    "deploy",
+    "code-skew",
+    "multi-worker",
+    "box2",
+    "1h-lost"
+   ]
+  },
+  {
+   "id": "v1-c000516-3",
+   "status": "uncertain",
+   "title": "Top-level exl3/ directory in v2.3.0 not investigated before launching rebase worker",
+   "claim": "When checking v2.3.0's tree before launching w237 (the exl3-v3 rebase), the lead saw 'exl3' in the top-level directory listing alongside 'plugin/exl3i' but interpreted the former as confirming 'EXL3-V3 landed in 2.3.0' without checking whether it was bakon's different radiance-exl3 import (with conflicting moe_exl3_gate_up/moe_exl3_down op names). The worker discovered the collision immediately, forcing two supervisor decisions mid-rebase.",
+   "mechanism": "The lead's check was `git ls-tree -d --name-only v2.3.0 | head -30` which showed both 'exl3' (top-level, bakon's) and 'plugin/exl3i' (theirs). The thinking 'Confirmed that EXL3-V3 landed in 2.3.0' conflated the two. A 10-second `git log --oneline v2.2.0..v2.3.0 -- exl3/` or `git ls-tree v2.3.0 exl3/ | head` would have revealed bakon's import. Impact: the worker needed two supervisor round-trips (op rename + DS port strategy) that could have been pre-decided, adding ~30min of wall time and context-switching.",
+   "missed_why": "The lead was focused on the plugin/ directory (where their code lives) and the 'exl3' top-level entry was visually adjacent to 'exl3import' and 'exl3quant' in the listing, making it easy to read as 'the exl3 stuff is here' rather than 'there's a separate exl3/ that isn't ours'. The 123-commit log grep for 'exl3|537|keptn' showed glm/qwen35 commits but the bakon exl3 import commit may have used different wording.",
+   "better_option": "Before launching the rebase worker, run `git ls-tree v2.3.0 exl3/ | head` and `git log --oneline v2.2.0..v2.3.0 -- exl3/ arch/common/exl3/` to identify what's in the top-level exl3/ and whether op names collide. Include the conflict assessment in the worker brief so the worker doesn't have to stop for supervisor decisions.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36842:ev=c8baff8a:call=toolu_0175zNueT1b2PQKbCSHsDv89:field=message.content:chars=0-310",
+     "kind": "tool_digest",
+     "quote": "v2.3.0:README.md:10:`gfx11xx`) and Strix Halo (`libhalo`: `gfx1151`); EXL3-V3 trellis linears, for the Qwen3.5-3.8"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36843:ev=bf7ecf51:field=message.content[0].thinking:chars=0-648",
+     "kind": "thinking",
+     "quote": "Confirmed that EXL3-V3 landed in 2.3.0. Next I'm setting up the Docker PR branches"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36884:ev=0963bc76:field=message.content:chars=0-2173",
+     "kind": "user",
+     "quote": "Upstream 2.3.0 ALSO imported bakon's radiance-exl3 (top-level exl3/, arch/common/exl3) with ops moe_exl3_gate_up / moe_exl3_down (MoE format 14 \"exl3\"; 13 = \"ggml\"). Our exl3i MoE uses the SAME op names with a different schema"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L36834:ev=93aa55c0:call=toolu_01Y17ATZDfEsvXWb5adswyWe:field=message.content:chars=0-241",
+     "kind": "tool_digest",
+     "quote": "abi arch cmake core dashboard data deploy docker docs exl3 integrations libavx libhalo libquant libr3d libr4d libref plugin scripts tests tools vendor"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 3,
+   "effort": 2,
+   "confidence": 5,
+   "tags": [
+    "rebase",
+    "upstream-conflict",
+    "exl3",
+    "w237",
+    "pre-check"
+   ]
+  }
+ ],
+ "timing": {
+  "prompt_tokens_est": 118858,
+  "prompt_tokens_api": 195865,
+  "completion_tokens_api": 13061,
+  "completion_tokens_est": 11833,
+  "ttft_ms": 148619.9,
+  "prefill_tok_s": 1317.9,
+  "decode_tok_s": 73.9,
+  "wall_ms": 325318.5,
+  "errors": [],
+  "token_source": "api",
+  "api_model": "qwen38-27b",
+  "thinking_level": "xhigh",
+  "thinking_chars": 30152,
+  "completion_chars": 12444
+ },
+ "review_status": "done"
+}

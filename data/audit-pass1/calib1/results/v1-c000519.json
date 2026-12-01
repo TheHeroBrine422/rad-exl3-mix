@@ -1,0 +1,251 @@
+{
+ "chunk_id": "v1-c000519",
+ "model": "qwen38-27b",
+ "pass": 1,
+ "repo_commit_at_launch": "152bf1e1f708b2369ecd1e0e89d899d1cc79a2e8",
+ "cards": [
+  {
+   "id": "v1-c000519-1",
+   "status": "candidate",
+   "title": "w242 QAD replays judged against wrong step-469 baseline",
+   "claim": "The lead treated prefix_tok=488685 and ~213s at resumed FIN30 step 469 as a 9x regression and stopped exact-room/b4096/b4096only before steady-state evaluation; the correct baseline was the last original FIN30 attempt from the same state.pt.",
+   "mechanism": "This was a wrong-slice benchmark: the first uninterrupted original step 469 (prefix_tok=0, wall~20s) was compared with resumed replays that rebuild a 488k-token prefix once. The false failure verdicts wasted card time and delayed the b4096-only path that later cleared step 474.",
+   "missed_why": "The resumed-step signature was not identified until the worker enumerated multiple step-469 attempts in the original run.log; the lead only had the tail/first attempt in mind and used wall/prefix_tok as regression evidence.",
+   "better_option": "For resumed OOM replays, baseline metrics must be taken from the last attempt at the same step after the same state.pt resume, or from steady-state steps after the resume step. Do not stop a variant based on the one-time resumed-step wall/prefix rebuild.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37636:ev=cac0da50:field=message.content[1].text:chars=0-372",
+     "kind": "assistant",
+     "quote": "b4096 is also ~212 s/step, identical to exact-room, with prefix_tok=488685 versus 0 in the baseline"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37681:ev=47114bd7:field=content:chars=0-1563",
+     "kind": "user",
+     "quote": "prefix_tok=488685 and wall≈213s at step 469 are NORMAL for a resume from state.pt"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37695:ev=43b2105f:field=message.content[0].text:chars=0-788",
+     "kind": "assistant",
+     "quote": "I had compared resumed replays against the wrong original attempt"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 7,
+   "effort": 2,
+   "confidence": 8,
+   "tags": [
+    "qad",
+    "oom",
+    "wrong-baseline",
+    "replay",
+    "diagnosis"
+   ]
+  },
+  {
+   "id": "v1-c000519-2",
+   "status": "candidate",
+   "title": "HEPH initially parked despite on-grid MXFP4 design",
+   "claim": "The lead's work-item opinion parked HEPH based on #226's generic HEPH negative, missing that HEPH for DS4.1-F is a grid-aligned option for already-QAT/QAD MXFP4 experts that could turn a 4.25-bpw source into ~3.00-bpw experts.",
+   "mechanism": "Two different HEPH uses were conflated: HEPH as a rotation-free generic quantizer (negative in #226) and HEPH as an on-grid trellis for QAT MXFP4 tensors. This under-prioritized a direct DS4.1-F menu-simplifying idea until the user corrected it.",
+   "missed_why": "The salient recent negative result was used as the anchor, while the existing dsv4.1f design section and the user's Perire HEPH PDF framing were not checked before ranking the work item.",
+   "better_option": "Before opining on HEPH, read the dsv4.1f HEPH section and Perire's grid-aligned paper, then separate the generic rotation-free negative from the QAT/MXFP4 on-grid variant. Treat the latter as a live DS4.1-F thread with a narrow test bed.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37523:ev=125372e8:field=message.content[1].text:chars=0-6164",
+     "kind": "assistant",
+     "quote": "HEPH as published is probably out for our Hadamard/LDLQ-style trunks"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37525:ev=b44e57f1:field=message.content:chars=0-2145",
+     "kind": "user",
+     "quote": "heph likely shouldnt be parked dsv4.1f is specifically quantized into mxfp4"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37545:ev=57686373:call=call_cd3bc40af6c0c2c971e4bd50:field=message.content:chars=0-2190",
+     "kind": "tool_digest",
+     "quote": "dsv4.1f.md:235:## Grid-aligned trellis for the MXFP4 experts: HEPH"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 2,
+   "confidence": 8,
+   "tags": [
+    "heph",
+    "ds41f",
+    "mxfp4",
+    "research",
+    "backlog"
+   ]
+  },
+  {
+   "id": "v1-c000519-3",
+   "status": "candidate",
+   "title": "w242 brief missed poll-sleep constraint",
+   "claim": "The QAD worker repeatedly used 270-300s bash sleeps, tripping 240s subagent attention notices; the lead only instructed shorter polls after several notices had already occurred.",
+   "mechanism": "Long foreground polls increase control-plane noise, delay lead inspection of actual replay milestones, and make healthy jobs look stuck. This was avoidable with an explicit worker constraint because replay jobs can be monitored via log milestones instead of long sleeps.",
+   "missed_why": "The launch brief focused on the OOM diagnosis and replay boundary, not on poll cadence, even though the attention threshold and project bash-time norms were known.",
+   "better_option": "For long GPU replay workers, require poll sleeps <=120s or use milestone notify files with short checks. Emit progress/verdict lines immediately when an rc lands rather than waiting out a long sleep.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37585:ev=9f84dbc1:field=content:chars=0-1009",
+     "kind": "user",
+     "quote": "worker has had tool 'bash' open for 240s"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37707:ev=398ca0c8:field=message.content[1].text:chars=0-261",
+     "kind": "assistant",
+     "quote": "I'll tell w242 to shorten poll sleeps and continue to 515"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 3,
+   "effort": 1,
+   "confidence": 9,
+   "tags": [
+    "ops",
+    "worker",
+    "polling",
+    "control-plane"
+   ]
+  },
+  {
+   "id": "v1-c000519-4",
+   "status": "uncertain",
+   "title": "No --pipe-ahead 1 test before code bucketing",
+   "claim": "After --pipe-ahead 2 still OOMed at the original FIN30 step 474, the lead/worker moved to exact-room and bucket patches without testing --pipe-ahead 1, an already-identified operational lever that could reduce in-flight deep states with no code change.",
+   "mechanism": "The snapshot identified the consumer as placed in-flight deep-state KV buffers. Lowering pipe-ahead further is the most direct untested knob before allocator/capacity patching; if it passed, it would preserve the existing code path and avoid multiple patch/replay cycles.",
+   "missed_why": "pa2 was treated as the lower-pipe-ahead option and failed; the next lower setting was skipped, possibly due to throughput concerns or assumption that two was already enough.",
+   "better_option": "Run a bounded FIN30 replay with --pipe-ahead 1 and unchanged accounting before or alongside exact-room/b4096. Record whether step 474 OOM disappears, the wall penalty, and bit-equality. This would have been cheap relative to the later patch iterations.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37505:ev=db52306c:field=message.content[0].thinking:chars=0-3963",
+     "kind": "thinking",
+     "quote": "Options: memory snapshot, exact-room placement, lower pipe-ahead, new plan with ≤1 deep trace/rank."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37603:ev=78655b2b:field=message.content[1].text:chars=0-312",
+     "kind": "assistant",
+     "quote": "The --pipe-ahead 2 replay failed at 23:19 UTC with a rank-3 OOM"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37621:ev=d6f6a4df:field=message.content[0].text:chars=0-552",
+     "kind": "assistant",
+     "quote": "move to exact-room placement next"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 1,
+   "confidence": 4,
+   "tags": [
+    "qad",
+    "oom",
+    "pipe-ahead",
+    "one-try-negative"
+   ]
+  },
+  {
+   "id": "v1-c000519-5",
+   "status": "needs_raw_rereview",
+   "title": "Audit token estimate may not be tokenizer-exact",
+   "claim": "The user asked for exact token data to plan audit duration, but the visible inventory reported chars/3.6 token estimates even though tokenizers and a local tokenizer.json were available.",
+   "mechanism": "Audit scheduling depends on prefill token count; a chars-per-token heuristic can materially over- or under-estimate duration for JSONL sessions with tool output, thinking, and code. If the script did not actually tokenize, the reported 294M/132.7M figures are planning estimates, not exact counts.",
+   "missed_why": "The lead announced calibration with the local Qwen tokenizer, but the visible outputs show chars_per_token and tokens_est fields; whether tokenizer counting was attempted or only fallback estimation is hidden in the collapsed script content.",
+   "better_option": "Re-run the inventory using tokenizers.Tokenizer.from_file on the converted audit turns, or at least a stratified sample, and report exact token counts by lead/subagent/print-mode category. Keep the char estimate only as a sanity check.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37525:ev=b44e57f1:field=message.content:chars=0-2145",
+     "kind": "user",
+     "quote": "we probably should get some data on exactly how many tokens there are"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37536:ev=d3af52a2:field=message.content[1].text:chars=0-293",
+     "kind": "assistant",
+     "quote": "calibrates tokens with the local Qwen tokenizer"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37559:ev=8dd76635:call=call_004412a06412b6845286b274:field=message.content:chars=0-766",
+     "kind": "tool_digest",
+     "quote": "\"tokens_est\": 132662515"
+    }
+   ],
+   "raw_refs_needed": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37538:ev=45a01a0d:call=call_9300987f53f6166613a63cf0:field=message.content[0].arguments:chars=0-3271",
+     "why": "audit_inventory.py content is collapsed; need confirm whether it imports tokenizers or only uses chars_per_token",
+     "what_to_check": "Does the script call Tokenizer.from_file / encode, or does it hardcode tokens = chars / 3.6?",
+     "priority": "high"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37556:ev=e178b403:call=call_b06f14e2c54d3db882519216:field=message.content[0].arguments:chars=0-4225",
+     "why": "audit_inventory_dedupe.py content is collapsed; need confirm tokenizer use in dedupe output",
+     "what_to_check": "Does the dedupe script produce tokenizer-exact counts or only chars_per_token estimates?",
+     "priority": "high"
+    }
+   ],
+   "value": 3,
+   "effort": 2,
+   "confidence": 1,
+   "tags": [
+    "audit",
+    "token-count",
+    "planning",
+    "tooling"
+   ]
+  },
+  {
+   "id": "v1-c000519-6",
+   "status": "candidate",
+   "title": "LOG.md appends mangled by shell backticks",
+   "claim": "LOG.md echo appends containing backticks were mangled at least twice, requiring extra Python fixups and commits.",
+   "mechanism": "Double-quoted echo with backticks caused the shell to execute/interpret fragments, corrupting the log line. This is a cheap recurring documentation-integrity cost and can make the audit trail harder to read.",
+   "missed_why": "The same pattern was reused after the first mangling; the safer pattern was already available in-session as a Python heredoc append.",
+   "better_option": "Append LOG.md entries with Python open/replace or a single-quoted heredoc, and avoid backticks in double-quoted echo arguments. Verify the appended line before committing.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37490:ev=d98ed9e0:field=message.content[0].thinking:chars=0-1719",
+     "kind": "thinking",
+     "quote": "We have mangled log again due to backticks in echo."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37489:ev=2d8ddb42:call=call_8b9c55cede5196812e5f6f49:field=message.content:chars=0-51",
+     "kind": "tool_digest",
+     "quote": "/bin/bash: line 1: /data: Is a directory"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L37628:ev=d71ec1be:call=call_5cc73f701e0efab7a308ea8e:field=message.content:chars=0-70",
+     "kind": "tool_digest",
+     "quote": "/bin/bash: line 1: v-exact/FIN30: No such file or directory"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 2,
+   "effort": 1,
+   "confidence": 9,
+   "tags": [
+    "docs",
+    "log",
+    "shell",
+    "repeated-flag"
+   ]
+  }
+ ],
+ "timing": {
+  "prompt_tokens_est": 117584,
+  "prompt_tokens_api": 177509,
+  "completion_tokens_api": 12557,
+  "completion_tokens_est": 11428,
+  "ttft_ms": 178306.5,
+  "prefill_tok_s": 995.5,
+  "decode_tok_s": 62.6,
+  "wall_ms": 378759.5,
+  "errors": [],
+  "token_source": "api",
+  "api_model": "qwen38-27b",
+  "thinking_level": "xhigh",
+  "thinking_chars": 27001,
+  "completion_chars": 14137
+ },
+ "review_status": "done"
+}

@@ -1,0 +1,556 @@
+{
+ "chunk_id": "v1-c000506",
+ "model": "qwen38-27b",
+ "pass": 1,
+ "repo_commit_at_launch": "152bf1e1f708b2369ecd1e0e89d899d1cc79a2e8",
+ "cards": [
+  {
+   "id": "v1-c000506-1",
+   "status": "candidate",
+   "title": "Usable scored rows undercounted until user reminded",
+   "claim": "The lead treated 2.52M generated rows as the data cap before inventorying all goldens and backups; after the user objected, a 10.04M-row plan was found and built.",
+   "mechanism": "The apparent data cap constrained long low-lr runs and recipe exploration, while calib and Thor xcorp/trace goldens contained much more usable scored data.",
+   "missed_why": "The lead relied on w214's plan size instead of counting all usable scored rows per source before finalizing the night queue.",
+   "better_option": "Before locking the batch, inventory calib, verify, judge, xcorp, and trace goldens, deduplicate, and build an extended plan; this would have surfaced the 10M budget and changed the long-run decisions.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32925:ev=66baee17:field=message.content:chars=0-266",
+     "kind": "user",
+     "quote": "we definitely have more scored position data somewhere"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32930:ev=d89a661b:field=message.content[0].text:chars=0-2882",
+     "kind": "assistant",
+     "quote": "You were right to doubt the 2.52M."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32951:ev=73101961:field=content:chars=0-2740",
+     "kind": "user",
+     "quote": "The new plan holds 10.04M rows"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 8,
+   "effort": 4,
+   "confidence": 9,
+   "tags": [
+    "data-plan",
+    "card-hours",
+    "backlog"
+   ]
+  },
+  {
+   "id": "v1-c000506-2",
+   "status": "candidate",
+   "title": "Batch-size test left in BACKLOG until user reminded",
+   "claim": "A batch-size test was already in BACKLOG but was not put into the night queue until the user explicitly pointed out that batch sizes had not been tested.",
+   "mechanism": "Batch size changes optimizer step count and noise per row; the later result showed 4x batch tied at 0.5M but was much worse at 2M, so delaying the test cost decision time.",
+   "missed_why": "The lead's fill batch prioritized lr, schedule, MSE, and padding arms without promoting this known open question.",
+   "better_option": "Include a short 1x/4x batch-size sweep early in the fill batch, first at 0.5M and extended only if a difference appears.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32947:ev=5315d03e:field=message.content:chars=0-54",
+     "kind": "user",
+     "quote": "we still havent done testing over batch sizes shit."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32950:ev=dc3b85c1:field=message.content[0].text:chars=0-788",
+     "kind": "assistant",
+     "quote": "it was in BACKLOG but never made it into a queue"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33018:ev=4be46687:field=message.content[1].text:chars=0-3943",
+     "kind": "assistant",
+     "quote": "4× batch: ties at 0.5M, then much worse at 2M"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 7,
+   "effort": 4,
+   "confidence": 9,
+   "tags": [
+    "backlog",
+    "batch-size",
+    "queue"
+   ]
+  },
+  {
+   "id": "v1-c000506-3",
+   "status": "candidate",
+   "title": "Watchdog left unmonitored for about 12 hours",
+   "claim": "The watchdog was not relaunched after its previous run finished, leaving both queues unmonitored for roughly 12 hours until the user noticed.",
+   "mechanism": "The overnight batch depended on watchdog detection for failures, stuck jobs, disk/memory floors, and machine reachability; a finite-cycle workflow that ends quietly removes that safety net.",
+   "missed_why": "The lead treated the watchdog as a task to relaunch manually rather than a persistent service or checklist item.",
+   "better_option": "Make the watchdog persistent with auto-restart, or add a hard overnight-handoff check that verifies the watchdog mission is active before leaving the queue unattended.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32988:ev=4fcc8339:field=message.content:chars=0-42",
+     "kind": "user",
+     "quote": "oh fucking hell the watchdog wasnt running"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32999:ev=09c4c9e3:field=message.content[0].text:chars=0-1279",
+     "kind": "assistant",
+     "quote": "There was no watchdog for about 12 hours."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32997:ev=9a38f237:call=toolu_01EomcnLXnLqk3KA9JfNNTPQ:field=message.content[0].arguments:chars=0-786",
+     "kind": "tool_digest",
+     "quote": "watchdog gap"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 8,
+   "effort": 3,
+   "confidence": 10,
+   "tags": [
+    "watchdog",
+    "ops",
+    "overnight"
+   ]
+  },
+  {
+   "id": "v1-c000506-4",
+   "status": "candidate",
+   "title": "Per-document gradient robustness only BACKLOGged after low-rank negative",
+   "claim": "After w218 showed that gradient averages are dominated by heavy-tailed documents including blow-up doc 3820, the lead logged per-document gradient clipping/normalization as a future proposal but did not queue it.",
+   "mechanism": "The same heavy-tailed per-document gradients affect normal scale-QAD training and any low-rank direction estimation; robust per-document averaging or clipping could reduce outlier-document control and possibly improve blow-up behavior.",
+   "missed_why": "The lead deferred the proposal until the user woke up instead of running a cheap trainer-flag ablation or a robust retest of the low-rank hypothesis.",
+   "better_option": "Implement a per-document RMS clip or normalize-before-averaging flag and run a 0.5M/1M ablation at 2.5, then rerun the low-rank direction test with robust gradient averaging before declaring low-rank dead.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32975:ev=99be4a81:field=content:chars=0-2662",
+     "kind": "user",
+     "quote": "The likely cause is heavy-tailed per-document gradients."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32975:ev=99be4a81:field=content:chars=0-2662",
+     "kind": "user",
+     "quote": "The largest chunk contains doc 3820"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32980:ev=eca8a144:field=message.content[1].text:chars=0-1495",
+     "kind": "assistant",
+     "quote": "clip or normalise each document's gradient before averaging"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32980:ev=eca8a144:field=message.content[1].text:chars=0-1495",
+     "kind": "assistant",
+     "quote": "It's in BACKLOG."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 7,
+   "effort": 6,
+   "confidence": 8,
+   "tags": [
+    "low-rank",
+    "gradient-robustness",
+    "blowups"
+   ]
+  },
+  {
+   "id": "v1-c000506-5",
+   "status": "candidate",
+   "title": "Teacher taps stored for only 1M rows, limiting later MSE arms",
+   "claim": "The teacher tap pass stored 1M rows because 2.5M was judged unnecessary at the time; later, joint MSE through 2M could not be run because taps covered only the first 1M rows.",
+   "mechanism": "Joint MSE needs teacher hidden states for the layers being trained; tap coverage directly limits the length of joint MSE experiments.",
+   "missed_why": "The lead optimized for current diagnostic needs and disk, without anticipating that the MSE question would move to 2M comparisons.",
+   "better_option": "Store 2M or 2.5M taps initially when box2 had enough free space, or launch the extended tap pass before queueing 2M joint-MSE arms; this would have enabled true joint MSE to 2M rather than only joint-to-1M-then-KL forks.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32884:ev=ff5b442f:field=message.content[1].text:chars=0-1916",
+     "kind": "assistant",
+     "quote": "Storing all 2.5M would be ~200 GB for no clear need yet."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33071:ev=192f8e34:field=message.content[0].text:chars=0-1703",
+     "kind": "assistant",
+     "quote": "the teacher taps only cover the first 1M rows"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33072:ev=74e00369:field=message.content:chars=0-91",
+     "kind": "user",
+     "quote": "we just do joint MSE or only MSE for the first like 1M and then do KL after"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 5,
+   "confidence": 8,
+   "tags": [
+    "MSE",
+    "teacher-taps",
+    "queue"
+   ]
+  },
+  {
+   "id": "v1-c000506-6",
+   "status": "candidate",
+   "title": "Minimal-budget rule adopted only after user reminder",
+   "claim": "Several decision-oriented arms were initially planned or queued at 2M even though the question might be settleable at 0.5M; the lead only wrote the budget rule after the user stated it.",
+   "mechanism": "A 0.5M run is roughly a quarter of the training time of a 2M run; using longer budgets for ablations delays information and consumes scarce card-hours.",
+   "missed_why": "The lead optimized for full curves and comparability before adopting an explicit minimal-budget principle for decision arms.",
+   "better_option": "Make 0.5M the default for ablations, with raw snapshots to detect late effects, and reserve 1M/2M/4M for length, plateau, schedule, and final-recipe questions.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33180:ev=679ceb7a:field=message.content:chars=0-225",
+     "kind": "user",
+     "quote": "if we can make a reasonable conclusion at 0.5M, we should do that instead"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33179:ev=d490c83f:field=message.content[0].text:chars=0-1054",
+     "kind": "assistant",
+     "quote": "EMA25 is now a 0.5M run"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32950:ev=dc3b85c1:field=message.content[0].text:chars=0-788",
+     "kind": "assistant",
+     "quote": "2.5, to 2M, checkpoints at 0.25 / 0.5 / 1 / 2M"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 3,
+   "confidence": 8,
+   "tags": [
+    "budget-rule",
+    "card-hours",
+    "experiment-design"
+   ]
+  },
+  {
+   "id": "v1-c000506-7",
+   "status": "candidate",
+   "title": "Watchdog workflow ended on a PROBLEM instead of continuing",
+   "claim": "After relaunch, the watchdog workflow completed after four cycles when cycle 3 reported a PROBLEM, requiring another manual relaunch.",
+   "mechanism": "A transient infrastructure problem is exactly when monitoring should continue; exiting on PROBLEM creates a gap in the middle of an incident.",
+   "missed_why": "The watchdog was designed as a bounded workflow whose completion can coincide with a problem report rather than a persistent monitor that keeps cycling and escalates.",
+   "better_option": "Make the watchdog continue after PROBLEM, with repeated alerts or auto-remediation, and only stop on explicit user/lead termination or sustained healthy exit criteria.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33191:ev=38f1579d:field=content:chars=0-7339",
+     "kind": "user",
+     "quote": "Workflow completed with 4 child run(s)"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33191:ev=38f1579d:field=content:chars=0-7339",
+     "kind": "user",
+     "quote": "STATUS: PROBLEM"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33198:ev=28170c3a:field=message.content[0].text:chars=0-1063",
+     "kind": "assistant",
+     "quote": "The watchdog stopped itself on the problem after 4 cycles."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 4,
+   "confidence": 8,
+   "tags": [
+    "watchdog",
+    "ops",
+    "incident"
+   ]
+  },
+  {
+   "id": "v1-c000506-8",
+   "status": "candidate",
+   "title": "Raw undecayed snapshots added only after user requested checkpointing everything",
+   "claim": "The initial checkpoint rule produced decayed WSD points, but raw undecayed snapshots for like-for-like plateau curves were added only after the user asked to checkpoint everything, even if not properly decayed.",
+   "mechanism": "Undecayed snapshots provide a common raw curve across runs and reveal plateau order earlier; decayed points alone mix schedule effects with learning progress.",
+   "missed_why": "The lead focused on comparable decayed checkpoints and branch equivalence, not on raw mid-run states as a default measurement surface.",
+   "better_option": "Make a raw snapshot grid part of the default checkpoint rule from the start, so every training run yields both raw and decayed curves without manual queue edits.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33094:ev=90dbf55d:field=message.content:chars=0-148",
+     "kind": "user",
+     "quote": "we should be checkpointing everything"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33110:ev=2feaa4ab:field=message.content[1].text:chars=0-1696",
+     "kind": "assistant",
+     "quote": "A new trainer option, --snap-at"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33110:ev=2feaa4ab:field=message.content[1].text:chars=0-1696",
+     "kind": "assistant",
+     "quote": "the raw undecayed curve"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 4,
+   "confidence": 8,
+   "tags": [
+    "checkpoints",
+    "curves",
+    "trainer"
+   ]
+  },
+  {
+   "id": "v1-c000506-9",
+   "status": "candidate",
+   "title": "Extended data plan preserved w214 order only to 1.76M, not through 2M",
+   "claim": "The new 10M plan matched w214's order only through about 1.76M rows, so a 2M budget differed in its last ~0.25M rows, while later long arms were compared against the old 2M control.",
+   "mechanism": "Data order affects training trajectories; comparing new-plan long runs to an old-plan 2M control can confound data effects with lr/schedule/MSE effects.",
+   "missed_why": "The lead accepted prefix comparability up to 1.75M without requiring either a 2M prefix or a matched new-plan 2M control.",
+   "better_option": "Build the extended plan to preserve the old order through the largest existing comparison budget, or queue a matched all-layer control on the new plan before using old 2M numbers as the reference for 2M+ new-plan arms.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32951:ev=73101961:field=content:chars=0-2740",
+     "kind": "user",
+     "quote": "A 2M-row budget differs from w214's plan in its last ~0.25M rows."
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33071:ev=192f8e34:field=message.content[0].text:chars=0-1703",
+     "kind": "assistant",
+     "quote": "MD25-2M and MW25-2M both compare against the 2M control (0.842)."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 4,
+   "confidence": 6,
+   "tags": [
+    "data-plan",
+    "comparability",
+    "controls"
+   ]
+  },
+  {
+   "id": "v1-c000506-10",
+   "status": "candidate",
+   "title": "Int8 gate missed allocator retention from failed autotune configs",
+   "claim": "The int8 forward passed accuracy and speed gates but still had a 2.5 GiB memory issue caused by out-of-resources autotune exceptions remaining in a reference cycle until GC ran.",
+   "mechanism": "Short accuracy/speed gates did not exercise the allocator-history failure mode across segment-length buckets, so the memory leak was discovered only after the first full-model run peaked near the card limit.",
+   "missed_why": "The gate emphasized numerics and wall-time, not peak-memory stability and cleanup of failed kernel-tuning configs.",
+   "better_option": "Add a memory gate that checks peak GiB across multiple segment lengths, dumps allocator history on first-step spikes, and excludes autotune configs that exceed on-chip memory before installing the kernel.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32906:ev=7453eb16:field=message.content[1].text:chars=0-2112",
+     "kind": "assistant",
+     "quote": "peak memory rose by +2.5 GiB"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32961:ev=8ff3ae36:field=content:chars=0-2740",
+     "kind": "user",
+     "quote": "exceptions stayed in a reference cycle that held about 2.5 GiB"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32961:ev=8ff3ae36:field=content:chars=0-2740",
+     "kind": "user",
+     "quote": "5 of the 12 autotune configs need more than the 64 KiB on-chip memory"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 5,
+   "confidence": 7,
+   "tags": [
+    "int8",
+    "kernel",
+    "memory",
+    "gate"
+   ]
+  },
+  {
+   "id": "v1-c000506-11",
+   "status": "candidate",
+   "title": "Data plan left known training/ledger slice overlap in place",
+   "claim": "The new data plan noted that 46 w214 training documents had been judged in other ledger slices but left the overlap in place because it predated the work.",
+   "mechanism": "Documents used both for training and for evaluation/ledger slices can bias result reads and decisions, especially when only a small set of judge documents drives robust statistics.",
+   "missed_why": "The worker preserved comparability with w214 and the lead accepted the plan without a contamination sensitivity check.",
+   "better_option": "Exclude the overlapping documents, or keep them but run a sensitivity check and explicitly report whether results change when they are removed.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32951:ev=73101961:field=content:chars=0-2740",
+     "kind": "user",
+     "quote": "46 were judged in other ledger slices before w214 used them"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32951:ev=73101961:field=content:chars=0-2740",
+     "kind": "user",
+     "quote": "that overlap predates this work and I left it."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 3,
+   "confidence": 7,
+   "tags": [
+    "data-hygiene",
+    "judge-contamination",
+    "data-plan"
+   ]
+  },
+  {
+   "id": "v1-c000506-12",
+   "status": "candidate",
+   "title": "Checkpoint naming collisions discovered late",
+   "claim": "The old checkpoint naming rounded fractional row counts, so 1.5M would have become 2e+06; exact names were added only when mid-run snapshots and forks made collisions likely.",
+   "mechanism": "Ambiguous checkpoint names can corrupt readout references, control comparisons, fork dependencies, and done-checks.",
+   "missed_why": "The naming scheme was adequate for power-of-two budgets but was not stress-tested when 0.25M/0.75M/1.25M/1.5M snapshot points were introduced.",
+   "better_option": "Use exact row counts or collision-aware checkpoint names before adding non-power-of-two checkpoints, with a unit test for naming uniqueness per run.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33086:ev=976ac8db:field=message.content[0].thinking:chars=0-795",
+     "kind": "thinking",
+     "quote": "1.5e6 would collide with the existing \"2e+06\" name"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33110:ev=2feaa4ab:field=message.content[1].text:chars=0-1696",
+     "kind": "assistant",
+     "quote": "old naming rounded 1.5M to \"2e+06\" (and 1.25M to \"1.2e+06\")"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 4,
+   "effort": 3,
+   "confidence": 8,
+   "tags": [
+    "checkpoints",
+    "naming",
+    "trainer"
+   ]
+  },
+  {
+   "id": "v1-c000506-13",
+   "status": "candidate",
+   "title": "Manual queue edits used a non-canonical lock",
+   "claim": "The lead edited jobs.txt with jobs.txt.lock even though the queue tools used queue.lock, creating a small race risk until the lock choice was corrected.",
+   "mechanism": "Different locks for the same file can allow concurrent mutation by manual edits and queue tooling, risking lost job lines or corrupted state.",
+   "missed_why": "Ad hoc ssh/sed edits were made before checking the canonical lock used by qq.py/qrule.py.",
+   "better_option": "Always use the canonical queue.lock or a shared helper for manual queue edits, and document it in the queue README.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32922:ev=1c2c920e:field=message.content[0].thinking:chars=0-331",
+     "kind": "thinking",
+     "quote": "queue.lock instead of jobs.txt.lock, so I should have used the queue's lock"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33117:ev=51a02228:field=message.content[0].thinking:chars=0-1015",
+     "kind": "thinking",
+     "quote": "qrule references queue.lock while I created jobs.txt.lock"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 4,
+   "effort": 2,
+   "confidence": 8,
+   "tags": [
+    "queue",
+    "locking",
+    "ops"
+   ]
+  },
+  {
+   "id": "v1-c000506-14",
+   "status": "uncertain",
+   "title": "MSE arms omitted a sequential student-input block variant",
+   "claim": "The MSE experiments focused on parallel block-MSE, staged-deep, and joint KL+MSE, but did not include a sequential block variant where later blocks train on student hidden states rather than teacher-forced inputs.",
+   "mechanism": "Block reconstruction with teacher inputs cannot learn to compensate for upstream errors; sequential student-input MSE may better approximate end-to-end behavior before the KL stage.",
+   "missed_why": "The lead and worker framed the design around the existing parallel cut-gradient implementation and the joint arm, without adding the sequential reconstruction arm.",
+   "better_option": "Add a MW-seq arm: train blocks sequentially using student hidden states as inputs and teacher taps as targets, then KL to 2M, to compare against parallel block-MSE and joint MSE.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32896:ev=8f0bb277:field=message.content[0].text:chars=0-2195",
+     "kind": "assistant",
+     "quote": "parallel cut-gradient version"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33050:ev=341168b8:field=message.content[1].text:chars=0-1933",
+     "kind": "assistant",
+     "quote": "A block trained on MSE also can't learn to compensate for errors made earlier"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 5,
+   "confidence": 5,
+   "tags": [
+    "MSE",
+    "block-distillation",
+    "experiment-design"
+   ]
+  },
+  {
+   "id": "v1-c000506-15",
+   "status": "uncertain",
+   "title": "Proposed onset-token layer-state check was not visibly run",
+   "claim": "The lead proposed a per-layer state check at the blow-up onset token using teacher taps, but the later fragility write-up relied on per-family scale reverts and did not report an onset-token hidden-state localization.",
+   "mechanism": "Comparing student and teacher tap outputs at the onset token could identify the first layer whose state diverges, distinguishing GDN state persistence from upstream error propagation or attention corruption.",
+   "missed_why": "Per-family revert tests appeared sufficient to answer the GDN question, so the tap-based onset diagnostic was not scheduled.",
+   "better_option": "Run a small tap-comparison script on the four blow-up documents, comparing student/teacher hidden states at the onset token and at several following positions for derailing versus clean checkpoints.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32910:ev=eb12b16f:field=message.content[1].text:chars=0-2300",
+     "kind": "assistant",
+     "quote": "Per-layer state check at the onset token"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L33018:ev=4be46687:field=message.content[1].text:chars=0-3943",
+     "kind": "assistant",
+     "quote": "Putting back one family's original scales: MLP removes most"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 5,
+   "effort": 3,
+   "confidence": 5,
+   "tags": [
+    "blowups",
+    "diagnostic",
+    "teacher-taps"
+   ]
+  },
+  {
+   "id": "v1-c000506-16",
+   "status": "uncertain",
+   "title": "Robust per-document readout added only after blow-ups were noticed",
+   "claim": "Median per-document ratio, share of documents improved, and ratio excluding blow-up documents were added to the readout after the blow-up documents were already identified.",
+   "mechanism": "Mean-only readouts can hide regressions concentrated in a few documents; robust per-document statistics would have made such failures visible earlier.",
+   "missed_why": "The initial readout design did not include per-document robustness metrics until the D1 blow-up analysis forced them.",
+   "better_option": "Add median, share improved, ratio without top-blowup documents, and token-frequency bins to every queue readout from the start of the experiment batch.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32882:ev=b9e58921:field=message.content[1].text:chars=0-2607",
+     "kind": "assistant",
+     "quote": "add robust statistics to the queue readout for every job"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4.jsonl:L32882:ev=b9e58921:field=message.content[1].text:chars=0-2607",
+     "kind": "assistant",
+     "quote": "Every result from then on gets judged on those too."
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 3,
+   "confidence": 6,
+   "tags": [
+    "readout",
+    "robust-stats",
+    "blowups"
+   ]
+  }
+ ],
+ "timing": {
+  "prompt_tokens_est": 118924,
+  "prompt_tokens_api": 184945,
+  "completion_tokens_api": 29079,
+  "completion_tokens_est": 26739,
+  "ttft_ms": 167628.8,
+  "prefill_tok_s": 1103.3,
+  "decode_tok_s": 83.6,
+  "wall_ms": 515650.3,
+  "errors": [],
+  "token_source": "api",
+  "api_model": "qwen38-27b",
+  "thinking_level": "xhigh",
+  "thinking_chars": 67341,
+  "completion_chars": 28916
+ },
+ "review_status": "done"
+}
