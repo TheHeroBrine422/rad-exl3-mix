@@ -128,9 +128,12 @@ def check_cards(cards):
             # a schema slip, not a bad review: clamp and record it rather than failing the whole chunk
             c["confidence_clamped_from"] = conf
             c["confidence"] = 1
-        for k in ("title", "claim", "mechanism", "missed_why", "better_option"):
+        for k in ("title", "claim", "mechanism"):
             if not isinstance(c.get(k), str) or not c[k].strip():
                 errs.append("card %d missing %s" % (i, k))
+        miss = [k for k in ("missed_why", "better_option") if not isinstance(c.get(k), str) or not c[k].strip()]
+        if miss:                                   # still a finding: keep it, mark what it lacks
+            c["incomplete"] = miss
         for e in c.get("evidence", []) or []:
             if not isinstance(e, dict) or e.get("kind") not in KINDS or not e.get("ref"):
                 errs.append("card %d bad evidence entry" % i)
