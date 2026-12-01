@@ -1,0 +1,61 @@
+{
+ "run": "/data/q27/w247/G2-40/w4.00-1154",
+ "steps": [
+  1155,
+  1174
+ ],
+ "n": 20,
+ "wall_mean": 17.72,
+ "wall_median": 11.01,
+ "wall_max": 127.68,
+ "wall_mean_after2": 11.76,
+ "elapsed_mean_after2": 11.59,
+ "elapsed_mean": 12.26,
+ "rows_per_s": 230.1,
+ "rank_wall_mean": [
+  14.1,
+  14.8,
+  15.1,
+  15.4
+ ],
+ "rank_imbalance_mean": 1.156,
+ "rank_imbalance_max": 1.393,
+ "rank0_cards": {
+  "cuda:0": {
+   "res_peak": 27.16,
+   "free_min": 4.02,
+   "ooms": 0,
+   "retries": 0,
+   "state_peak": 7.53
+  },
+  "cuda:1": {
+   "res_peak": 26.68,
+   "free_min": 4.41,
+   "ooms": 0,
+   "retries": 0,
+   "state_peak": 6.53
+  }
+ },
+ "rank_rss_gib_max": [
+  20.78,
+  21.46,
+  21.02,
+  21.55
+ ],
+ "pool_peak_gib_max": 11.7,
+ "pool_misses_max": 1,
+ "parked_gib_max": 9.69,
+ "evicted_sum": 0,
+ "prefix_tok_sum": 462025,
+ "train_kl_first_last": [
+  0.00661,
+  0.00363
+ ],
+ "memavail_gb_min": 28,
+ "vram_gib_max_gpu0_3": [
+  26.16,
+  28.44,
+  27.44,
+  27.84
+ ]
+}

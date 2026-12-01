@@ -1,0 +1,1 @@
+TRAINER=/data/q27/w247/code-dep/v3/qad220/qad220.py md5=c76c8196703c004e109f22781f485f55 MODE=ref SIZES=2.50 WINDOWS=754 1154 434 EXTRA=--pipe-ahead 2

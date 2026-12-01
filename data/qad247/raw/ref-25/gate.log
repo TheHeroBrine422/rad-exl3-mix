@@ -1,0 +1,12 @@
+12-01 1:59:30 AM CST cards 0-3 held; TRAINER=/data/q27/w247/code-dep/v3/qad220/qad220.py md5=c76c8196703c004e109f22781f485f55 MODE=ref SIZES=2.50 WINDOWS=754 1154 434 EXTRA=--pipe-ahead 2
+12-01 1:59:30 AM CST w2.50-754: 2.50 at plan step 754 -> 755
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/ref-25/w2.50-754/state.pt: resumes at step 754
+12-01 2:04:32 AM CST W247 ref-25 w2.50-754 rc 0 PASS steps 755-755 logged 1 oom_lines 0 retries [0, 0, 0, 0] res_peak [26.86, 26.92, 26.94, 26.89] vram_max [27.63, 27.53, 27.71, 27.57] kl_first 0.08705271834016326 wall_mean 0.0 wall_first 225.48
+12-01 2:04:32 AM CST w2.50-1154: 2.50 at plan step 1154 -> 1155
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/ref-25/w2.50-1154/state.pt: resumes at step 1154
+12-01 2:07:57 AM CST W247 ref-25 w2.50-1154 rc 0 PASS steps 1155-1155 logged 1 oom_lines 0 retries [0, 0, 0, 0] res_peak [20.76, 24.95, 26.65, 26.71] vram_max [26.27, 25.77, 22.55, 21.47] kl_first 0.03799739088398085 wall_mean 0.0 wall_first 128.46
+12-01 2:07:57 AM CST w2.50-434: 2.50 at plan step 434 -> 435
+/data/q27/w247/smoke25-w246-state.pt -> /data/q27/w247/ref-25/w2.50-434/state.pt: resumes at step 434
+12-01 2:12:48 AM CST W247 ref-25 w2.50-434 rc 0 PASS steps 435-435 logged 1 oom_lines 0 retries [0, 0, 0, 0] res_peak [26.93, 26.89, 26.92, 26.93] vram_max [27.27, 27.63, 27.51, 27.52] kl_first 0.04935575846524857 wall_mean 0.0 wall_first 214.13
+12-01 2:12:48 AM CST ref done
+12-01 2:12:48 AM CST cards released

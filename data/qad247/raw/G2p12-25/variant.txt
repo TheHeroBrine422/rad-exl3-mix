@@ -1,0 +1,1 @@
+TRAINER=/data/q27/w247/code-G/v3/qad220/qad220.py md5=93f85f463c65a0c5f442998f7e89f8ea MODE=gates SIZES=2.50 WINDOWS=754 1080 EXTRA=--pipe-ahead 2 --park-pool-gb 12
