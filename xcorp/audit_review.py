@@ -106,12 +106,16 @@ def parse_json_loose(s):
 
 
 def check_cards(cards):
-    errs = []
+    """Validate cards one at a time. Returns (chunk_errors, good_cards, rejected): a malformed card is
+    rejected on its own (kept with its reasons) and never fails the chunk; only a non-list fails it."""
     if not isinstance(cards, list):
-        return ["cards is not a list"]
+        return ["cards is not a list"], [], []
+    good, rejected = [], []
     for i, c in enumerate(cards):
+        errs = []
         if not isinstance(c, dict):
             errs.append("card %d is not an object" % i)
+            rejected.append({"card": c, "errors": errs})
             continue
         st = c.get("status")
         if st not in STATUSES:
@@ -135,7 +139,8 @@ def check_cards(cards):
                 errs.append("card %d bad raw_refs_needed entry" % i)
             elif isinstance(r.get("ref"), str) and ("whole session" in r["ref"].lower() or len(r["ref"]) < 12):
                 errs.append("card %d vague raw_ref %r" % (i, r["ref"][:40]))
-    return errs
+        (rejected.append({"card": c, "errors": errs}) if errs else good.append(c))
+    return [], good, rejected
 
 
 def post_stream(api, payload, timeout):
@@ -202,8 +207,11 @@ def review_one(chunk_path, args, commit):
     if perr and not text.strip() and "".join(reasoning).strip():
         errors.append("model emitted thinking only; no final JSON")
     cards = obj.get("cards", []) if isinstance(obj, dict) else []
-    errors.extend(check_cards(cards))
+    cerr, good, rejected = check_cards(cards)
+    errors.extend(cerr)
     if isinstance(obj, dict):
+        obj["cards"] = good
+        obj["rejected_cards"] = rejected
         obj["chunk_id"] = cid
         obj["model"] = args.model
         obj["pass"] = 1
