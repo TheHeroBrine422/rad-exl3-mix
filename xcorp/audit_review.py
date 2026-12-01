@@ -207,6 +207,10 @@ def review_one(chunk_path, args, commit):
     obj, perr = parse_json_loose(text)
     if perr:
         errors.append(perr)
+        try:                                        # keep the unparseable answer for diagnosis (12-01: ~3 % of chunks)
+            open(os.path.join(args.out, "results", cid + ".raw.txt"), "w", encoding="utf-8").write(text)
+        except OSError:
+            pass
     if perr and not text.strip() and "".join(reasoning).strip():
         errors.append("model emitted thinking only; no final JSON")
     cards = obj.get("cards", []) if isinstance(obj, dict) else []
