@@ -1,0 +1,91 @@
+LIVE blocks >= 64 MiB: 144, grouped by (MiB, qad220.py stack):
+   16 x   480 MiB   qad220 stack: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+   29 x    96 MiB   qad220 stack: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+    3 x    95 MiB   qad220 stack: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+   96 x    86 MiB   qad220 stack: 2190:build_student <- 2856:main <- 3081:<module>
+
+OOM event full frames (42):
+   libtorch_cpu.so:107848844 torch::unwind::unwind()
+   libtorch_cpu.so:107579961 torch::CapturedTraceback::gather(bool, bool, bool)
+   libtorch_hip.so:55698142 ??
+   libc10_hip.so:352937 ??
+   libc10_hip.so:362251 ??
+   libc10_hip.so:363837 ??
+   libtorch_cpu.so:25745436 at::detail::empty_strided_generic(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType)
+   libtorch_hip.so:15402189 at::detail::empty_strided_cuda(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>)
+   libtorch_hip.so:15402702 at::detail::empty_strided_cuda(c10::ArrayRef<long>, c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>)
+   libtorch_hip.so:46927303 at::native::empty_strided_cuda(c10::ArrayRef<long>, c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>)
+   libtorch_hip.so:19449196 ??
+   libtorch_hip.so:19449454 ??
+   libtorch_cpu.so:44118196 at::_ops::empty_strided::redispatch(c10::DispatchKeySet, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>)
+   libtorch_cpu.so:48372813 ??
+   libtorch_cpu.so:44877630 at::_ops::empty_strided::call(c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>)
+   libtorch_cpu.so:35207904 at::native::empty_like(at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>)
+   libtorch_cpu.so:51059221 ??
+   libtorch_cpu.so:46500405 at::_ops::empty_like::call(at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>)
+   libtorch_hip.so:27167723 ??
+   libtorch_hip.so:55460545 pytorch_flash::mha_bwd_aot(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, std::optional<at::Tensor>&, std::optional<at::Tensor>&, std::optional<at::Tensor>&, std::optional<at::Tensor>&, float, float, bool, std::optional<long>, std::optional<long>, bool, at::Tensor const&, at::Tensor const&)
+   libtorch_hip.so:55435040 pytorch_flash::mha_bwd(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, std::optional<at::Tensor>&, std::optional<at::Tensor>&, std::optional<at::Tensor>&, std::optional<at::Tensor>&, float, float, bool, std::optional<long>, std::optional<long>, float, bool, at::Tensor, at::Tensor)
+   libtorch_hip.so:55397978 at::native::_flash_attention_backward(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, long, long, double, bool, at::Tensor const&, at::Tensor const&, std::optional<double>, std::optional<long>, std::optional<long>)
+   libtorch_hip.so:19426056 ??
+   libtorch_hip.so:19616572 ??
+   libtorch_cpu.so:42376297 ??
+   libtorch_cpu.so:43456583 at::_ops::_flash_attention_backward::call(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, c10::SymInt, c10::SymInt, double, bool, at::Tensor const&, at::Tensor const&, std::optional<double>, std::optional<c10::SymInt>, std::optional<c10::SymInt>)
+   libtorch_hip.so:55435709 at::_flash_attention_backward(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, long, long, double, bool, at::Tensor const&, at::Tensor const&, std::optional<double>, std::optional<long>, std::optional<long>)
+   libtorch_hip.so:55425166 at::native::_scaled_dot_product_flash_attention_backward_cuda(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, long, long, double, bool, at::Tensor const&, at::Tensor const&, std::optional<double>)
+   libtorch_hip.so:21282282 ??
+   libtorch_cpu.so:98337165 ??
+   libtorch_cpu.so:48322971 ??
+   libtorch_cpu.so:48096980 at::_ops::_scaled_dot_product_flash_attention_backward::call(at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, at::Tensor const&, c10::SymInt, c10::SymInt, double, bool, at::Tensor const&, at::Tensor const&, std::optional<double>)
+   libtorch_cpu.so:84012319 ??
+   libtorch_cpu.so:84013913 torch::autograd::generated::ScaledDotProductFlashAttentionBackward0::apply(std::vector<at::Tensor, std::allocator<at::Tensor> >&&)
+   libtorch_cpu.so:98481762 ??
+   libtorch_cpu.so:98458546 torch::autograd::Engine::evaluate_function(std::shared_ptr<torch::autograd::GraphTask>&, torch::autograd::Node*, torch::autograd::InputBuffer&, std::shared_ptr<torch::autograd::ReadyQueue> const&)
+   libtorch_cpu.so:98462427 torch::autograd::Engine::thread_main(std::shared_ptr<torch::autograd::GraphTask> const&)
+   libtorch_cpu.so:98415071 torch::autograd::Engine::thread_init(int, std::shared_ptr<torch::autograd::ReadyQueue> const&, bool)
+   libtorch_python.so:8799377 ??
+   libstdc++.so.6:1007352 ??
+   libc.so.6:671225 ??
+   libc.so.6:1275339 ??
+
+Largest successful allocation events >= 300 MiB (last 40) with qad220 stack:
+  ev  918320    478.9 MiB addr 131309210959872 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918321    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918324    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918334    478.9 MiB addr 131304421064704 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918336    478.9 MiB addr 131303915651072 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918337    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918340    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918350    478.9 MiB addr 131303410237440 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918352    478.9 MiB addr 131302904823808 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918353    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918356    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918366    478.9 MiB addr 131302399410176 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918368    478.9 MiB addr 131301893996544 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918369    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918372    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918382    478.9 MiB addr 131277470564352 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918390    478.9 MiB addr 131276296159232 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918391    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918394    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918409    478.9 MiB addr 131275790745600 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918411    478.9 MiB addr 131274742169600 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918413    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  918416    442.5 MiB addr 131311232614400 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929977    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929980    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929983    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929986    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929989    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929992    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929995    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  929998    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930001    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930004    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930007    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930010    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930013    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930016    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930019    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  930022    444.5 MiB addr 131274131898368 qad220: 1532:pin <- 1535:to_host_state <- 1504:park <- 1572:state_out <- 1867:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  999974    444.5 MiB addr 131273309814784 qad220: (none)
