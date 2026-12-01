@@ -264,6 +264,18 @@ fractional K (our tile mixing; 2 / 2.5 / 3 / 3.25 / 3.5 / 4) vs the shipped expe
 expert decodes to exact MXFP4 elements, so it serves through the MXFP4 expert path with no new kernel. Diagnostics: bit-exact share vs the
 source and the atom distance of the misses. Waits until that standard quant exists.
 
+**HEPH as a base for MXFP4/QAT experts — improvements to try (lead + user 12-01; "beat" = lower e2e KLD at equal size):**
+1. **LDLQ feedback on the atom grid** (#226's follow-up): our block-LDLQ trellis with no rotation and HEPH's atom codebook × UE8M0 exponent;
+   a miss is then compensated by later columns instead of left alone (HEPH's Viterbi only sees diag-H).
+2. **Fractional / mixed K per tile:** spend bits where a miss is expensive (large magnitudes, high H), e.g. K 3.25-3.5 average.
+3. **A searched trellis codebook** instead of MagStrat's random per-history permutations: fit it to the real atom statistics (small
+   magnitudes dominate) so the likely next atoms are reachable from more states, as our mad codebook search did for Gaussian targets.
+4. **Bigger state space / beam** (L 12 → 16 like ours) to cut misses at the same K; decode cost to check.
+5. **Heal with QAD:** trainable per-row (or per-block) scale multipliers on top of the fixed atoms, folded at export (keeps MXFP4 decode only
+   if folded into a per-row fp16 scale the kernel applies; check the A8 MXFP4 path).
+6. **Sparse correction side channel:** store the exact atom for the worst misses (top-H weighted), a few hundredths of a bpw.
+Order: measure miss rate / miss distance first (cheap, CPU), then 1 + 2 on matrices, then e2e KL as the drop-in once a QAT quant exists.
+
 ## Competitor field (user 11-22; numbers on THEIR corpora — not comparable across rows or to ours)
 | who | quant | size | published KLD |
 |---|---|---|---|
