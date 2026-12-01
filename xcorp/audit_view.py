@@ -247,13 +247,16 @@ PRIORITY = {"lead": 1, "worker": 1, "idea": 2, "mining": 3, "watchdog": 3}
 
 
 def make_unit(kind, lines, items, cls, priority, session, ref):
-    return {"kind": kind, "lines": lines, "tokens": math.ceil(len("\n".join(lines)) / 3.6),
+    return {"kind": kind, "lines": lines, "tokens": math.ceil(len("\n".join(lines)) / CPT),
             "items": items, "cls": cls, "priority": priority, "session": session, "ref": ref}
 
 
 def _item(kind, ref, text, session):
     return {"kind": kind, "ref": ref, "chars": len(text), "session": session,
             "sha256": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()}
+
+
+CPT = 3.6  # chars per token for packing; main() sets it from --cpt
 
 
 def turn_units(tu, tu_r, cls, priority, session):
@@ -429,6 +432,8 @@ def main():
     by_root = collections.defaultdict(collections.Counter)
     by_class = collections.defaultdict(collections.Counter)
     # Reserve room for the chunk header + segment headers so prompt est stays <= max_tokens.
+    global CPT
+    CPT = a.cpt
     budget = max(1000, a.max_tokens - 2000)
     seq = 0
     for k in existing:
