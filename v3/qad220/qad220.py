@@ -1529,7 +1529,13 @@ class Trainer:
         def pin(t, n=None):
             src = t if n is None else t[:, :, :n]
             h = pool.view(next(it_), src.shape, src.dtype) if pool is not None else torch.empty(src.shape, dtype=src.dtype, pin_memory=True)
-            h.copy_(src, non_blocking=True); return h
+            if n is not None and t.dim() == 4 and t.is_contiguous() and not src.is_contiguous():
+                # 12-01 (FIN25 step 427 OOM): a strided card -> host copy stages a contiguous copy of the whole prefix slice on the card
+                # (378 MiB at the cap); each [b, head, :n] block is contiguous on both sides, so copy those: same bytes, no card allocation
+                for b_ in range(t.shape[0]):
+                    for h_ in range(t.shape[1]): h[b_, h_].copy_(t[b_, h_, :n], non_blocking=True)
+            else: h.copy_(src, non_blocking=True)
+            return h
         out = Parked(); devs = set()
         for k, v in nxt.items():
             if isinstance(v, KVView): out[k] = KVView(pin(v.k, v.n), pin(v.v, v.n), v.n); devs.add(v.device)
