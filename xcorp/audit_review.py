@@ -16,7 +16,7 @@ runner between chunks (in-flight requests finish and checkpoint); runner.pid hol
 exact PID for `kill <pid>`. `--concurrency` is clamped to 6 (smoke: 1-2). No other
 model is used. Run with `python3 -P`.
 """
-import argparse, concurrent.futures, json, math, os, signal, subprocess, threading, time, urllib.request
+import argparse, concurrent.futures, json, math, os, signal, subprocess, sys, threading, time, urllib.request
 
 DEFAULT_API = "http://192.168.1.7:8001/v1/chat/completions"
 
@@ -290,8 +290,8 @@ def main():
     ap.add_argument("--view-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--api", default=DEFAULT_API)
-    ap.add_argument("--model", default="hy4flash")
-    ap.add_argument("--reasoning-effort", default="max")
+    ap.add_argument("--model", default="qwen38-27b")
+    ap.add_argument("--reasoning-effort", default="xhigh")
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--cpt", type=float, default=3.6)
     ap.add_argument("--timeout", type=int, default=900)
@@ -299,6 +299,9 @@ def main():
                     help="smoke only: review at most N unfinished chunks; omit for the full pass")
     ap.add_argument("--stop-file", default="", help="default: OUT/STOP; checked between chunks")
     ap.add_argument("--chunk-ids", default="", help="comma-separated chunk ids to review")
+    ap.add_argument("--max-transport-errors", type=int, default=3,
+                    help="lead 12-01: this many CONSECUTIVE transport failures (endpoint down / refused / timeout) pause "
+                         "the run instead of burning through the manifest (11-30: 726 chunks failed in seconds)")
     a = ap.parse_args()
     a.concurrency = max(1, min(6, a.concurrency))
     stop_file = a.stop_file or os.path.join(a.out, "STOP")
@@ -329,6 +332,10 @@ def main():
         stop_file), flush=True)
     results = []
     paused = False
+    transport_streak = 0
+    pause_reason = ""
+    transport = lambda r: any(k in e for e in (r.get("errors") or []) for k in ("URLError", "TimeoutError", "Connection",
+                                                                              "RemoteDisconnected", "HTTPError 5"))
     pending = iter(todo)
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.concurrency) as ex:
         futures = {}
@@ -351,16 +358,29 @@ def main():
                 del futures[fut]
                 results.append(r)
                 print(json.dumps(r, ensure_ascii=False), flush=True)
+                transport_streak = transport_streak + 1 if transport(r) else 0
+                if transport_streak >= a.max_transport_errors and not paused:
+                    paused = True; pause_reason = "%d consecutive transport errors" % transport_streak
+                    stop_event.set()
         # In-flight requests finish and checkpoint; no new chunk is submitted after STOP.
         for fut in futures:
             r = fut.result()
             results.append(r)
             print(json.dumps(r, ensure_ascii=False), flush=True)
-    print(json.dumps({"cards": rebuild_cards(a.out), "results": len(results),
-                      "paused": paused, "remaining": sum(1 for _ in pending)}), flush=True)
+    # lead 12-01: the final line states the WHOLE manifest's state (done / error / missing), not just this run's
+    st = {"done": 0, "error": 0, "missing": 0}
+    for c in man["chunks"]:
+        if ids and c["chunk_id"] not in ids: continue
+        rp = os.path.join(a.out, "results", c["chunk_id"] + ".json")
+        st["done" if is_done(rp) else "error" if os.path.exists(rp) else "missing"] += 1
+    complete = st["error"] == 0 and st["missing"] == 0
+    print(json.dumps({"cards": rebuild_cards(a.out), "results": len(results), "paused": paused,
+                      "pause_reason": pause_reason, "remaining": sum(1 for _ in pending), "manifest": st,
+                      "complete": complete}), flush=True)
     if os.path.exists(pid_path):
         os.remove(pid_path)
+    return 0 if complete else 3
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
