@@ -4,7 +4,7 @@
 # numbers came from the retired w201/rad21 build; the V3 re-read here also checks that the engine change moves nothing.)
 # SPEC = v3:<variant>:<size> | v31:<variant>:<size>, variant = vram | host-emb, size like 2.00.
 # Settings = pub208.sh's: TP1, bf16 KV, 262144 ctx (32768 fallback, marked .short), one sequence; host-emb files serve the
-# token table from RAM (embedding-placement ram, as every JV31 / JX31 read).
+# token table from RAM (embedding-placement ram, as every JV31 / JX31 read); vram files keep it on the card (placement vram).
 # Output /data/q27/v31rel/public/<ver>-<variant>-<size>.json(.rows), log beside it; summary lines in /data/q27/v31rel/pub31.log.
 # Restartable (skips finished reads). Stop: touch /data/q27/v31rel/STOP-pub.
 set -u
@@ -36,7 +36,7 @@ for SP in "$@"; do
   [ -f $R/STOP-pub ] && exit 0
   IFS=: read VER VAR SZ <<< "$SP"; N=$VER-$VAR-$SZ; [ -f $R/public/$N.json ] && continue
   RAD=$(file $VER $VAR $SZ); while [ ! -f "$RAD" ]; do [ -f $R/STOP-pub ] && exit 0; sleep 60; done   # wait for downloads
-  PL=ram   # placement moves the table, not its values
+  PL=ram; [ $VAR = vram ] && PL=vram   # vram files' tables are exl3i (tied-head reads): radiance refuses 'ram' for them
   t0=$(date +%s); run $N $RAD $PL 262144 || { run $N $RAD $PL 32768 && touch $R/public/$N.short; }
-  echo "$(date -u +%H:%M:%S) public $N card $C $([ -f $R/public/$N.short ] && echo SHORT) $(( $(date +%s) - t0 )) s $(grep -o '"kld": [0-9.e-]*' $R/public/$N.json 2>/dev/null | head -1)" >> $R/pub31.log
+  echo "$(date -u +%H:%M:%S) public $N card $C $([ -f $R/public/$N.short ] && echo SHORT) $(( $(date +%s) - t0 )) s $([ -s $R/public/$N.json ] && echo ok || echo FAIL)" >> $R/pub31.log
 done
