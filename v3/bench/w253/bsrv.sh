@@ -43,8 +43,12 @@ if [ $ok = 1 ]; then
   ( echo "t,$(rocm-smi -d 0 --showpower --showclocks --showtemp --csv | head -1)"; while :; do echo "$(date +%s),$(rocm-smi -d 0 --showpower --showclocks --showtemp --csv | tail -n +2 | head -1)"; sleep 2; done ) > $R/$TAG.smi.csv 2>/dev/null &
   MP=$!
   rocm-smi --showmeminfo vram | grep "GPU\[0\].*Used" > $R/$TAG.vram.txt
-  python3 -I $W/bench53.py --port $PORT --prompts $W/prompts --out $R/$TAG.jsonl --tag $TAG --server-log $R/$TAG.serve.log \
+  if [ "${CLIENT:-bench}" = regress ]; then
+    python3 -I $W/regress53.py --port $PORT --prompts $W/prompts --out $R/$TAG.regress.json --tag $TAG "$@" > $R/$TAG.bench.log 2>&1
+  else
+    python3 -I $W/bench53.py --port $PORT --prompts $W/prompts --out $R/$TAG.jsonl --tag $TAG --server-log $R/$TAG.serve.log \
      --meta "{\"build\":\"$BUILD\",\"rad\":\"$(basename $RAD)\",\"emb\":\"$EMB\",\"df\":\"$DF\"}" "$@" > $R/$TAG.bench.log 2>&1
+  fi
   echo "bench rc=$?" >> $R/$TAG.bench.log
   rocm-smi --showmeminfo vram | grep "GPU\[0\].*Used" >> $R/$TAG.vram.txt
   kill $MP 2>/dev/null; touch $R/$TAG.done

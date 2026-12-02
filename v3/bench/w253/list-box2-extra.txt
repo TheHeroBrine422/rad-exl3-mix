@@ -1,0 +1,10 @@
+res/rg2-oot-v3-3.00-he-dfon-128k.done|CLIENT=regress NSEQ=1 ./bsrv-box2.sh oot rg2-oot-v3-3.00-he-dfon-128k /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 139264 --needle-tokens 131072
+res/rg2-ours-v3-3.00-he-dfon-128k.done|CLIENT=regress NSEQ=1 ./bsrv-box2.sh ours rg2-ours-v3-3.00-he-dfon-128k /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 139264 --needle-tokens 131072
+scores/b2-oot-tp2-v3-3.00-he.json|TP=2 ./score-box2.sh oot b2-oot-tp2-v3-3.00-he /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram
+scores/b2-ours-tp2-v3-3.00-he.json|TP=2 ./score-box2.sh ours b2-ours-tp2-v3-3.00-he /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram
+res/sp2-oot-tp2-v3-3.00-he-dfon-B.done|TP=2 NSEQ=8 ./bsrv-box2.sh oot sp2-oot-tp2-v3-3.00-he-dfon-B /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+res/sp2-oot-tp2-v3-3.00-he-dfon-A.done|TP=2 NSEQ=2 ./bsrv-box2.sh oot sp2-oot-tp2-v3-3.00-he-dfon-A /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 40960 --pf 2k,8k,32k --dec1 0,8k --batches ''
+res/sp2-ours-tp2-v3-3.00-he-dfon-B.done|TP=2 NSEQ=8 ./bsrv-box2.sh ours sp2-ours-tp2-v3-3.00-he-dfon-B /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+res/sp2-ours-tp2-v3-3.00-he-dfon-A.done|TP=2 NSEQ=2 ./bsrv-box2.sh ours sp2-ours-tp2-v3-3.00-he-dfon-A /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 40960 --pf 2k,8k,32k --dec1 0,8k --batches ''
+res/rg2-oot-v3-3.00-he-dfon.done|CLIENT=regress NSEQ=2 ./bsrv-box2.sh oot rg2-oot-v3-3.00-he-dfon /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 40960 --needle 8k,32k
+res/rg2-ours-v3-3.00-he-dfon.done|CLIENT=regress NSEQ=2 ./bsrv-box2.sh ours rg2-ours-v3-3.00-he-dfon /data/q27/queue/rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 40960 --needle 8k,32k
