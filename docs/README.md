@@ -4,7 +4,7 @@
 |---|---|---|
 | [`ROADMAP.md`](ROADMAP.md) | plans by release (V3, V3 extras, V4 = QAD and after), research method and infrastructure, data | current |
 | [`design/v2.md`](design/v2.md) | how EXL3-V2 was made: options, proxy error, sensitivity model, solver, search, data discipline | final (V2 released) |
-| [`design/v3.md`](design/v3.md) | the EXL3-V3 design: int8 / int4 compute, ladder and codebooks, quantizer stack, production pipeline, embedding, head, solver, search, order of work | current (2026-11-07), open decisions marked **[decide]** |
+| [`design/v3.md` · `design/v4.md` (EXL3-V4 candidate experiments, draft 12-02)` · `design/v3.md`](design/v3.md) | the EXL3-V3 design: int8 / int4 compute, ladder and codebooks, quantizer stack, production pipeline, embedding, head, solver, search, order of work | current (2026-11-07), open decisions marked **[decide]** |
 | [`design/qad-v31.md`](design/qad-v31.md) | V3.1 QAD: what we know, what runs, the next steps in order, judging rules (one page) | current (2026-11-22) |
 | [`design/qad-ideas.md`](design/qad-ideas.md) | V3.1 QAD: every idea since the w214 pilot with its status, plus new ones | current (2026-11-22) |
 | [`design/quantizer-native.md`](design/quantizer-native.md) | native fused EXL3-V3 quantizer in radiance libquant: what exists, what our format needs, open questions, staged plan | planning draft (2026-11-20) |
