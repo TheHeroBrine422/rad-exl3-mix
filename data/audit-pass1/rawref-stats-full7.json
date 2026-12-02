@@ -1,0 +1,34 @@
+{
+ "refs": 1262,
+ "status": {
+  "ok": 1234,
+  "unparsed": 13,
+  "no_file": 4,
+  "no_field": 11
+ },
+ "whole_field_refs": 559,
+ "span_chars_pct": {
+  "10": 328,
+  "25": 704,
+  "50": 2120,
+  "75": 5356,
+  "90": 13552,
+  "99": 358832
+ },
+ "span_over_8k": 211,
+ "span_over_60k": 64,
+ "grep": {
+  "small_span_no_grep_needed": 1023,
+  "big_span_grep_hits": 208,
+  "big_span_no_hit": 3
+ },
+ "grep_ctx_chars_pct": {
+  "10": 7944,
+  "25": 9720,
+  "50": 17107,
+  "75": 213040,
+  "90": 355833,
+  "99": 1552080
+ },
+ "grep_ctx_over_60k": 64
+}

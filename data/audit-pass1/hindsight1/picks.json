@@ -1,0 +1,87 @@
+{
+ "H1": [
+  {
+   "chunk": "v1-c000758",
+   "hits": 108,
+   "latest_session": "2026-11-09T12:21"
+  },
+  {
+   "chunk": "v1-c000236",
+   "hits": 104,
+   "latest_session": "2026-11-07T19:44"
+  },
+  {
+   "chunk": "v1-c001388",
+   "hits": 88,
+   "latest_session": "2026-11-08T10:59"
+  }
+ ],
+ "H2": [
+  {
+   "chunk": "v1-c000958",
+   "hits": 46,
+   "latest_session": "2026-11-27T23:42"
+  },
+  {
+   "chunk": "v1-c001158",
+   "hits": 45,
+   "latest_session": "2026-11-21T22:06"
+  },
+  {
+   "chunk": "v1-c001148",
+   "hits": 23,
+   "latest_session": "2026-11-28T00:08"
+  }
+ ],
+ "H3": [
+  {
+   "chunk": "v1-c000933",
+   "hits": 80,
+   "latest_session": "2026-11-22T06:11"
+  },
+  {
+   "chunk": "v1-c000935",
+   "hits": 59,
+   "latest_session": "2026-11-22T10:51"
+  },
+  {
+   "chunk": "v1-c000953",
+   "hits": 47,
+   "latest_session": "2026-11-26T07:41"
+  }
+ ],
+ "H4": [
+  {
+   "chunk": "v1-c000071",
+   "hits": 81,
+   "latest_session": "2026-11-02T18:44"
+  },
+  {
+   "chunk": "v1-c001454",
+   "hits": 67,
+   "latest_session": "2026-11-12T09:57"
+  },
+  {
+   "chunk": "v1-c000080",
+   "hits": 61,
+   "latest_session": "2026-11-02T20:31"
+  }
+ ],
+ "H5": [
+  {
+   "chunk": "v1-c000295",
+   "hits": 201,
+   "latest_session": "2026-11-09T12:08"
+  },
+  {
+   "chunk": "v1-c000291",
+   "hits": 198,
+   "latest_session": "2026-11-09T07:29"
+  },
+  {
+   "chunk": "v1-c001429",
+   "hits": 195,
+   "latest_session": "2026-11-09T07:23"
+  }
+ ]
+}
