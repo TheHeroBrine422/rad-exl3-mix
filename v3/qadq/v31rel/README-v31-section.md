@@ -5,6 +5,10 @@ trellis codes as the V3 file of that size, with the per-row / per-column scales 
 (QAD) against the bf16 model on ~14.8M scored token positions (calibration-style chat, agentic traces, long and multilingual
 documents). Same size, same format, same speed — a drop-in replacement for the V3 file of the same size.
 
+**Which variant:** we recommend the `host-embed/` files. The token table stays in bf16 in host memory instead of a quantized copy on
+the card, so they use 0.25–0.5 GiB less VRAM at these sizes and are slightly more accurate, for a ~2 % prefill / decode cost. The
+`vram/` files are what the leaderboard scores.
+
 ### Why the leaderboard won't show most of it
 
 The challenge board scores a corpus drawn from the **calibration distribution** (chat / instruction text). V3 was already
