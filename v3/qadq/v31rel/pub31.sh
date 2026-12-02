@@ -11,7 +11,8 @@ set -u
 Q=/data/q27; R=$Q/v31rel; G=$Q/challenge/golden/public; C=$1; shift; mkdir -p $R/public
 source $Q/queue/code/v3/qadq/qenv.sh box2
 file() {  # file VER VARIANT SIZE
-  case $1 in v3) echo $Q/queue/rel/$2/qwen3.8-27b-exl3-v3-${3}bpw.rad;; v31) echo $R/$2/qwen3.8-27b-exl3-v3.1-${3}bpw.rad;; esac; }  # V3 vram files are not on box2: host-emb pairs
+  case $1:$2 in v3:vram) echo $Q/rel-v3-vram/vram/qwen3.8-27b-exl3-v3-${3}bpw.rad;; v3:*) echo $Q/queue/rel/$2/qwen3.8-27b-exl3-v3-${3}bpw.rad;;
+    v31:*) echo $R/$2/qwen3.8-27b-exl3-v3.1-${3}bpw.rad;; esac; }  # V3 vram: downloaded from HF (12-02)
 run() {  # run NAME RAD PLACEMENT CTX
   local o=$R/public/$1 y=$R/public/$1-$4.yaml
   cat > $y <<YEOF
@@ -34,7 +35,7 @@ YEOF
 for SP in "$@"; do
   [ -f $R/STOP-pub ] && exit 0
   IFS=: read VER VAR SZ <<< "$SP"; N=$VER-$VAR-$SZ; [ -f $R/public/$N.json ] && continue
-  RAD=$(file $VER $VAR $SZ); [ -f "$RAD" ] || { echo "$(date -u +%H:%M:%S) $N missing $RAD" >> $R/pub31.log; continue; }
+  RAD=$(file $VER $VAR $SZ); while [ ! -f "$RAD" ]; do [ -f $R/STOP-pub ] && exit 0; sleep 60; done   # wait for downloads
   PL=ram   # placement moves the table, not its values
   t0=$(date +%s); run $N $RAD $PL 262144 || { run $N $RAD $PL 32768 && touch $R/public/$N.short; }
   echo "$(date -u +%H:%M:%S) public $N card $C $([ -f $R/public/$N.short ] && echo SHORT) $(( $(date +%s) - t0 )) s $(grep -o '"kld": [0-9.e-]*' $R/public/$N.json 2>/dev/null | head -1)" >> $R/pub31.log
