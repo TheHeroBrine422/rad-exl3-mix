@@ -1,0 +1,1201 @@
+# radiance
+
+An inference server for AMD GPUs, in C++ and HIP: language models, and image, video, speech and
+music generation. Its HTTP API speaks OpenAI's chat, completions, Responses, images, audio and video
+APIs, Anthropic's Messages API and llama-server's native one, so their clients and SDKs work
+unchanged. Model architectures, kernel libraries and quantisers are `.so` plugins; the ones in this
+tree are built and loaded the same way a third party's are ([`docs/PLUGIN.md`](docs/PLUGIN.md)).
+
+The bundled device kernels target AMD RDNA4 (`libr4d`: `gfx1200`, `gfx1201`), RDNA3 (`libr3d`:
+`gfx11xx`) and Strix Halo (`libhalo`: `gfx1151`). The serve flags
+below are for two 32 GB cards (Radeon AI PRO R9700). The engine starts on any AMD GPU family;
+another card needs a kernel library for it. A machine with no GPU builds the host backend, whose
+AVX-512/AVX2 kernels (`libavx`) serve every model here: the small ones (EmbeddingGemma 2,
+Qwen3-ASR, the 0.8B-3B models) at interactive speed on a desktop CPU, the 27B and larger far more
+slowly than a card.
+
+To support the development of radiance: [Patreon](https://patreon.com/StillDeadCode).
+
+## Models
+
+| model | container | get it | compose file |
+|---|---|---|---|
+| Qwen3.8-Flash-Next: 4-bit experts, int8 trunk, MTP, vision | `qwen3.8-next-flash-fp8-iq4r-moe.rad` (114 GiB) | [download](https://huggingface.co/StillDeadcode/qwen3.8-next-flash-fp8-iq4r-moe) | `flashnext.yaml` |
+| Qwen3.8-27B FP8, DFlash2 drafter, vision | `qwen3.8-27b-fp8.rad` (29 GiB) | [download](https://huggingface.co/StillDeadcode/qwen3.8-27b-fp8) | `qwen3.8-27b-fp8.yaml` |
+| Qwen3.8-27B MXFP4 (AMD Quark AWQ), DFlash2 drafter, vision | `qwen3.8-27b-mxfp4.rad` (19 GiB) | [download](https://huggingface.co/StillDeadcode/qwen3.8-27b-mxfp4) | `qwen3.8-27b-mxfp4.yaml` |
+| Qwen3.6-35B-A3B FP8, MTP | `qwen3.6-35b-a3b-fp8.rad` (35 GiB) | [download](https://huggingface.co/StillDeadcode/qwen3.6-35b-a3b-fp8) | `qwen3.6-35b-a3b.yaml` |
+| Ornith-1.5-35B-A3B FP8, MTP, vision | `ornith-1.5-35b-a3b-fp8.rad` (35 GiB) | [download](https://huggingface.co/keptn/ornith-1.5-35b-a3b-fp8) | `ornith-1.5-35b-a3b.yaml` |
+| Ornith-1.5-35B-A3B w4a8: 4-bit experts (GPTQ), MTP, vision, fits one card | `ornith-1.5-35b-a3b-w4a8.rad` (20 GiB) | [download](https://huggingface.co/keptn/ornith-1.5-35b-a3b-w4a8) | `ornith-1.5-35b-a3b-w4a8.yaml` |
+| Ornith-1.5-122B FP8, MTP, vision, four cards | `ornith-1.5-122b-fp8.rad` (118 GiB) | [download](https://huggingface.co/keptn/ornith-1.5-122b-fp8) | `ornith-1.5-122b.yaml` |
+| Ornith-1.5-122B FP8, DFlash2 drafter, vision, four cards | `ornith-1.5-122b-fp8-dflash2.rad` (116 GiB) | [download](https://huggingface.co/keptn/ornith-1.5-122b-fp8-dflash2) | `ornith-1.5-122b-df2.yaml` |
+| Ornith-1.5-122B w4a8: 4-bit experts (GPTQ), MTP, vision, four cards | `ornith-1.5-122b-w4a8.rad` (65 GiB) | [download](https://huggingface.co/keptn/ornith-1.5-122b-w4a8) | `ornith-1.5-122b-w4a8.yaml` |
+| Ornith-1.5-122B w4a8: 4-bit experts (GPTQ), DFlash2 drafter, vision, four cards | `ornith-1.5-122b-w4a8-dflash2.rad` (64 GiB) | [download](https://huggingface.co/keptn/ornith-1.5-122b-w4a8-dflash2) | `ornith-1.5-122b-w4a8-df2.yaml` |
+| Sage-A1.5 FP8, MTP, vision | `sage-a1.5-fp8.rad` (35 GiB) | [download](https://huggingface.co/Aijuus/sage-a1.5-fp8) | `sage-a1.5.yaml`, `sage-a1.5-tp1.yaml` |
+| Sage-A1.5 FP8, DFlash2 drafter, vision | `sage-a1.5-fp8-df2.rad` (34 GiB) | [download](https://huggingface.co/Aijuus/sage-a1.5-fp8-df2) | `sage-a1.5-df2.yaml` |
+| MiniCPM5-2B FP8, DSpark drafter | `minicpm5-2b-fp8.rad` (3 GiB) | [download](https://huggingface.co/StillDeadcode/minicpm5-2b-fp8) | `minicpm5-2b.yaml` |
+| MiniCPM5-2B bf16, DSpark drafter | `minicpm5-2b-bf16.rad` (5 GiB) | [download](https://huggingface.co/StillDeadcode/minicpm5-2b-bf16) | `minicpm5-2b-bf16.yaml` |
+| Spark X2.6 4B bf16: thinking and tool calls, one to four cards | `spark-x2.6-4b-bf16.rad` (8.3 GiB) | [convert](#convert-a-checkpoint) | — |
+| Gemma 4 31B: GPTQ int4 trunk, int8 activations, MTP, vision | `gemma4-31b-w4a8.rad` (20 GiB) | [download](https://huggingface.co/keptn/gemma4-31b-w4a8) | `gemma4-31b-w4a8.yaml` |
+| Gemma 4 31B w5: GPTQ int5 trunk (a scale and a zero point per 128 weights), MTP, vision | `gemma4-31b-w5.rad` (23 GiB) | [download](https://huggingface.co/keptn/gemma4-31b-w5) | `gemma4-31b-w5.yaml` |
+| Gemma 4 31B heretic-ara (refusals removed): GPTQ int4 trunk, int8 activations, MTP, vision | `gemma4-31b-heretic-ara-w4a8.rad` (20 GiB) | [download](https://huggingface.co/keptn/gemma4-31b-heretic-ara-w4a8) | `gemma4-31b-heretic-ara-w4a8.yaml` |
+| Gemma 4 31B: int8 trunk and lm_head (no calibration), MTP, vision | `gemma4-31b-i8g.rad` (33 GiB) | [download](https://huggingface.co/keptn/gemma4-31b-i8g) | `gemma4-31b-i8g.yaml` |
+| Gemma 4 31B heretic-ara (refusals removed): int8 trunk and lm_head (no calibration), MTP, vision | `gemma4-31b-heretic-ara-i8g.rad` (33 GiB) | [download](https://huggingface.co/keptn/gemma4-31b-heretic-ara-i8g) | `gemma4-31b-heretic-ara-i8g.yaml` |
+| Gemma 4 31B: int4 trunk, int8 activations and lm_head, DFlash drafter, vision | `gemma4-31b-dense-w4a8-df.rad` (22 GiB) | [download](https://huggingface.co/Ashlyn4202025/gemma4-31b-w4a8-dflash) | `gemma4-31b-w4a8-df.yaml` |
+| Gemma 4 31B Q8: int8 trunk and lm_head (Q8_0's grid at group 128), int8 DFlash drafter, vision | `gemma4-31b-dense-q8-df.rad` (33 GiB) | [convert](#convert-a-checkpoint) | `gemma4-31b-q8-df.yaml` |
+| Gemma 4 31B on four cards: int4 trunk, int8 activations and lm_head, RedHatAI's DFlash2 drafter, vision | `gemma4-31b-dense-w4a8-df2-qkv.rad` (23 GiB) | [download](https://huggingface.co/Ashlyn4202025/gemma4-31b-w4a8-dflash2) | `gemma4-31b-w4a8-df2-tp4.yaml` |
+| Gemma 4 31B on four or two cards: int4 trunk, int8 activations and lm_head, a block-16 DFlash2 drafter (15 drafts a step, verified as a tree), vision | `gemma4-31b-dense-w4a8-df2b16-qkv.rad` (23 GiB) | [download](https://huggingface.co/Ashlyn4202025/gemma4-31b-w4a8-dflash2-b16) | `gemma4-31b-w4a8-df2b16-tp4.yaml`, `gemma4-31b-w4a8-df2b16-tp2.yaml` |
+| NVIDIA-Nemotron-3.5-Bolt-E4B bf16 (Gemma 4 E4B), NVIDIA's DFlash drafter, vision, audio | `nemotron-3.5-bolt-e4b-bf16.rad` (17 GiB) | [download](https://huggingface.co/keptn/nemotron-3.5-bolt-e4b-bf16) | `nemotron-3.5-bolt-e4b-bf16.yaml` |
+| NVIDIA-Nemotron-3.5-Bolt-E4B int8 (i8a8, Gemma 4 E4B), NVIDIA's DFlash drafter, vision, audio | `nemotron-3.5-bolt-e4b-i8g.rad` (13 GiB) | [download](https://huggingface.co/keptn/nemotron-3.5-bolt-e4b-i8g) | `nemotron-3.5-bolt-e4b-i8g.yaml` |
+| NVIDIA-Nemotron-3.5-Bolt-E4B 4-bit (int4 feed-forward, GPTQ, Gemma 4 E4B), NVIDIA's DFlash drafter, vision, audio | `nemotron-3.5-bolt-e4b-a4.rad` (12 GiB) | [download](https://huggingface.co/keptn/nemotron-3.5-bolt-e4b-a4) | `nemotron-3.5-bolt-e4b-a4.yaml` |
+| Ling-3.0-flash-Sante w4a8: 4-bit experts (GPTQ), MTP, four or two cards | `ling-3.0-flash-sante-w4a8.rad` (66 GiB) | [download](https://huggingface.co/keptn/ling-3.0-flash-sante-w4a8) | `ling-3.0-flash-sante-w4a8.yaml`, `ling-3.0-flash-sante-w4a8-tp2.yaml` |
+| Qwen-Image 2.1 FP8: text to image and image edits | `qwen-image-2.1-fp8.rad` (16 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-qwen-image-2.1-fp8) | `qwen-image-2.1.yaml` |
+| Qwen-Image 2.1 Turbo FP8: the same in 8 steps | `qwen-image-2.1-turbo-fp8.rad` (16 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-qwen-image-2.1-turbo-fp8) | `qwen-image-2.1-turbo.yaml` |
+| Krea 2 Turbo FP8: text to image, one card | `krea-2-turbo-fp8.rad` (16 GiB) | [download](https://huggingface.co/StillDeadcode/krea-2-turbo-radiance-fp8) | `krea-2-turbo.yaml` |
+| Krea 2 Raw FP8: the same, undistilled | `krea-2-raw-fp8.rad` (16 GiB) | [download](https://huggingface.co/StillDeadcode/krea-2-raw-radiance-fp8) | `krea-2-raw.yaml` |
+| FLUX.3 [klein] FP8: text to image and edits from up to ten pictures, one card | `flux-3-klein-fp8.rad` (9.3 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-flux-3-klein-fp8) | `flux-3-klein.yaml` |
+| FLUX.3 [klein] base FP8 | `flux-3-klein-base-fp8.rad` (9.3 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-flux-3-klein-base-fp8) | `flux-3-klein.yaml` |
+| LTX-2.5 distilled FP8: video with its stereo soundtrack from text or a first frame, one card | `ltx-2.5-distilled-fp8.rad` (37 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-ltx-2.5-distilled-fp8) | `ltx-2.5.yaml` |
+| LTX-2.5 base FP8 | `ltx-2.5-fp8.rad` (37 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-ltx-2.5-fp8) | `ltx-2.5.yaml` |
+| MiniMax-H3 FP8: video with its stereo soundtrack from text | `minimax-h3-fp8.rad` (60 GiB) | [download](https://huggingface.co/StillDeadcode/minimax-h3-fp8) | `minimax-h3.yaml` |
+| FastH3 8-Step V2 FP8: the same in eight steps | `fasth3-8-step-v2-fp8.rad` (62 GiB) | [download](https://huggingface.co/StillDeadcode/fasth3-8-step-v2-fp8) | `fasth3.yaml` |
+| MiniMax-Music3 bf16: songs from lyrics and a description | `minimax-music3-bf16.rad` (20 GiB) | [download](https://huggingface.co/StillDeadcode/minimax-music3-bf16) | `minimax-music3.yaml` |
+| Unlimited-OCR bf16: document parsing with the DeepEncoder tower | `unlimited-ocr-bf16.rad` (6.2 GiB) | [download](https://huggingface.co/Aijuus/unlimited-ocr-bf16) | `unlimited-ocr-bf16.yaml` |
+| Breeze-TTS-2 bf16: speech, whole, streamed or live, one card | `breeze-tts2-bf16.rad` (5.5 GiB) | [download](https://huggingface.co/StillDeadcode/radiance-breeze-tts2-bf16) | `breeze-tts2.yaml` |
+| Fish Audio drama-3: speech with speaker tags and inline direction, voices cloned from reference clips, whole, streamed or live; block-FP8 experts, two cards | `drama3-fp8.rad` (36 GiB) | [convert](#convert-a-checkpoint) | `drama3.yaml` |
+| Qwen3.8-27B ParoQuant int4, int5 or MXFP4 (learned rotations), DFlash2 drafter, vision | `qwen3.8-27b-paro-int4.rad` (19 GiB; int5 22 GiB) | [convert](#convert-a-checkpoint) | `qwen3.8-27b-paro.yaml` |
+| TranslateGemma 27B MXFP4 (GPTQ), translation; optional DFlash2 drafter | `translategemma-27b-mxfp4-gptq.rad` (17 GiB) | [convert](#convert-a-checkpoint) | `translategemma-27b.yaml` |
+| GLM-5.3-Flash: MXFP4 experts and block-FP8 attention (AMD Quark), MTP, vision, eight cards | `glm53-flash-mxfp4.rad` (172 GiB) | [convert](#convert-a-checkpoint) | `glm53-flash.yaml` |
+| Qwen3.8-27B bf16 | `qwen3.8-27b-bf16.rad` (50 GiB) | [convert](#convert-a-checkpoint) | `qwen3.8-27b-bf16.yaml` |
+| Qwen3.8-Flash-Next bf16, a disk-streamed reference | `qwen3.8-flash-next-bf16.rad` (335 GiB) | [convert](#convert-a-checkpoint) | `flashnext-bf16.yaml` |
+| Stable Diffusion XL bf16 and its finetunes (Illustrious, NoobAI, Pony): text to image, one card | `illustrious-xl-v2.0-bf16.rad` (6.4 GiB), from any single-file SDXL checkpoint | [convert](#convert-a-checkpoint) | `sdxl.yaml` |
+| EmbeddingGemma 2 bf16: text, image, video and audio embeddings, one card | `embeddinggemma2-bf16.rad` (1.4 GiB) | [convert](#convert-a-checkpoint) | `embeddinggemma2.yaml` |
+| nomic-embed-text-v2-moe bf16: text embeddings, one card | `nomic-embed-v2-moe-bf16.rad` (959 MB) | [convert](#convert-a-checkpoint) | - |
+| Nemotron 3.5 Embed 1B BF16: text and image embeddings, one card | the checkpoint as it ships | [NVIDIA checkpoint](https://huggingface.co/nvidia/Nemotron-3.5-Embed-1B-BF16) | — |
+| Nemotron 3.5 Embed 8B BF16: text and image embeddings, one card | the checkpoint as it ships | [NVIDIA checkpoint](https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16) | — |
+| Nemotron 3.5 Rerank 8B BF16: text/image document relevance, one card | the checkpoint as it ships | [NVIDIA checkpoint](https://huggingface.co/nvidia/Nemotron-3.5-Rerank-8B-BF16) | — |
+| Anima Aesthetic FP8: anime and illustration, text to image, one card (Base and Turbo convert the same way) | `anima-aesthetic-fp8.rad` (3.0 GiB) | [convert](#convert-a-checkpoint) | `anima.yaml` |
+| Qwen3-ASR 1.7B bf16: speech to text, `/v1/audio/transcriptions` and live over `/v1/realtime`, 30 languages, one card | the checkpoint as it ships (4.1 GiB) | [Qwen/Qwen3-ASR-1.7B-hf](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf) | — |
+
+A container holds everything the server needs: the weights, the tokeniser, the chat template and
+any drafter. Each download link's repository has the recipe and the exact command that made the
+file. Download one into your models directory (the transfer resumes if interrupted):
+
+```sh
+mkdir -p /srv/models/rad && cd /srv/models/rad
+curl -LC - -O https://huggingface.co/StillDeadcode/minicpm5-2b-fp8/resolve/main/minicpm5-2b-fp8.rad
+```
+
+The Gemma 4 container is keptn42's: GPTQ calibrated in transformers, with an int8 lm_head; its
+repository has the recipe and the calibration step. To convert Google's bf16 checkpoint yourself,
+`data/recipes/gemma4-31b-dense-bf16-w4a8.recipe` quantises without calibration (round-to-nearest
+with a scale search, bf16 lm_head); see [Convert a checkpoint](#convert-a-checkpoint). On two R9700s
+that container decodes at 103 tok/s on prose and 141 on code, against 112 and 150 for keptn42's,
+and accepts 0.46 of its drafts on prose against 0.50.
+
+TranslateGemma 27B is converted from Google's bf16 checkpoint in three steps: an int8 container to
+calibrate in, its Gram matrices over translation prompts, then MXFP4 with GPTQ
+(`data/recipes/translategemma-27b-*.recipe`, the steps in docs/ARCHITECTURES.md). On two R9700s it
+decodes 56 tok/s a stream (205 at four) and scores mean KL 0.042 against the bf16 model on held-out
+translations; with a DFlash2 drafter, 152 a stream. Its chat template takes structured turns
+naming the two languages and refuses the plain turn the server renders at startup, so
+`translategemma-27b.yaml` serves a plain Gemma 3 template (`deploy/compose/gemma3.jinja`) and a
+client sends on `/v1/completions` the prompt the checkpoint's template renders.
+
+GLM-5.3-Flash is converted from AMD's Quark export (`amd/GLM-5.3-Flash-Quark-MXFP4`) with
+`data/recipes/glm53-mxfp4.recipe`, which keeps every weight as stored except the latent
+attention's small kv_b, decoded to bf16. At 172 GiB it takes eight R9700s (`--tp 8`), every expert
+resident, and its own MTP layer drafts. On eight R9700s it prefills 3958 tok/s at 6k tokens,
+decodes 166 tok/s on one stream and 426 over eight, and 506 under eight streams of agent turns.
+Pictures go through its own vision tower, up to 4096 tokens an image at the default encoder pass
+(`--mm-max-patches 32000` serves the checkpoint's 8000); the KV cache is bf16. Its template knows
+the reasoning efforts `low` and
+`high` and renders any other as its maximum, so `glm53-flash.yaml` maps `medium` and `xhigh`
+to `high`.
+
+The ParoQuant containers keep the trunk exactly as the ParoQuant releases ship it, with the learned
+Givens rotations it was trained in. Convert int4 from `z-lab/Qwen3.8-27B-PARO`, int5 from
+`Launch80/Qwen3.8-27B-PARO-int5` and MXFP4 from `MisterSnrub/Qwen3.8-27B-PARO-MXFP4-v2`, each with
+`data/recipes/q38-27b-paro-mxfp4-df2.recipe` and the DFlash2 drafter. A ParoQuant container made
+before 1.5.0 is refused at startup; convert it again with the old one as `--reuse`, which copies
+every tensor that did not change.
+
+The Qwen-Image containers serve OpenAI's images API (`/v1/images/generations`, `/v1/images/edits`):
+pictures from a prompt, and edits of up to ten pictures with an optional mask, 2048x2048 by default.
+On two R9700s a 2048x2048 picture takes 61 s at the base model's 40 steps and 13 s with Turbo (56 and
+12 s with `--tp-wire wht6`); 1024x1024 takes 6 s and 2.6 s. Qwen-Image 2.1 is under Qwen's research
+license, which is non-commercial.
+
+The MiniMax-H3 containers serve OpenAI's video jobs (`/v1/videos`): a video with its stereo
+soundtrack from a prompt, 5 to 14 s, up to 1344x768. On two R9700s a 5.17 s clip at 1344x768 takes
+about 68 s with FastH3 and 8.8 minutes at MiniMax-H3's 50 steps; both read about 39 GiB of pinned
+host memory. With LBH-123-AI's latent upscaler in the container, `"latent_upscale": 2` runs the first
+steps at half the size and refines at the full size: MiniMax-H3's clip then takes 3.4 minutes
+(docs/GUIDE.md §5.16). A ComfyUI node, `integrations/comfyui/ComfyUI-Radiance-MiniMax`, renders
+through `/v1/videos` from a ComfyUI graph as a client of the server. MiniMax-H3's license, which
+FastH3 carries, does not cover the EU, the UK, the Republic of Korea or the USA.
+
+MiniMax-Music3 and Breeze-TTS-2 answer `/v1/audio/speech`, whole or streamed as they are made: a song
+from lyrics and a description, 44.1 kHz stereo, made at about the speed it plays on two cards; and
+speech in a voice the request describes, made in 0.6 of its playing time on one card, its first
+streamed audio 0.21 s after the request. Breeze-TTS-2 also speaks text while it is being written,
+over the `/v1/audio/speech/stream` WebSocket; it is licensed for research and non-commercial use
+only. Fish Audio's drama-3 speaks a script whose speakers and direction are written in it
+(`<|speaker:1|>`, `[laughs]`), each speaker in the model's voice or one cloned from a reference
+clip and its transcript, at 0.3 of its playing time on two cards, its first streamed audio
+0.23 s after the request; under the Fish Audio Community License a service that lets others
+generate speech with it needs a licence from Fish Audio, and imitating a real person's voice needs
+their consent.
+
+## Run with Docker
+
+The host needs Docker and an `amdgpu` driver that supports ROCm 10.1; it does not need ROCm. The
+card works best with Resizable BAR on (Above 4G Decoding and Resizable BAR in the firmware setup);
+without it the engine keeps kernel arguments in pinned host memory, and every dispatch reads them
+over the link. The image
+is [`stilldeadcode/radiance`](https://hub.docker.com/r/stilldeadcode/radiance), with its kernels
+built for `gfx1201` (RDNA4), `gfx11-generic` (RDNA3) and `gfx1151` (Strix Halo). Pull it, clone
+this repository for its compose files, then start a model from one of them:
+
+```sh
+docker pull stilldeadcode/radiance
+git clone https://codeberg.org/StillDeadcode/radiance.git
+cp -r radiance/deploy/compose ~/radiance-compose && cd ~/radiance-compose
+cp .env.example .env                         # set RADIANCE_MODELS, RADIANCE_API_KEY, the GIDs
+docker compose -f minicpm5-2b.yaml up -d     # or any file from the table
+docker compose -f minicpm5-2b.yaml logs -f
+docker compose -f minicpm5-2b.yaml down
+```
+
+Every model listens on the same port and most use both cards, so run one at a time. Running without
+compose, and the reason for each `docker run` option, is in [`docs/DOCKER.md`](docs/DOCKER.md).
+
+To build the image yourself, for example for other cards, run `docker/build.sh -t 'gfx1200;gfx1201'`
+in the clone (it needs `docker buildx` and tests the build as it goes). Then set
+`RADIANCE_IMAGE=radiance:latest` in `.env`.
+
+## Build from source
+
+You need Linux, git, a C++20 compiler, CMake 3.21+ and Ninja. For the device kernels you also need
+ROCm 10.1 or 7.2 (`hipcc`; set `ROCM_PATH` if it is not `/opt/rocm`). Clone the repository and
+build in it:
+
+```sh
+git clone https://codeberg.org/StillDeadcode/radiance.git && cd radiance
+./build.sh                                   # configure, build for the cards present, run the fast tests
+./build.sh --no-hip                          # host backend only
+cmake -S . -B build -G Ninja -DRAD_GPU_TARGETS='gfx1201'   # build for cards this machine lacks
+```
+
+To install, name the prefix when the build directory is first configured
+(`-DCMAKE_INSTALL_PREFIX=/opt/radiance`), build, then run `cmake --install build`. The default
+plugin path, `<prefix>/share/radiance`, is compiled in from that first configure, so
+`cmake --install build --prefix DIR` alone gives a tree that looks for its plugins elsewhere. The
+prefix gets `bin/`, `include/radiance/`, `lib/cmake/radiance/`, `libexec/radiance/`,
+`share/radiance/` and `share/doc/radiance/`.
+
+With ROCm 10.1 the build turns the compiler's VOPD pairing (dual-issue instruction pairs) off: its
+LLVM 24 pairs in an order that follows heap addresses, so two builds of the same source can differ.
+The Docker image builds its compiler with the fix and keeps the pairing, which is 1.4-3.5% faster
+on the fp8 prefill GEMMs; a compiler that has the same fix is declared with
+`-DRAD_HIP_VOPD_REPEATABLE=ON`. ROCm 7.2 is unaffected.
+
+## Run without Docker
+
+```sh
+export RADIANCE_HOME=$PWD/build/radiance_home   # the plugins; an install finds its own
+build/bin/radiance --model /srv/models/rad/minicpm5-2b-fp8.rad --port 8000 <flags>
+build/bin/radiance --model StillDeadcode/minicpm5-2b-fp8 --port 8000 <flags>
+```
+
+`--model` also takes a Hugging Face repo id, as vLLM does. The server fetches the repo with `curl`
+and `jq` (`scripts/hfget.sh`) into `~/.cache/radiance/hf` (`--download-dir` puts it elsewhere),
+serves the container it holds, and checks it for changes at every start; a start that cannot reach
+the hub serves the copy it has. The Docker image carries both tools; in a container,
+`--download-dir` must name a writable mount, since the compose files mount `/models` read-only.
+
+These rows match the compose files, minus Flash-Next's `--prefix-cache-mib`; the three- and
+four-rank rows have no compose file. The other models' flags are in their compose files.
+
+| model | flags |
+|---|---|
+| Qwen3.8-Flash-Next | `--tp 2 --tp-wire wht6 --max-num-seqs 8 --max-model-len 200000 --placement expert_tiered --host-pool-mib 12288 --gpu-headroom-mib 96 --kv-cache-dtype fp8 --num-speculative-tokens 3 --max-num-batched-tokens 2048` |
+| Qwen3.8-Flash-Next, four ranks | `--tp 4 --max-num-seqs 8 --max-model-len 200000 --placement expert_tiered --host-pool-mib 12288 --gpu-headroom-mib 96 --kv-cache-dtype fp8 --num-speculative-tokens 3 --max-num-batched-tokens 2048` |
+| Qwen3.8-Flash-Next, three ranks (the shipped container as it is, [`docs/TP3.md`](docs/TP3.md)) | `--tp 3 --max-num-seqs 8 --max-model-len 200000 --placement expert_tiered --host-pool-mib 8192 --gpu-headroom-mib 96 --kv-cache-dtype fp8 --num-speculative-tokens 3 --max-num-batched-tokens 2048` |
+| Qwen3.8-27B FP8 and MXFP4, Qwen3.6-35B-A3B | `--tp 2 --max-num-seqs 32 --max-model-len 200000 --kv-cache-dtype fp8` |
+| Qwen3.8-27B bf16 | `--tp 2 --max-num-seqs 8 --max-model-len 200000 --kv-cache-dtype fp8` |
+| MiniCPM5-2B FP8 and bf16 | `--tp 2 --max-num-seqs 32 --max-model-len 131072 --kv-cache-dtype fp8 --gpu-headroom-mib 160 --max-num-batched-tokens 512` |
+| Qwen3.8-Flash-Next bf16 | `--tp 2 --max-model-len 32768 --placement expert_tiered --weights-disk-tier --host-pool-mib 12288 --gpu-headroom-mib 768 --deterministic --max-num-seqs 32 --max-num-batched-tokens 32768 --num-speculative-tokens 0` |
+| Qwen-Image 2.1 and 2.1 Turbo | `--tp 2 --tp-wire wht6` |
+| MiniMax-H3 and FastH3 | `--tp 2 --vision-tower-placement ram` |
+| MiniMax-Music3 | `--tp 2` |
+| Breeze-TTS-2 | `--tp 1` |
+| Fish Audio drama-3 | `--tp 2` |
+
+Every model here runs at up to 32 sequences a step. The Flash-Next rows (except the bf16 reference)
+and the 27B in bf16 keep 8: on a hybrid model each sequence holds its own recurrent state, and 32 of
+them take that memory from the attention cache and, on Flash-Next, from the expert slab. See
+[`docs/GUIDE.md`](docs/GUIDE.md) §4.4.
+
+At `--tp 4`, decode and verify steps carry the exact all-reduce in the gated residual's write, with
+the MoE gather in front of it; a prefill chunk runs the unfused chain. That chain's exact
+all-reduce is one-shot up to 1 MiB a message and two-shot above, which sends half the bytes on a
+prefill chunk; both produce the same bits. The four-rank row runs exact. At three and four ranks
+`--tp-wire wht6` selects a different lossy wire, tiered int8 over the two-shot, above
+`--tp-wire-min-kb`. Eight ranks have no lossy wire, so `--tp 8 --tp-wire wht6` stops at startup
+naming the all-reduce.
+
+Four ranks is a capacity configuration: its per-step rate against `--tp 2` on the same cards has
+not been measured, and its tiering flags are the two-rank recipe carried over. As at two ranks, each
+rank owns a slice of every expert's width: each parity's 128-column blocks are cut contiguously over
+the ranks and the odd block alternates with the parity, so every rank's share is whole blocks and
+every block has one owner. The resident expert bytes per rank are smaller, so the elastic window
+has a different shape: read the boot log's `elastic` line and re-derive `--host-pool-mib` before
+trusting it.
+
+`--host-pool-mib` is pinned on every card, so the four-rank row pins 4 × 12 GiB = 48 GiB of RAM
+that nothing else can use and the kernel cannot swap out. The amdgpu driver caps what all processes
+together pin at the machine's RAM less 1/64 and 1.5 GiB; the pool is locked user memory, which
+`ttm.pages_limit` does not count. A 64 GiB machine serves `flashnext-tp1.yaml` with 49 GiB pinned
+([`docs/GUIDE.md`](docs/GUIDE.md) §7).
+
+Add `--api-key KEY` to require `Authorization: Bearer KEY` (or `X-Api-Key: KEY`). `--debug-graph`
+prints every op and the kernel it resolved to, then exits without serving. A chat request:
+
+```sh
+curl -s localhost:8000/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"m","messages":[{"role":"user","content":"hi"}],"max_tokens":50}'
+```
+
+An image model answers OpenAI's images API instead, with base64 pictures:
+
+```sh
+curl -s localhost:8000/v1/images/generations -H 'Content-Type: application/json' \
+  -d '{"prompt":"a lighthouse on a cliff at sunset, oil painting","size":"1024x1024"}' \
+  | python3 -c 'import sys,json,base64; open("out.png","wb").write(base64.b64decode(json.load(sys.stdin)["data"][0]["b64_json"]))'
+```
+
+`http://localhost:8000/` is the dashboard. [`docs/GUIDE.md`](docs/GUIDE.md) covers the API, memory
+budgets, long context, speculative decoding and operating a server.
+
+## Convert a checkpoint
+
+`rad-convert` turns a Hugging Face checkpoint into a container, quantising what a recipe in
+`data/recipes/` names. Download checkpoints with `scripts/hfget.sh <org/repo> <dir>`.
+
+```sh
+# Spark X2.6 uses the checkpoint's BF16 weights, tokenizer and chat template; no recipe required.
+build/bin/rad-convert /srv/models/hf/XHToken-Spark-X2.6-4B -o spark-x2.6-4b-bf16.rad --max-ctx 4096
+build/bin/rad-convert /srv/models/hf/Qwen/Qwen3.8-27B -o qwen3.8-27b-bf16.rad \
+    --recipe data/recipes/q38-27b-bf16.recipe
+build/bin/rad-convert /srv/models/hf/Qwen/Qwen3.8-Flash-Next -o qwen3.8-flash-next-bf16.rad --max-ctx 4096
+build/bin/rad-convert /srv/models/hf/google/gemma-4-31B-it -o gemma4-31b-w4a8.rad \
+    --recipe data/recipes/gemma4-31b-dense-bf16-w4a8.recipe \
+    --set quantization_config.quant_method=compressed-tensors \
+    --draft-model /srv/models/hf/google/gemma-4-31B-it-assistant
+build/bin/rad-convert /srv/models/hf/google/gemma-4-31B-it -o gemma4-31b-dense-w4a8-df.rad \
+    --recipe data/recipes/gemma4-31b-dense-bf16-w4a8-df.recipe \
+    --set quantization_config.quant_method=compressed-tensors \
+    --draft-model /srv/models/hf/z-lab/gemma-4-31B-it-DFlash
+build/bin/rad-convert /srv/models/hf/google/gemma-4-31B-it -o gemma4-31b-dense-q8-df.rad \
+    --recipe data/recipes/gemma4-31b-dense-bf16-q8-df.recipe \
+    --set quantization_config.quant_method=compressed-tensors \
+    --draft-model /srv/models/hf/z-lab/gemma-4-31B-it-DFlash
+build/bin/rad-convert /srv/models/hf/z-lab/Qwen3.8-27B-PARO -o qwen3.8-27b-paro-int4.rad \
+    --recipe data/recipes/q38-27b-paro-mxfp4-df2.recipe \
+    --draft-model /srv/models/hf/z-lab/Qwen3.8-27B-DFlash2
+build/bin/rad-convert /srv/models/hf/ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AWQ -o swift15-27b-w4a16.rad \
+    --recipe data/recipes/q38-27b-w4a16.recipe
+# Any single-file SDXL checkpoint (SDXL 1.0, Illustrious, NoobAI, Pony, a civitai finetune), with
+# CLIP's tokenizer.json from openai/clip-vit-large-patch14
+build/bin/rad-convert /srv/models/hf/OnomaAIResearch/Illustrious-XL-v2.0/Illustrious-XL-v2.0.safetensors \
+    -o illustrious-xl-v2.0-bf16.rad --recipe data/recipes/sdxl-bf16.recipe \
+    --tokenizer /srv/models/hf/openai/clip-vit-large-patch14/tokenizer.json
+```
+
+With Docker, use `docker run --rm -v /srv/models:/models --entrypoint rad-convert stilldeadcode/radiance ...`.
+In the image the recipes are in `/opt/radiance/share/radiance/recipes/`. A checkpoint served at its
+own precision needs no container: `radiance --model /srv/models/hf/Qwen/Qwen3.8-27B-FP8`. A release
+someone else quantised is read as it ships when the engine serves its form (block-scaled FP8,
+Quark's MXFP4), written at its own numbers when the kernels read them in another spelling (an int4
+W4A16 release, compressed-tensors' AWQ and GPTQ or AutoRound's, on the 4-bit GEMMs with
+`data/recipes/q38-27b-w4a16.recipe`), and converted from its exact dequantisation when no kernel
+reads it: NVFP4 (compressed-tensors' and NVIDIA ModelOpt's) to the MXFP4 kernels, an AutoRound
+Flash-Next's int4 block projections to int8. [docs/GUIDE.md](docs/GUIDE.md) names the recipes of record
+with their `rad-convert` commands.
+
+Spark X2.6 runs BF16 at `--tp 1`, `2`, `3` or `4` -- and `8`, the worlds libr4d has an exact
+all-reduce for -- without a drafter or quantisation recipe. Its checkpoint's chat template enables
+thinking by default; replies return reasoning in `reasoning_content`. Set
+`chat_template_kwargs.enable_thinking` to `false` for a non-thinking request. Tool calls use the
+checkpoint's tagged format and are returned as OpenAI `tool_calls`.
+
+## Test
+
+```sh
+ctest --test-dir build -L fast -j8         # the inner loop, under 15 s; build.sh runs it
+ctest --test-dir build -LE 'gpu|oot' -j8   # everything that runs without a card (about 5 minutes)
+ctest --test-dir build -L gpu              # the card tests; they need the cards to themselves
+ctest --test-dir build -L oot              # rebuilds every bundled plugin out of tree against an install
+```
+
+`CMakePresets.json` names the same runs (`ctest --preset fast`, `host`, `gpu`, `full`, `asan`), and
+[`docs/GUIDE.md`](docs/GUIDE.md) §1.3 describes the tiers and the test binaries' options.
+
+## Documentation
+
+| | |
+|---|---|
+| [`docs/GUIDE.md`](docs/GUIDE.md) | installing, converting, serving, the HTTP API, operating a server |
+| [`docs/TOOLS.md`](docs/TOOLS.md) | every flag of every tool, and the recipe syntax |
+| [`docs/DOCKER.md`](docs/DOCKER.md) | the image and the compose files |
+| [`docs/PREPARING_YOUR_RIG.md`](docs/PREPARING_YOUR_RIG.md) | a two-R9700 machine from firmware setup to a serving model |
+| [`docs/PLUGIN.md`](docs/PLUGIN.md) | writing a kernel library, architecture or quantiser plugin, including one for another AMD card |
+| [`docs/ARCHITECTURES.md`](docs/ARCHITECTURES.md) | the supported model families and their geometry |
+| [`docs/TP3.md`](docs/TP3.md) | any world size: the attention world and uneven delta-net heads; three ranks |
+| [`docs/OPS.md`](docs/OPS.md), [`docs/KERNELS.md`](docs/KERNELS.md) | the op vocabulary, and what `rad-kbench` last measured |
+| [`spec.md`](spec.md) | the design |
+
+## License
+
+[Apache-2.0](LICENSE), copyright Deadcode and the radiance contributors. Keep [`NOTICE`](NOTICE)
+with any copy or derivative. It credits the authors and lists the MIT-licensed code the tree
+includes. The model weights are not covered: each keeps the license of the model it was converted
+from. The Docker image also holds third-party libraries under their own licenses, GPL and LGPL
+among them; `/usr/share/doc/THIRD-PARTY` in the image lists each one with its version and source.
+
+
+# Strix Halo support for Radiance (`libhalo`) — progress record
+
+Last updated: 2026-10-30 (§7.15–§7.17; earlier sections are dated in their headings).
+
+This file is the durable progress log for the task. It records what was asked,
+what was decided, what is verified, and what remains. Claims marked
+*(unverified)* have not been re-run since the state they describe changed.
+
+---
+
+## 1. Primary request and intent
+
+1. Scout the Strix Halo cluster nodes node2 and node3 (`ssh <user>@<node>`);
+   leave node1 alone. Bring down the running vLLM/Ray setup and report
+   back. — **Done.**
+2. Permanently bring down both `llama-rpc` services on node2/node3. — **Done.**
+3. Main task: add Strix Halo support to the Radiance engine by implementing
+   `libhalo` as the Strix Halo kernel library, with minimal engine-core changes
+   for unified memory, supporting **all** operations that `libr4d` supports so
+   all model plugins run on Strix Halo. The earlier vLLM-patched `libhalo` on
+   the nodes may be used as inspiration/starting point. Architecture questions
+   must be asked instead of decided unilaterally. Make each op as fast as
+   possible ("everything tuned").
+
+## 2. User constraints and preferences
+
+- Do not touch node1. Work only on node2 and node3.
+- Architecture questions must be asked, not decided unilaterally. Three
+  blocking questions were asked and answered (see §4).
+- Keep engine-core changes for unified memory to a minimum.
+- All operations supported by `libr4d` must be supported by `libhalo`.
+- User scope choice was "everything tuned", not correct-but-generic
+  placeholders as the final state.
+- The existing node `libhalo` from the earlier vLLM project may be used as
+  inspiration/starting point.
+- Durable tests matter: use the existing selftest/kbench/ctest harnesses.
+  Generator scripts in `/tmp` are scaffolding, not delivered tests.
+
+## 3. Cluster state (teardown, completed and verified)
+
+- vLLM/Ray Docker Compose containers removed on node2/node3 via project
+  tooling (`~/strix-halo-vllm`); ports 8000/8265/6379 closed; node1 untouched.
+- Both `llama-rpc.service` units were disabled on node2 and node3:
+  `sudo -n systemctl disable --now llama-rpc.service`, verified
+  inactive/disabled, no `ggml-rpc-server` process, port 50052 closed,
+  `/dev/kfd` free.
+- Node reference material: the earlier vLLM `libhalo` (19 HIP units,
+  `halo_wmma.h`, `halo_gdn_wmma.h`, GEMM units, `test_bf16_gemm.hip`) was
+  copied to `/tmp/halo-ref/libhalo/` on the dev box.
+- Hardware facts measured on node2: Radeon 8060S, `gfx1151`, 40 CUs, wave32,
+  1280 wave slots, ~124 GB RAM, ROCm 7.2.3, read bandwidth ~187–230 GB/s
+  (256 theoretical), launch floor ~1.87 µs batched / 3.49 µs alone, no
+  full-card wave-slot cliff through 1280 slots (so `halo_cliff_rows` returns
+  rows unchanged, with a rationale comment).
+
+## 4. Decisions and rationale (user-approved)
+
+1. **Basis — "Shared layouts, ported kernels."** Keep `libr4d` schemas and
+   stored weight layouts bit-compatible so the same `.rad` containers,
+   recipes, and goldens work. Port kernel bodies where the ISA allows;
+   rewrite gfx12-only matrix cores using the node libhalo's gfx1151
+   techniques.
+   - Refinement discovered during implementation: fragment-ordered weights
+     are a per-library relayout at load (spec §4.3). Many layouts are already
+     shared; kernels adapt to gfx11's consecutive-K fragments by cross-half
+     exchange (`__shfl_xor(..., 16)`) while keeping the `r4d.*` stored bytes
+     byte-for-byte. Stored layout tags (e.g. `r4d.fp8.w.frag64`) are
+     arrangement names, not library names, and are intentionally retained.
+2. **Memory — "Capability flag, single ledger."** Add one `unified` device
+   capability; charge VRAM + pinned pools against a single 124 GB RAM ledger
+   (120 GiB GTT cap); collapse tiers to resident; host-visible device
+   allocations make cross-link copies no-ops. **Not yet implemented**
+   (pending core task, §8).
+3. **Scope — "Single node, everything tuned."** Single-node v1 (no two-box
+   tensor parallelism). All ops correct vs `libref`. No correct-but-generic
+   placeholders at the end; all rows tuned toward roofline.
+
+### Technical decisions (implementation-level)
+
+- Plugin name `libhalo`, version `0.1.0`, `build_target` `gfx1151`. Plugin
+  line at load: `libhalo 0.1.0 kernels 486 kernel(s), 245 schema(s), built
+  for gfx1151` (row count differs from libr4d's 424 kernel rows because rows
+  expand differently; schemas match at 245).
+- `rad_kernel_chain` returns 0 until chained forms land per family.
+- Declaration sources are generated from `libr4d` by a rename transform
+  (`/tmp/gen_halo.py`): `r4d_→halo_`, `R4D_→HALO_`, `R4D→Halo`, `R4d→Halo`,
+  `r4dchain→halochain`, `libr4d→libhalo`. Op/row names, parameter keys, and
+  stored bytes are unchanged. (Corrected in §7.8: `r4dchain` is the ABI's
+  chained-kernel marker, not a library prefix; the transform now maps it to
+  `halo_r4dchain` — see PORTING.md.)
+- Unimplemented entry points are generated stubs (`/tmp/gen_stubs.py`)
+  returning `RAD_E_UNSUPPORTED`, so the library loads and every gap is
+  named. The stub count is the parity scoreboard; stubs are regenerated
+  after each unit lands. Progression: 580 → 521/520/517/516/512/508/501/496/
+  494/491/480/475 → 465 (wpa8i8 tiled) → **464** (`gemm_bf16_nt_bias_tiled`).
+  Stub count includes C entries and selftest hooks, not only kernel rows.
+- gfx1151 ISA adaptations:
+  - No `global_load_tr_b128`: shuffle transpose implemented in
+    `halo_common.h`.
+  - No fp8 conversion instructions: software `halo_fp8::cvt_pk_fp8_f32` /
+    `f32_to_e4m3` in `halo_fp8_wmma.h`, proven exhaustively equal to
+    `rad_f32_to_fp8e4m3` (probe: 0 mismatches over 2³¹ patterns).
+  - `s_wait_storecnt` replaced with `s_waitcnt vmcnt(0)`.
+  - gfx11 WMMA fragments are 16-wide consecutive K (`v16bf`/`v16h`/`v4i`) vs
+    gfx12's 8+8 halves; accumulator row mapping
+    `accRow(lane, e) = 2*e + (lane>>4)` from the node `halo_gdn_wmma.h`.
+  - e4m3 decode: hardware `cvt_pk_f32_fp8` path where available, exact
+    software fallback otherwise (`halo_fp8::e4m3_pk`).
+
+## 5. Repository and build/test loop
+
+- Repo (dev box): the working tree, synced to
+  node2 `~/radiance` (rsync excluding `.git`, `/build/`, `/build-*`; note
+  `core/build/` is a checked-in **source** directory and must be synced).
+- Node build: system g++ fails; use ROCm Clang via `~/build-radiance.sh` on
+  node2 (`/opt/rocm/lib/llvm/bin/clang{,++}`,
+  `-DRAD_WITH_FFMPEG=OFF`, `-Wl,--build-id=sha1` on shared/module/exe
+  linkers). Configure prints `radiance: HIP backend ON, targets gfx1151`.
+  The dev box has no `hipcc`; **all device verification happens on node2**.
+  Node3 is idle but available.
+- Typical loop:
+  `rsync -a libhalo/ <node2>:~/radiance/libhalo/`, then on
+  node2 `~/build-radiance.sh` (or
+  `cmake --build build -j32 --target libhalo` for iteration).
+- Tests/tools:
+  - `./build/bin/halo_selftest build/radiance_home/kernels/libhalo.so
+    [--case <row>]`
+  - `RADIANCE_HOME=$PWD/build/radiance_home ./build/bin/rad-info --plugins`
+  - `rad-kbench --kernels libhalo:libref --record-rows
+    /tmp/kbrows-libhalo.rkb`; replay with
+    `rad-kbench --fixture /tmp/kbrows-libhalo.rkb --all-rows --kernels
+    libhalo:libref`; timing with `--timing-only --bench-warm-ms 500`.
+  - Row-fixture replay (recorded: 118 cases covering 155 of 486 rows): after
+    the foundations, replay showed 142 checked/passed with failures only
+    from stubs plus 2 kv_store shape refusals (`kv_store_k6v4`,
+    `kv_store_fp8v4`). *(Not re-run since the GEMM units landed.)*
+
+## 6. What is implemented and verified
+
+### 6.1 Skeleton (landed, verified)
+
+- `libhalo/CMakeLists.txt`, `libhalo/README.md`, top-level `CMakeLists.txt`
+  wiring (`add_subdirectory(libhalo)` when HIP is found).
+- Generated/renamed declaration sources: `libhalo/halo*.h`, `halo_rows.cpp`,
+  `halo_layout.cpp`, `halo_fp8_layout.cpp`, `halo_shapes.cpp`,
+  `halo_fuse.cpp`; `halo_selftest.cpp` derived from `r4d_selftest` with
+  gfx1151 device gates; `halo_stubs.cpp` (generated); shared headers
+  `halo_wmma.h`, `halo_gdn_wmma.h`, `halo_fp8_wmma.h`, `halo_common.h`,
+  `halo_q8.h`.
+
+### 6.2 Foundations (landed, verified)
+
+Units: `halo_model_bf16`, `halo_quant_act_i8`, `halo_rmsnorm_quant_i8`,
+`halo_had_quant_act_i8`, `halo_rmsnorm_had_quant_i8`,
+`halo_gated_had_quant_i8`, `halo_gelu_mul_quant_i8`, `halo_quant_act_fp8`,
+`halo_fused_quant_fp8`, `halo_qkv_norm_rope`, `halo_qk_norm_rope_gate`,
+`halo_dequant_w4_bf16`, `halo_rowtopk_bf16`, `halo_norm_join_bf16`,
+`halo_expert_scale_bf16`, `halo_kv_len_trim`, `halo_pair_argmax_f32`,
+`halo_ngram_ids`, `halo_p2p_copy2d`.
+
+- kbench check on selected foundation ops: `466 checked, 466 passed,
+  0 failed`, worst rel_l2 `9.006e-04`.
+- Real bug found and fixed: `cast_*` slices failed `RAD_E_DEVICE` (-15)
+  because the `halo_p2p_copy2d` stub returned -1; the real unit
+  (`libhalo/halo_p2p_copy2d.hip`) fixed the cast cases.
+- `quant_act_fp8` tuning fix: the launcher splits rows into group chunks
+  (`gridDim.y`) to avoid a one-block-per-row floor; M=1 K=25600 improved
+  from ~21 µs-class to 2.73 µs (timing-only kbench). Selftest passes.
+
+### 6.2b Attention family (started this session)
+
+- `libhalo/halo_dt16.h` — the gfx1151 16-bit operand traits, the shared foundation of
+  the whole attention port (the gfx11 counterpart of libr4d's `r4d_dt16.h`). Both
+  architectures keep the score fragment's COLUMN on `lane & 15` (the query), which is
+  why these kernels port at all; what changes is that a gfx1151 lane holds all sixteen
+  k of a run rather than half of them. Provides 16-wide fragments and `mk()`, `wmma()`
+  through `halo::mma`, bf16/f16 packs, the exact e4m3 widens through
+  `halo_fp8::e4m3_pk` (no fp8 convert instruction on gfx11), `p16w()` which assembles
+  the sixteen-consecutive-key P fragment across the half-pair, and `o8w()`. Compile-
+  checked for gfx1151 with every template instantiated.
+- `libhalo/halo_attn_dense_bf16.hip` — the first attention body, ported end to end and
+  **verified numerically**: causal, head_dim 64, one head, T = 3/17/40 rows, rel_l2
+  1.03e-3 / 1.34e-3 / 1.35e-3 against a float64 host reference (a standalone checker:
+  the `attn_dense` row has no smoke case).
+- **Bug found in shared code**: `halo_common.h`'s `load_tr_b128` emulation was wrong —
+  a shuffle returns the SOURCE lane's argument, so `__shfl(w[i >> 1], base + j, ...)`
+  fetched the wrong dword. Nothing used it before the attention V staging; a probe went
+  from 192/256 wrong to 0/256. Fixed.
+- The remaining attention bodies and their cost, measured: `prefill_h256_gqa6` 651
+  lines, `paged_gqa8` 429, `decode_h256_gqa6` 1085, `paged_window` 1207, `attn_gen`
+  1036, `vit_h72_bf16` 489, `sam_attn_bf16` 413, `dsa` 330; the ~15 small variant files
+  are `#define` + `#include` wrappers, so those bodies cover all 127 attention stubs.
+
+### 6.3 GEMM family (in progress)
+
+Landed and verified (selftest unless noted):
+
+| Unit / rows | Status |
+|---|---|
+| `halo_gemm_bf16_nt_m64` (gfx11 fragments from node `halo_gdn_wmma.h`) | selftest passes; M=64 still latency-bound (~183 µs at N=1280 K=5120 vs ~60 µs floor) — tuning debt |
+| `halo_gemm_bf16_nt_m16` (dot2 GEMV from node `halo_gemm_bf16_nt.hip`) | selftest passes; unexpectedly slow at N=1280 (M=1 59.20 µs, 221 GB/s) — tuning unresolved |
+| `halo_gemm_bf16_nt_tiled` | byte-identical cases pass; probe M=2048 N=2560 K=2560: tiled128 760 µs / 35 TFLOPS, tiled64 1018 µs, m64 1339 µs |
+| `halo_gemm_f32_nt_bias` | selftest passes |
+| `halo_gemm_nt_f32` (`gemm_nt_f32_bf16`) | **byte-identical** to the host arithmetic at all tested shapes (lane-strided fmaf + xor butterfly is a pinned contract) |
+| `halo_gemm_w8a16_nt_m64`, `halo_gemm_w4a16_nt_m64`, `halo_gemm_w5a16_nt_m64` | selftest numeric passes (incl. W5 M=150 N=5120 K=17408) |
+| `halo_gemm_w8a8_nt_m64`, `halo_gemm_w4a8_nt_m64`, `halo_gemm_w8a8_tiled`, `halo_gemm_w4a8_tiled` | selftest passes |
+| `halo_gemm_w4a8_prefill` | shim over the tiled kernel (all 14 prefill arms map to correct (BM, BN) instantiations; arm 14 = new BM 256×BN 128 template); selftest passes |
+| `halo_gemm_fp8a8` (`gemm_fp8a8_nt_m16`, `gemm_fp8a8_tiled`, bias variant) | selftest passes; see the FP8 notes below |
+| `halo_gemm_i8a8` twins (`gemm_i8a8_nt_m16`, `gemm_i8a8_tiled`) | selftest passes (13 + 8 checks, incl. rotated `i8a8h` crossed checks) |
+| `halo_gemm_fp8a16_m1` (matvec, checkpoint row-major bytes) | passes at every `rb` tune point |
+| `halo_logits_gemm` (`logits_gemm_fp8`, `logits_gemm_i8`) | host-reference checks pass (i8: 28 checks; fp8 via the `dequant_w4_bf16`-gated numeric block) |
+| `halo_gemm_fp8a8_gated_m16` | **byte-identical** to GEMM + `gated_quant_fp8`, including refusal of split grids |
+| `halo_gemm_w2a8_nt` | gemm_case passes (zero folded into int8 fragment bytes; no asum needed) |
+| `halo_gemm_wpa8i8_tiled` (`gemm_w4a8i8_tiled`, `gemm_w5a8i8_tiled`) | all numeric cases pass (11 + 7 checks, 0 FAIL; parts 1–3, zero u8/u4, M up to 2100, N up to 34816, K up to 17408); ~25 TF/s after retiling (see §7) |
+
+FP8 GEMM notes (bugs found and fixed in `halo_gemm_fp8a8.hip`):
+
+- Weight must be read in `halo_fp8_frag.h` frag64 order, not row-major.
+- `deq16_e4m3` leaves values 2⁻¹²⁰ low; compensation `HALO_FP8_FIX`
+  (1.329227995784916e36) applies to the **weight only** (both operands
+  would underflow); the activation is dequantized exactly (`deq16_exact`).
+- Per-accumulator-slot activation scales are indexed by output row
+  `2*e + (lane>>4)`, not by fragment row.
+- The int8 twins' activation is **natural row-major** (`quant_act_i8g`'s
+  output), not the shuffled plane of `quant_act_i8` used by the skinny
+  w4a8/w8a8 GEMMs. Two different quantizers, two different planes.
+- The i8 weight scale plane is row-scale `[N][nkb]`
+  (`FP8_OPS_ROW_SCALE`), not the fp8 block-scale default.
+- **Split law**: replaced the home-grown `fp8_sk` with libr4d's
+  `narrow_ksplit` law (adapted to whole-128-group splits), because two
+  byte-level contracts read it: row slices issued with `split_n` must
+  accumulate exactly as the whole GEMM (fixed; slices now byte-identical),
+  and the gated row must refuse exactly the grids the law would split
+  (K ≥ 512 and unsplit grid < 128 waves). Split count, group partition,
+  and fold order must match between slice and whole; SK changes bytes
+  because f32 addition is not associative.
+- Gated epilogue: accumulators round to bf16 first, then
+  `silu(gate)·up` over the rounded values, rounded again; group amax over
+  |v| (an early version forgot `fabsf` — bf16 products matched, scales and
+  codes did not); codes via clamp + `halo_fp8::f32_to_e4m3`, exactly
+  `gated_quant_fp8`'s arithmetic. Whole fp8 numeric block:
+  **1526 checks ok, 0 FAIL**.
+
+Also landed: `halo_gemm_nt_bias` (`gemm_bf16_nt_bias_tiled`) — clone of
+the bf16 tiled kernel with predicated K-tail staging (chunks past K stage
+zeros; any K multiple of 8, any N) and the three-rounding epilogue
+(bf16(acc+bias) → bf16(act) → bf16(res+t), `res` may alias the output).
+All 4 numeric cases pass (gelu/gelu_tanh/none, res=out, f32 and bf16
+bias, ragged M/N/K).
+
+**The GEMM family is complete.** The mxfp4 family landed this session and the
+whole family now passes its selftest cases with 0 failures:
+
+| Unit / rows | Status |
+|---|---|
+| `halo_gemm_mxfp4a8_nt_m64` | 6 checks, 0 FAIL |
+| `halo_gemm_mxfp4a8_gemv` (+ wide) | 97 checks, 0 FAIL |
+| `halo_gemm_mxfp4a8_decode` (+ scratch) | 86 checks, 0 FAIL |
+| `halo_gemm_mxfp4a8_tiled` (+ scratch) | 17 checks, 0 FAIL; **byte-identical to m64** (row-0 ratio exactly 1.0) |
+| `halo_gemm_mxfp4a8_gated_gemv` (+ scratch) | 16 checks, 0 FAIL; **byte-identical** to gemv+gated_quant_fp8, silu and gelu_tanh |
+
+Port bugs found and fixed in `halo_gemm_mxfp4a8_tiled.hip` (all three produced
+~1e4 relative errors): the staged-weight exponent used the e4m3 table's
+`d = ref - exp` where the e2m1 fragment needs `exp - ref`; the per-slab A
+fragment base dropped `k0`, so every slab re-read the first four steps; and the
+staged LDS weight was declared `unsigned char` but written/read as 16-bit
+halves (stride 8 elements, not 16). `HALO_MXT_PAD` also moved 4 -> 8 elements
+so each staged row starts 16-byte aligned for the vector stores.
+
+The gated row was rebuilt on m64's geometry (it had been written against
+r4d's 8-K-wave design): contiguous `SK` splits from
+`cfg_for(K, M, 32, BR_FLAT)` — the same question the gemv row asks, so the same
+split law and the same accumulation order — per-32-block `fmaf` with
+`f = rf * As[element row 2e + (lane>>4)]`, ascending split reduction in LDS,
+and the quantiser mirroring `quant_group` (whole-wave amax over the 128-column
+group, `q8_pack4`).
+
+Decode bugs fixed in `halo_gemm_mxfp4a8_decode.hip`: a split with too little
+scratch is now refused (it was silently clamped to a smaller split, changing
+the row's bits) and `mxd_reduce_kernel` now takes the output row pitch — a
+partitioned weight's part width is not the row pitch, so `parts=2/3` wrote into
+the wrong columns and left NaNs.
+
+MoE/router GEMMs belong to the MoE todo.
+
+### 6.4 The seven port lanes, merged (Round 2)
+
+Seven lanes were built in isolated worktrees off `1a23ddfe` and merged on `main`: each lane's own
+`halo_*.hip` files were taken, and `halo_stubs.cpp` / the `HALO_UNITS` list were **generated**, never
+hand-merged (`python3 libhalo/gen_stubs.py`, then `--check`, exit 0 — both files are byte-stable).
+The merge landed **146 entries**: 108 are plain `extern "C"` definitions the generator can see, 38 are
+macro-built (token-pasted) entry points that override their weak stub at link time.
+
+| Lane | Units | Entries | Verified |
+|---|---|---|---|
+| `port/infra` | `gen_stubs.py`, `PORTING.md`, `README.md`; weak stubs + sorted `HALO_UNITS` | — (generator) | generator `--check` clean; the whole merge depends on it |
+| `port/attn-paged` | `halo_attn_prefill_h256_gqa6.hip` (shared body) + 9 h128/h256 paged wrappers | 35 | full selftest (was rc=-18, now numeric) |
+| `port/attn-decode` | `halo_attn_decode_h256_gqa6.hip` | 11 | full selftest |
+| `port/attn-window` | `halo_attn_paged_window.hip` | 21 | full selftest + `attn_window_h512_gqa8_fp8kv` |
+| `port/attn-gen` | `halo_attn_gen.hip` | 4 | full selftest (`attn_prefix_self_h128_bf16`, `attn_cross_h64/h128`) |
+| `port/attn-media` | `halo_attn_vit_h72_bf16`, `halo_sam_attn_bf16`, `halo_dsa`, `halo_vsa` | 11 (8 ABI + 3 helpers) | full selftest + `sam_attn_bf16`, `dsa_score_fp8`, `attn_vsa_h128_bf16` |
+| `port/collectives` | 9 `halo_ar_*.hip` + `halo_ar_hc.h` / `halo_ar_seq.h` updates | 65 (31 `halo_rad_ar_*` + 34 `halo_ar_*`) | 2/3/4/8-rank bit-exact on one card as streams (lane `ar-deadlock`; both reported deadlocks were HIP's `GPU_MAX_HW_QUEUES` default of 4 — §6.6); board timings and the multi-card peer path still unmeasured |
+
+**Duplicate definitions resolved at merge.** `halo_attn_dims` was defined by both the decode unit and
+the h256/gqa6 paged unit with the same geometry (256 / 6 / 16 / 64); the paged unit owns the single
+definition and the decode unit now says so in a comment (before that, the link was a multiple-definition
+error). `halo_attn_qcvt` exists only in the decode unit — a `__device__` template, TU-local, nothing to
+resolve. Nothing else collided. Two header updates came with the collectives lane and are required by
+its units: `halo_ar_hc.h` gains its own `f2bf`/`bf2f` (round-half-away, a byte contract — it must not
+inherit `halo_gdn_wmma.h`'s RTNE), `halo_ar_seq.h` takes `halo_xor_lane_u32` for the wave sum.
+
+**Numbers (node2, RelWithDebInfo, `libref.so` present in both runs, one GPU job at a time):**
+
+| | ok | FAIL | skip | log lines | harness summary |
+|---|---|---|---|---|---|
+| before (`1a23ddfe`) | 3756 | 2833 | 200 | 8561 | 203 failure(s), 188 skipped |
+| after (merge) | 4110 | 2561 | 200 | 8651 | 166 failure(s), 188 skipped |
+
+FAIL lines drop by 272 (`-272`), ok rises by 354, skip is unchanged, **zero crashes** in both. 39 case
+names stopped failing and **no case name started failing**. Every remaining FAIL is an unimplemented
+stub's `-18`: 2054 lines carry an explicit `rc=-18`, the other 507 are sub-checks of rows that answer
+`-18` (`moe_gemm_*`, `mhc_*`, `mla_project`, `KDA`, the unimplemented attention variants). Caveat on
+absolute counts: a baseline measured *without* `libref.so` next to the plugin reports 2822 ok / 2561
+FAIL / 7267 lines, because 215 checks bail out with "reference plugin unavailable"; the two runs above
+both had it, so they exercise the same checks.
+
+Per-case after the merge (all rc=0 unless noted): `gemm_mxfp4a8_tiled` 17 ok, `gemm_mxfp4a8_gated_gemv`
+16 ok, `gemm_mxfp4a8_decode` 86 ok, `attn_window_h512_gqa8_fp8kv` 16 ok, `attn_dense_h128_bf16` 2 ok,
+`attn_vsa_h128_bf16` 56 ok (both cross-checks against `attn_dense_h128` now pass), `sam_attn_bf16` 5 ok,
+`dsa_score_fp8` 62 ok; `attn_dense_gqa` 16 ok, `attn_dense_h64/h384/h512_bf16` 9/2/2 ok. There is no
+case named exactly `attn_dense` — `--case attn_dense` prints `skip attn_dense -- no smoke case` and
+exits 2 (`--case` matches exactly), so the `attn_dense_*` cases above stand in for it.
+
+**Still stubbed or unverified after the merge.** 34 attention case names still answer `-18`: 25 are
+variants this round did not port (`attn_decode_*_gqa2/gqa12/h128/bs4`, `attn_qrow_*`, `attn_local_rel_bf16`)
+and 9 are the e4m3-WMMA legs of `attn_prefill_h256_gqa6_{fp8,fp8v4,k6v4}kv_{qk8,pv8,qk8pv8}`, which stay
+stubs by design (gfx1151 has no fp8 matrix instruction). The collectives family is merged but never
+executed (one card): 68 `ar_*` skip lines, 52 of them the explicit "needs >=2 gfx1151 cards" gate —
+that is not a pass, and it is the largest piece of verification debt the merge adds. The same note's
+verification debt still stands for the decode/`attn_window`/`attn_paged` ratio rows that have no
+committed case of their own.
+
+### 6.5 The five port lanes of Round 3, merged
+
+Five more lanes — branched from `1a23ddfe`, i.e. from *before* the Round-2 merge — were merged onto
+`main` (`ac0d93f2`). Each lane's own `halo_*.hip` files were taken with `git checkout <branch> --
+libhalo/<file>`; `halo_stubs.cpp` and the `HALO_UNITS` list were **generated**, never hand-merged
+(`python3 libhalo/gen_stubs.py`, then `--check`, rc=0, both files byte-stable). The merge adds **40
+units**: `HALO_UNITS` 68 → 108, the weak stub block 341 → 160 definitions (**−181**, all of them this
+round's entries).
+
+| Lane | Units | Entries | Verified |
+|---|---|---|---|
+| `port/moe` | `halo_moe`, `halo_moe_gemm_bf16`, `halo_moe_gemm_q`, `halo_moe_mxfp4` | 15 / 16 | full selftest; `moe_gemm_bf16` 89 ok, `moe_gemm_w4a8` 602 ok / 12 skip, `moe_gemm_mxfp4a8` 623 ok. `moe_fp8_f32scale` stays a stub (needs the fp8-f32scale GEMM family) |
+| `port/sample-gdn-router` | 12 units: `halo_sample_stages_f32`, `halo_sample_chain_f32`, `halo_sample_ngram_f32`, `halo_gdn_kkt_solve`, `halo_gdn_chunk_scan`, `halo_gdn_conv_w4_h128_bf16`, `halo_gdn_recurrent_update_k128_v128_bf16_fp32state`, `halo_gdn_gated_rmsnorm_h128_bf16`, `halo_gdn_gated_norm_had_quant_i8`, `halo_kda`, `halo_router_topk_bf16`, `halo_router_sigmoid_topk_f32` | 27 / 32 | full selftest + libref oracles: `router_topk` byte-identical, `router_sigmoid_topk` ids exact / weights 1 ulp, GDN/KDA vs libref (see debt) |
+| `port/qsa-mla-lora-hc` | `halo_qsa_work/tail_store/block_key/score/select_bf16`, `halo_mla.hip`, `halo_lora_bf16.hip`, `halo_hc_bf16.hip`, `halo_mhc.hip` + `halo_gdn_wmma.h` | 19 / 28 | `qsa_score_bf16` 4 ok (rel_l2 5.8e-08 vs f64), `mla_attn_bf16` 51 ok, `lora_shrink_scalar` 6 ok, `hc_*`/`mhc_*` in the full selftest |
+| `port/longtail` | `halo_encoder_bf16`, `halo_gen`, `halo_audio`, `halo_ltx`, `halo_video`, `halo_upscaler`, `halo_glm`, `halo_givens_rotate`, `halo_gram_accum_fp8`, `halo_ple_conv_bf16`, `halo_ple_gate_bf16`, `halo_dflash_select_bf16`, `halo_dflash_conv_t2_g16_bf16`, `halo_kv_resolve`, `halo_prefetch` | ~105 | full selftest: 75 rows ok; 25 rows have no committed case (debt below) |
+| `port/ar-verify` | `halo_selftest.cpp` only — no libhalo unit | — | taken after 13 one-card runs (below); the multi-card path is still unproven |
+
+**Duplicate definitions resolved.** (1) `f2bf`/`f2bf2`/`bf2f` were defined by *both* `halo_gdn_wmma.h`
+(restored there by the qsa lane) and `halo_ar_hc.h` (written by the Round-2 collectives lane). One
+definition survives — `halo_gdn_wmma.h`'s, the bit-identical round-half-away one the selftest
+documents — and `halo_ar_hc.h` now includes that header instead of repeating the pair. (2) The same
+three were also copied into three sample-gdn-router units (`halo_gdn_chunk_scan.hip`,
+`halo_gdn_conv_w4_h128_bf16.hip`, `halo_gdn_kkt_solve.hip`), written when the header did not carry
+them; once it does, each is `error: redefinition of 'f2bf'` (the first build of the merged tree
+died there). Deleted from all three; `f2bf4`, chunk_scan's own four-wide form, stays. (3) Checked and
+*not* duplicates: `parse_f32_list` is spelled identically in `halo_video.hip` and
+`halo_upscaler.hip` but both are inside an anonymous namespace (internal linkage), and the repeated
+`halo_rad_gemm_bf16_m64` / `halo_ar_gather_4rank` / `halo_cfg_*` names are pre-existing forwarders,
+macros and header declarations. Nothing else collided — the link is clean.
+
+**The `ar-verify` harness change was taken, on evidence.** The branch's `halo_selftest.cpp` change is
+the only thing it owns (its collectives units are already in `main`). Run on node2 with
+`HALO_SELFTEST_ONE_CARD=1` under `flock /tmp/gpu.lock timeout …`, 13 rows: `ar_rmsnorm_quant_i8_4rank`
+(rc=2, 170 ok, 0 FAIL, 18 skip, <1 s — it does **not** deadlock once `st_shared_nblocks` divides by the
+multiprocessor count), `ar_oneshot_8rank_exact` (15 ok, 1 skip, 6 s), `ar_twoshot_8rank_exact` (524 ok,
+0 FAIL, 53 s — the 8-rank pure two-shot, bit-exact), `ar_rmsnorm_quant_i8` 50 ok, `ar_hc_write` 6 ok,
+`ar_gather_hc_write` 11 ok, `ar_ln_had_quant_i8` 18 ok, `ar_twoshot_4rank_exact` and the 2/3/4-rank
+`oneshot`/`gather` pure rows **skip** with their own gates. No timeout fired (`rc=124` never seen), no
+FAIL, no signal. Without `HALO_SELFTEST_ONE_CARD` every `ar_*` row skips exactly as before, and a full
+selftest on the branch's harness reproduces the numbers below **exactly** (7610 / 463 / 236, 49
+failing rows, identical failing-name histogram, zero crash lines), so the change is behaviour-neutral
+unless the one-card variable is set. What it buys: the fused 4-rank split/tail grids are skipped with
+their arithmetic instead of over-subscribing the card (4 ranks × 18 blocks × 1024 threads = 73728
+threads against gfx1151's 40960 slots), and 13 previously-unexecuted rows now run.
+
+**Numbers** (`rsync -a <repo>/ <node2>:~/radiance/`, `cmake --build
+~/radiance/build -j32 --target libhalo halo_selftest libref`, then `flock /tmp/gpu.lock timeout 3300
+~/radiance/build/bin/halo_selftest ~/radiance/build/radiance_home/kernels/libhalo.so`; `libref.so`
+beside the plugin in both runs, one GPU job at a time):
+
+| | ok lines | FAIL lines | skip lines | failing rows | harness summary |
+|---|---|---|---|---|---|
+| before (`ac0d93f2`) | 4110 | 2561 | 200 | 176 | 166 failure(s), 188 skipped |
+| after (this merge) | 7610 | 463 | 236 | 49 | 49 failure(s), 190 skipped |
+
+ok rises by 3500, FAIL lines fall by 2098 (−82 %), and **129 row names stop failing**. No row that was
+passing starts failing, with one case to state plainly rather than hide: `router_topk_scatter` (90 FAIL
+lines) passed before because its check compares the fused scatter row against the *unfused* pair
+(`router_topk` + `moe_scatter`) and both sides were stubs, so the comparison was vacuous; those two
+rows exist now, so the still-stubbed scatter row is finally measured (`rc=-18` on
+`router_topk_scatter_bf16`, then every comparison against the real pair differs). That is a
+measurement becoming real, not a regression. `skip` rises by exactly 36, all of them
+`moe_gemm_w4a8`'s aligned column-tile check declined past 512 experts (the run map holds
+`kMaxExpert + 1` offsets — libr4d's rule too). Zero `child died:` / signal / page-fault lines in
+either run.
+
+**FAIL histogram after** (49 failing rows / 463 lines; 228 lines are an explicit `rc=-18` or `rc -18`,
+the other 235 are sub-checks of a row that answers `-18`): router scatter family 133
+(`router_topk_scatter` 90, `router_sigmoid_topk_scatter` 24, `router_topk_scatter_bf16` 18,
+`router_gemm_topk_scatter` 1); `MLA` (`mla_attn_matrix`/`_rows`) 65; `hc_read_e4m3` 34 + `hc_read_bf16`
+3; `lora_shrink_wmma` 32 + `lora_shrink_wmma_q` 16; `conv3d_ndhwc_bf16` 26, `conv_t1d_bf16` 10,
+`conv2d_nhwc_bf16` 5; `givens_dense_quant` 20; the 9 e4m3 `qk8`/`pv8` prefill legs 18; 25 attention
+variants (`attn_decode_*` gqa1/2/2w/4/12 + `bs4` k6v4/fp8v4, `attn_qrow_*`, `attn_local_rel_bf16`) 100;
+`layernorm_bf16` 1. Every failing row is one of the 128 rows still weak-stubbed.
+
+**Per-case** (node2, plugin + `libref.so`; `rc=2` means "no failures, some skips"): `moe_gemm_bf16` 89 ok
+/ rc=0; `moe_gemm_w4a8` 602 ok / 12 skip / rc=2; `moe_gemm_mxfp4a8` 623 ok / rc=0; `sample_chain_f32` 3
+ok; `router_topk_bf16` 12 ok + 36 FAIL, all of them `router_topk_scatter` sub-checks (the router row
+itself is byte-identical); `qsa_score_bf16` 4 ok; `mla_attn_bf16` 51 ok; `lora_shrink_scalar` 6 ok;
+`conv1d_f32` 26 ok (strided causal forms, rel_l2 1.4e-7..8.5e-7); `gdn_kkt_solve_k128_c64_bf16` 1 ok
+(smoke — numerics in the debt below); `gemm_mxfp4a8_tiled` 17 ok; `gemm_mxfp4a8_gated_gemv` 16 ok;
+`attn_window_h512_gqa8_fp8kv` 16 ok; `attn_dense_h128_bf16` 2 ok; `attn_vsa_h128_bf16` 56 ok;
+`sam_attn_bf16` 5 ok; `dsa_score_fp8` 62 ok. There is no case named exactly `qsa_score`, `mla_attn`,
+`lora_shrink` or `gdn_kkt_solve` (`--case` matches exactly, so those four print `skip … no smoke case`
+and exit 2); the names above are the cases that cover them.
+
+**Verification debt this merge adds.** (1) `port/longtail`: 25 rows are implemented but have **no
+committed case** — `causal_conv1d`, `chan_split`, `cu_repeat`, `d2s_add`, `end_status`, `flow_euler`,
+`fourier_embed`, `frame_mix_store`, `gather_rows2`, `gelu_tanh`, `l2norm_chan`, `lane_gather`,
+`lane_store`, `ln_mod`, `ln_mod_quant_fp8`, `ple_conv`, `ple_gate`, `resample_nearest`,
+`rms_mod_quant_i8`, `s2d_avg_add`, `scatter_add_rows`, `to_rgba8`, `win_finish`, `win_input`,
+`win_prep`. Thirteen of those (`chan_split`, `cu_repeat`, `d2s_add`, `end_status`, `fourier_embed`,
+`gather_rows2`, `gelu_tanh`, `l2norm_chan`, `ln_mod`, `resample_nearest`, `s2d_avg_add`,
+`scatter_add_rows`, `to_rgba8`) were checked only by the lane's throwaway `longtail_check.cpp`; the
+other twelve were never checked numerically at all. (2) `port/sample-gdn-router`: 12 of the 15 sampler
+stage rows skip as `no smoke case` (`sample_temp/mask/penalties/dry/logprobs/topk/topp/minp/typical/
+xtc/pick/merge_topk`); the lane's only numeric evidence is `libhalo/check_sample_router.cpp`, 572
+lines on branch `port/sample-gdn-router` that no CMake target builds — deliberately not merged, so it
+is not a deliverable. (3) The two GDN rows whose accuracy needed a judgement, `gdn_kkt_solve` A and
+`gdn_chunk_scan`'s O/ht, sit at rel_l2 7.3e-3 / 9.9e-3 and 3.7e-3 / 2.6e-3 against libref, against
+1e-3-class expectations for a bf16 path. Judged **accepted**: a float64 model of the *same* algorithm
+reproduces the loss, i.e. the algorithm's own bf16 staging is that lossy (the scan's chunk-matrix
+staging carries the error, not the gfx1151 port), and the committed cases for both rows are smoke-only,
+so the judgement rests on the lane's libref-oracle runs, not on a committed case. (4) `ar_*` is still
+not proven on real hardware: 13 rows ran as concurrent streams on one card with zero failures, but
+2/3/4/8-rank pure rows skip (`needs N gfx1151 cards`) and the multi-card protocol is untouched.
+
+**Still stubbed after the merge** (128 weak-stub rows): the 25 attention variants and 9 e4m3 `qk8`/
+`pv8` prefill legs above; `fp8_f32scale` + `layout_fp8_f32scale` + `moe_fp8_f32scale`;
+`lora_shrink_wmma(+_scratch)` / `lora_expand_tiled` / `lora_expand_mm`; `mla_attn_matrix(+_scratch)` /
+`mla_attn_rows`; `hc_read(+_scratch)`; `conv2d_nhwc` / `conv_t1d` / `conv3d_ndhwc` / `layernorm` /
+`grid_embed(+aa)`; `mtp_enter(+_scratch)` / `scale_rows`; the five router scatter rows;
+`givens_dense_quant`; `attn_dense_small_h256` / `attn_na3d`; and the `kv_resolve_scratch` /
+`layout_any` hooks.
+
+### 6.6 The six Round-4 lanes, merged
+
+Six lanes — `port/attn-variants` (`f1a92ae0`), `port/fp8-legs` (`ff0558ee`), `port/wmma-bodies`
+(`d649dc0b`, based on `port/qsa-mla-lora-hc`), `port/conv-vit` (`ea2fc184`, based on
+`port/longtail`), `port/router-scatter` (`0f737a3b`) and `port/ar-deadlock` (`c369451e`) — were merged
+onto `main` (`32953e3a`, code `f9ff43ac`). Each lane's owned `halo_*.hip` / `*.h` files were taken
+with `git checkout <branch> -- libhalo/<file>`; `halo_stubs.cpp` and the `HALO_UNITS` list were
+**generated**, never hand-merged (`python3 libhalo/gen_stubs.py`, then `--check`, rc=0, both
+byte-stable). The merge takes `HALO_UNITS` 108 → **115** and the weak-stub block 160 → **100
+definitions** (−60).
+
+| Lane | Units / headers | Entries | Verified |
+|---|---|---|---|
+| `port/attn-variants` | the 10 paged wrappers rewritten, including the new `halo_attn_paged_h128_gqa4`; `halo_attn_decode_h256_gqa6.hip` and `halo_attn_prefill_h256_gqa6.hip` are now **pure bodies** (their entries live in the units that own each geometry) | 36 plugin rows + 13 scratch hooks + 13 internal entries | full selftest; new committed cases `attn_decode_h256_gqa8_fp8kv` 3 ok, `attn_decode_h128_gqa4_bf16kv` 4 ok, `attn_decode_h256_gqa6_bs4_fp8kv` 3 ok, `attn_decode_gq_h256_gqa6_bs4_fp8kv` 16 ok |
+| `port/fp8-legs` | `halo_attn_prefill_h256_gqa6` + `halo_attn_paged_h256_gqa6` (the 9 e4m3 `qk8`/`pv8` legs), `halo_gemm_fp8_f32scale.hip` (new) | 12 | `--case fp8_f32scale` 144 ok / 0 FAIL; the dense row is bit-identical to libref |
+| `port/wmma-bodies` | `halo_lora_bf16.hip`, `halo_mla.hip` | 7 | `--case lora_shrink_wmma` 16 ok, `--case mla_attn_matrix_bf16` 142 ok; `hc_read` deliberately untouched |
+| `port/conv-vit` | `halo_conv2d_nhwc`, `halo_conv_t1d`, `halo_vit_norm_embed`, `halo_scale_rows_bf16` (new); `halo_selftest.cpp` gains 2 180 lines (`cvda`/`cvdb`/`cvdc`/`cvdt` + 15 dispatch lines) | 6 | `causal_conv1d_bf16` 26 ok, `scale_rows_bf16` 14 ok, `win_input` 3 ok, `grid_embed_bf16` 14 ok, `ple_conv_bf16` 25 ok, `flow_euler_bf16` 6 ok; `conv3d_ndhwc` and `mtp_enter` stay stubbed by design |
+| `port/router-scatter` | `halo_router_topk_bf16` and `halo_router_sigmoid_topk_f32` rewritten as thin wrappers over the new `halo_router_topk.h` / `halo_router_sigmoid.h`, plus `halo_router_scatter.hip` and `halo_router_gemm_scatter.hip` | 5 | `--case router_topk_scatter_bf16` 54 ok; `router_gemm_topk_scatter` keeps its 14 known logits-only FAILs at M≤16 |
+| `port/ar-deadlock` | `halo_selftest.cpp` only — the ar-verify delta plus `st_shared_max_kernels()` / `st_shared_ranks_fit()`; no libhalo unit | — | full selftest reproduces the numbers below; its finding is recorded under the queue section here |
+
+**The harness merge, one suite at a time.** `libhalo/halo_selftest.cpp` is touched by four lanes, so
+it was merged in the order the lanes' changes need: `port/ar-deadlock` first (it already carries
+main's ar-verify delta plus the queue gate, so it is the substrate), then `port/conv-vit` (its four
+`cvd*` namespaces and 15 dispatch lines), then `port/router-scatter` (`hook()` reading
+`halo_stub_hooks`, the `galloc`/`guard_moved` red zones on every scatter output, the pin-hook
+notes), then `port/attn-variants` (the new attention cases and the parametrised `attn_gq_fold_case`).
+Each step was applied as a patch, built (`cmake --build build -j32 --target halo_selftest`, rc=0,
+zero errors, four times) and smoke-run before the next: base 1 case; conv-vit 6 of its own + 2 from
+others; router-scatter 4 + 1; attn-variants 4 + 2 — 15 cases, all rc=0 with zero FAIL and zero
+crashes. The merged file is 33 405 lines against the ar-deadlock base's 30 910 (+2 495 = conv-vit's
+2 180 + router-scatter's net 193 + attn-variants' 122), and every side's delta survives: 8 sites of
+the queue gate, 4 `cvd*` namespaces, 15 dispatch lines, 26 `galloc`/`guard_moved` sites, 3
+`halo_stub_hooks` readers and 11 attention-case sites.
+
+**Which side won each overlap.** The four regions are disjoint in the file — ar-deadlock at 503 and
+24 308, conv-vit from 7 918 on, router-scatter at 113/197/207/554, attn-variants at 3 071 and 27 529 —
+so no textual conflict arose and no side's coverage was dropped. Semantically, `port/router-scatter`
+wins the two places where it replaces plumbing: its `hook()` supersedes the `sym()` lookups for the
+pin hooks (so a stubbed hook reads as absent instead of asserting about a pin that pins nothing) and
+its `galloc`/`guard_moved` supersede the plain `dalloc` for the scatter outputs; both helpers exist
+only in that lane, so nothing else competed for them. The one unit file two lanes own,
+`halo_attn_paged_h256_gqa6.hip`, is a union — `port/fp8-legs`' nine e4m3 legs first, then
+`port/attn-variants`' appended `#include "halo_attn_decode_h256_gqa6.hip"` with its geometry's
+decode entries. A three-way `git merge-file` (base `ac0d93f2`, ours fp8-legs, theirs attn-variants)
+raised exactly one conflict, both sides appending at end-of-file; the resolution keeps both blocks in
+that order and no markers remain. The doc edit `port/ar-deadlock` carries was **not** taken as-is —
+it deleted Round-3's §6.5 and replaced it; Round-3's §6.5 stands, its Round-2 collectives row is
+corrected in place, and its finding is recorded next.
+
+**Both collective deadlocks were `GPU_MAX_HW_QUEUES`, not geometry.** Lane `port/ar-deadlock` chased
+the two hangs `port/collectives` reported and could not explain, and neither is a bug in a
+collective. HIP's `GPU_MAX_HW_QUEUES`, which ROCm defaults to **4 per device**, is the whole cause: a
+stream whose kernel gets no hardware queue is never dispatched (the launch still returns
+`hipSuccess`) and a spinning kernel is never preempted to make room, so the queued ones wait for
+ever. Every collective here has each block spin on its twin on every peer rank, so one undispatched
+rank hangs the whole launch. Measured on gfx1151 (ROCm 7.2.3, node3) with a 20-line probe: eight
+one-block 64-thread spinning kernels on eight non-blocking streams give 4 resident and 4 queued for
+ever with the variable unset, and 8 of 8 resident with `GPU_MAX_HW_QUEUES=16`. It is a *kernel*
+count, not a wave count — 5, 6, 9, 12 and 40 ranks and 8 x 8 blocks x 256 threads all stop at four,
+so 16 waves against the card's 1 280 change nothing. **This is engine-relevant, not just
+test-relevant:** a deployment that runs more concurrent rank streams per device than the queue count
+hangs on its first launch in every geometry; it must raise `GPU_MAX_HW_QUEUES` or destroy the streams
+it creates. Two concrete defects fall out of it: the 8-rank pure rows hung because only four ranks
+ever ran (with the variable raised all three are bit-exact on one card), and the 2-rank rows hung on
+a *second* init/fini cycle because the harness creates `world` streams per cycle and leaks them, so
+cycle k needs k x world queues. The ar-deadlock harness change makes this visible rather than fatal:
+`st_shared_max_kernels()` reads the variable (default 4) and `st_world_devs` returns no devices above
+it, so a shared-card row that cannot be resident SKIPs with the arithmetic printed instead of hanging.
+`main()` already raises the variable to 16 for `HALO_SELFTEST_ONE_CARD`, so the wide rows run there.
+Nothing in `halo_ar_*` changed: no collective was wrong, so there was nothing to fix there.
+
+**Numbers** (`rsync -a <repo>/libhalo/ <node2>:~/radiance/libhalo/`, `cmake --build
+~/radiance/build -j32 --target libhalo halo_selftest libref` — rc=0, zero errors — then `flock
+/tmp/gpu.lock timeout 3300 ~/radiance/build/bin/halo_selftest
+~/radiance/build/radiance_home/kernels/libhalo.so`; `libref.so` beside the plugin in both runs, one
+GPU job at a time, 467 s wall):
+
+| | ok lines | FAIL lines | skip lines | failing rows | harness summary |
+|---|---|---|---|---|---|
+| before (`32953e3a`) | 7610 | 463 | 236 | 49 | 49 failure(s), 190 skipped |
+| after (this merge) | 8415 | 93 | 213 | 6 | 6 failure(s), 166 skipped |
+
+ok rises by 805, FAIL lines fall by 370 (−80 %) and **43 row names stop failing**. 49 − 43 = 6, i.e.
+no previously-passing row starts failing: every one of the 6 still-failing names is in §6.5's failing
+histogram. Zero `child died:` / signal / page-fault lines in either run. `skip` falls by 23 because
+rows that used to answer `-18` now run their numeric checks.
+
+**FAIL histogram after** (6 failing rows / 93 lines): `hc_read_e4m3` 28, `conv3d_ndhwc_bf16` 26,
+`givens_dense_quant` 20, `router_gemm_topk_scatter` 14, `hc_read_bf16` 3, `attn_local_rel_bf16` 2. The
+first five families' 79 lines are all an explicit `rc=-18` / `rc -18` from a weak stub; the 14
+`router_gemm_topk_scatter` lines are the known logits-only mismatch at M≤16 (the row's own scatter
+outputs pass) — the same 14 §6.5 recorded. Nothing else in the 25-attention-variant, MLA, LoRA,
+conv, router-scatter or e4m3-prefill families fails any more.
+
+**Regression guard**, all `--case` runs under `flock /tmp/gpu.lock timeout 400`, plugin + `libref.so`
+(`rc=2` = no failures, some skips): `gemm_mxfp4a8_tiled` 17 ok; `gemm_mxfp4a8_gated_gemv` 16 ok;
+`attn_window_h512_gqa8_fp8kv` 16 ok; `attn_dense_h128_bf16` 2 ok; `attn_vsa_h128_bf16` 56 ok;
+`sam_attn_bf16` 5 ok; `dsa_score_fp8` 62 ok; `moe_gemm_w4a8` 602 ok / 12 skip (rc=2);
+`moe_gather_bf16` 34 ok; `router_topk_bf16` 54 ok; `qsa_score_bf16` 4 ok; `mla_attn_bf16` 51 ok;
+`lora_shrink_scalar` 6 ok; `conv1d_f32` 26 ok; `moe_scatter_i32` 70 ok; `fp8_f32scale` 144 ok;
+`lora_shrink_wmma` 16 ok; `mla_attn_matrix_bf16` 142 ok; `router_topk_scatter_bf16` 54 ok. **Zero
+FAIL in all 19 runs.**
+
+**Still stubbed after this merge** (100 weak-stub definitions): `hc_read` / `hc_read_scratch`,
+`conv3d_ndhwc`, `mtp_enter` / `mtp_enter_scratch` and `attn_local_rel_bf16` remain stubs by design
+(their committed cases answer `rc=-18`, which is what the 79 stub FAIL lines above measure);
+`givens_dense_quant` is still a stub. The rest of the 100 are stubs with no committed case or a row
+the selftest does not reach — the `attn_decode_*` gqa8/gqa12 fp8v4/k6v4 and `attn_prefill_*` h128/h256
+gqa8/gqa12 fp8v4/k6v4 variants, the `attn_window_h256`/`h512` bf16/fp8 family, `attn_dense_small_h256`,
+`attn_na3d`, `layout_any` and the `kv_resolve_scratch` hook. `router_gemm_topk_scatter` is *not* a stub
+any more and keeps 14 known logits-only FAILs at M≤16. Verification debt unchanged from §6.5: the
+`ar_*` board timings and multi-card peer path are still unmeasured, and 25 longtail rows still have no
+committed case of their own (this merge commits 16 of them through `cvd*`).
+
+### 6.7 Round 5: the last two ready lanes taken (this session)
+
+Session `warm-regulus` resumed from the Round-4 state (`714c1c79`), re-verified
+the baseline on node2 (the six failing rows of §6.6 reproduced exactly), then
+took the two lane branches that were built but never merged:
+
+| Lane | Files taken | Verified |
+|---|---|---|
+| `port/conv3d-mtp` (base `32953e3a`) | `halo_upscaler.hip` (conv3d_ndhwc), `halo_encoder_bf16.hip` (attn_local_rel_bf16) — both files untouched on `main` since the lane's base, taken wholesale | `conv3d_ndhwc_bf16` **45 ok / 0 FAIL**, `attn_local_rel_bf16` **2 ok / 0 FAIL** |
+| `port/router-m16` | `halo_router_gemm_scatter.hip` wholesale (unchanged on `main` since its base) + its 4-line `halo_selftest.cpp` delta applied by hand (M = 2, 3 added to the fused-case width list) | `router_gemm_topk_scatter_bf16` **394 ok / 0 FAIL** — the 14 known logits-only FAILs at M≤16 are gone |
+
+`halo_stubs.cpp` regenerated after each take (`gen_stubs.py --check` rc=0;
+the conv3d take removed 2 stub definitions). Of §6.6's six failing rows, three
+remain, all weak stubs with committed cases: `hc_read_e4m3` (28 FAIL),
+`hc_read_bf16` (3), `givens_dense_quant` (20). Those are the next work, then
+the no-case stub sweep, the unified-memory core change, and full verification.
+
+**The three remaining case rows landed** (same session):
+
+| Row | Unit | Verified |
+|---|---|---|
+| `hc_read_e4m3` / `hc_read_bf16` | new `halo_hc_read.hip`: one path at every M — grouped-norm kernel, E4M3 planes decoded to bf16 scratch, two tiled WMMA products (down with the `silu(v/hc)` epilogue), inject kernel, and a mix kernel owning one 128-channel group a row so the plain and FWHT-rotated twins close in-block. The pin hook is accepted and ignored; every pinned form runs the same launches, so the byte-identical-form checks pass by construction. One bug on the way: the group amax reduced signed values instead of `fabsf` (32 % code misses), fixed. | `hc_read_e4m3` **38 ok / 0 FAIL**, `hc_read_bf16` **5 ok / 0 FAIL** |
+| `givens_dense_quant` | `halo_givens_dense.hip` (already in tree) | **20 ok / 0 FAIL** |
+| `mtp_enter_bf16` / `mtp_enter_e4m3` | new `halo_mtp_enter.hip`: norm-scale + norm-apply passes, E4M3 decode, two tiled products with the embedding product broadcast-added in a finisher. No committed case existed, so `halo_selftest.cpp` gains `mtp_enter_case` — a host reference of libref's stated math (`libref/ref_hc.cpp`), rows {1, 3, 16} × `ngroup` {4, 1} × both stored forms | **12 ok / 0 FAIL** (rel_l2 vs host reference) |
+
+With that, every row with a committed selftest case passes. What remains is
+the no-case stub sweep, the unified-memory core change, and full verification.
+
+### 6.8 Round 5 continued: the stub sweep, unified memory, full verification (this session)
+
+**The stub sweep.** `nm -D` on the built `libhalo.so` is the ground truth (the
+text scan in `gen_stubs.py` cannot see macro-generated entries): of the 92
+weak text stubs, 77 attention symbols are strong definitions via `GQ_SYM`
+token pasting in `halo_attn_paged_gqa8.hip`. The genuinely weak 14 were:
+
+| Symbols | Fix | Verified |
+|---|---|---|
+| `halo_rad_attn_dense_small_h256` | `attn_small_h256_kernel` ported into `halo_audio.hip` (LDS-staged K/V, two-pass softmax; no gfx12-isms) | committed refusal case passes |
+| `halo_rad_attn_na3d` | both `attn_na3d_kernel<64>` and `attn_na3d_bf16_kernel<64>` ported into `halo_ltx.hip` | 2 numeric cases, rel_l2 4e-5 vs bound 8e-3 |
+| 12 internal GEMM entries (`halo_gemm_fp8a16_nt_m1{,_block,_max_m}`, `nt_mt`, `halo_logits_gemm_{fp8,i8}`, `halo_gemm_w4a8_prefill`, `halo_gemm_w2a8_nt_group`, `halo_gemm_mxfp4a8_decode_max_m`, `halo_gemm_fp8a8_gated_nt_m16{,_max_m}`) | defined in their owning units over the same kernels the rows launch, with libr4d's stride arguments threaded through the two matvec kernels and libr4d's negative return codes. `w4a8_prefill` maps libr4d's prefill arm numbers to the tiled arms by (BM, BN) — the numberings differ. The gated entry takes this library's fragment-ordered plane, so its `w_ld` is accepted and ignored (documented at the definition). Constant queries: block 128, fp8a16 band 8, w2a8 group 128, mxfp4 decode band 128. | `nm` weak count **0**; the fp8/logits/w4a8/w2a8/mxfp4 selftest families all pass |
+| `halo_gemm_fp8a8_pin_nt` | the pin selects the gated kernel's MT where it covers M (libr4d's rule); the ungated narrow kernel has no token-tile parameter, so its bytes cannot depend on the pin — the selftest's byte-identity check runs and passes | in the full run below |
+
+Two scratch hooks also broke declare-time sizing (found by `convert_test`,
+below): `halo_rad_gemm_fp8a8_m16_scratch` and `halo_rad_gemm_i8a8_m16_scratch`
+read tensors through `fp8_ops`, but the builder calls scratch hooks with no
+tensors. Both now answer from parameters / unconditionally, as libr4d's do
+(the kernels split K in-block; the answer is 0).
+
+**Unified memory (core, minimal).** The decision of §2 as one capability and
+one ledger, nothing more:
+
+- `RadDeviceProps.unified` (appended; `tests/abi_layout_rows.h` gained the
+  field). `core/device/hip.cpp` fills it from the integrated attribute. On
+  node2 it reports `unified=1`, VRAM 128 849 018 880 B — exactly the 120 GiB
+  GTT cap.
+- Single ledger: `VramFacts::unified/host_pinned`; `vram_budget_resolve`
+  charges the rank's `--host-pool-mib` against claimable (and the report's
+  unclaimed) only when every rank is unified, and prints the charge. New
+  `tests/mem_test.cpp` case pins the arithmetic (claimable drops by exactly
+  the pinned bytes; unchanged without the flag).
+- Tiers collapse: `engine_bringup.cpp` gives the prefix-cache host tier zero
+  capacity on a unified device (the tiers stay configured for the session
+  record; nothing moves).
+- Copies: `rad_memcpy_async`/`rad_memcpy_2d_async` return at once when source
+  and destination are the same address.
+- A live server start on node2 prints the ledger line in its budget report.
+
+**Full verification (node2, this tree).**
+
+| Check | Result |
+|---|---|
+| full `halo_selftest` | **8593 ok / 0 FAIL / 164 skipped** (§6.6: 8415 / 93 / 213 across 6 failing rows; no previously-passing row regressed) |
+| `rad-kbench` all-rows vs libref (re-recorded fixture) | 261 passed, 32 failed — all 32 are one fixture artifact: `--record-rows` moves a 512-byte-row fp8 cache case into the `fp8_v4`/`k6_v4` rows, whose packed rows are 400/352 bytes; the reader (byte-identical to libr4d's) refuses the malformed operand. The engine's KVManager and the selftest build the real layout and pass. Not a libhalo defect; closing it needs kbench to synthesize packed v4 caches. |
+| `ctest -L fast` | fails only on the documented pre-existing set (`gbnf_test_shard2/3`, `images_test`, `videos_test` — FFmpeg off; `plugin_test` — expects `libr4d.so`). `abi_layout_test` and `convert_test` failed on this session's changes and were fixed (above). `kbench_test`/`kbench_mutant_test`, baseline failures, now pass. |
+| e2e | `radiance --model flux3b-chk.rad --kernels libhalo` served on gfx1151; a 256×256 image request ran the full pipeline and failed only at PNG encode (this node build has `RAD_WITH_FFMPEG=OFF`, pre-existing). Server stopped. |
+| perf sample | kbench timing: cold read bandwidth 230 GB/s (of ~256 GB/s LPDDR5x peak), launch floor 1.86 µs. Per-op tuning debt remains as recorded in §7 — correctness and coverage are done; the tuning campaign is the open item. |
+
+## 7. Performance notes and known debt
+
+- "Everything tuned" is the user's bar; current state is *correct first,
+  tuned where measured*. Known hot spots:
+  - bf16 m64 latency-bound at M>16; dot2 m16 unexpectedly slow at N=1280;
+    tiled GEMMs ~35 TFLOPS vs ~207 peak.
+  - fp8a8 uses exact activation dequant (slower) and a wave-per-column
+    design, not LDS-tiled.
+  - wpa8i8 tiled: initially 7–8 TF/s. Diagnosis via code-object metadata
+    (`.hip_fatbin` → embedded ELF → `llvm-readelf --notes`): 256 VGPRs,
+    **151–195 spill slots**, 608–752 B private segment. Retiling
+    <2,8,4,2> → <4,4,2,2> (BM 128×BN 128) gave **~25 TF/s** (3.6×) with
+    spills down to **3 / 23 slots** (w4/w5) and 16 / 88 B private. The
+    SWAR unpack is *not* the bottleneck (bypass experiment: 6.7 → 7.8
+    TF/s). The parent `halo_gemm_w4a8_tiled` arms also spill (up to 353
+    slots on the wide arms at a 192-VGPR cap; the lean arms TM·TN ≤ 4 do
+    not), so this family wants small TM·TN on gfx1151. Further tuning
+    (fold per half-group, occupancy) is deferred to the tuning phase.
+  - R9700-derived tunable defaults (`wv/sk/mb/npw/nt`, MT choices, split
+    laws) are inherited in the rows and must be re-measured on gfx1151.
+- Profiler available on node2: `rocprofv3` (`--runtime-trace` works;
+  counter collection not yet used).
+
+### 7.1 Tuning pass (this session)
+
+Measured with `rad-kbench --timing-only --report` against two rooflines:
+230 GB/s cold read bandwidth and the launch floor (1.86 µs). Most large
+rows are already at or near the bandwidth roofline (e.g. `logits_gemm_fp8`
+at M=1 reads 2.4 GiB in 5.57 ms). Two outliers were fixed:
+
+| Case | Before | After | Change |
+|---|---|---|---|
+| `gemm_mxfp4a8_decode` M=1, N=5120 K=25600 | 6727 µs | **1692 µs (4.0×)** | one tile a wave (NPW 2→1: 160→320 waves), an MT=1 band at M≤16 (no second, empty M tile), 8 waves a block; waves/block alone (16) had shrunk the grid to 10 blocks and was *slower* (5519 µs at ks=1 vs 4587). Plus the split law now takes the *smallest* split that fills the card (the old loop took the largest: 16 launches where 1 fills all 40 CUs). Per-wave tile and K order unchanged; family selftests (216 checks) green. |
+| `sample_typical_f32` n_cand=1024 | 371 µs | **102 µs (3.6×)** | the typical threshold scan is O(n²) and recomputed `expf`/`logf` per pair (~10⁶ pairs). q and distance are now staged in shared memory once, and the scan loads them as `float4`. The mass still sums in candidate order per threshold — ref defines the cut by that sum — so results are bit-identical (kbench vs libref: 2/2 pass). |
+
+Still open for the tuning campaign: the whole mxfp4 family shares the
+fragment-conversion inner loop (at 1692 µs the decode remains ~6× above
+the pure-bandwidth floor, level with `gemv`/`tiled` at 1370–1470 µs); fp8a8
+m16 at ~130 GB/s is wave-per-column, not LDS-tiled; the bf16 tiled/m16
+shapes and R9700-inherited tunables above still want re-measurement.
+
+**mxfp4 tunables (same session).** A sweep over the skinny GEMM's
+(WV, SK, MB, NPW) at the family's hot shape (N=5120, K=25600, M=1) found
+the inherited defaults wrong for gfx1151 in two places: NPW 1 → 2
+(1370 → ~990 µs) and the split ladder's largest legal split (SK 20 →
+8–16, flat; 20 costs ~25 %). Both are now the mxfp4 rows' untuned
+defaults: `cfg_for` gained an `npw_default` (fires only when the launch
+carries no explicit `npw` tunable — the shared table always materialises
+its own default, so absence is tested on the args) and an `sk_cap`
+(untuned path only, and only to a split the K still divides). The gated
+row keeps NPW 1 by design (it borrows only SK from the law; SK equality
+is what its byte-identity to gemv rests on, and that still holds with
+gemv at NPW 2 — 16/16 gated checks pass). Results at the hot shape:
+`gemm_mxfp4a8_gemv`/`nt_m64`/`gemv_wide` **1367 → 971 µs (1.41×)**,
+decode unchanged at 1692 µs. The probe env used for the sweep was
+removed again; no `MXCFG` remains in the tree.
+
+**Regression after all tuning:** full `halo_selftest` **8593 ok /
+0 FAIL / 164 skipped** — the third consecutive full pass at that count,
+so no tuned change altered any result.
+
+### 7.2 Tuning pass 2
+
+| Case | Before | After | Change |
+|---|---|---|---|
+| `gemm_fp8a8_nt_m16` / `gemm_fp8a8_tiled` M=1, N=16384 K=5120 | 613 µs (131 GB/s) | **469 µs (171 GB/s, 1.31×)** | two column tiles a wave (new NT template axis, NT=2 at MT≤2; NT=4 measured equal and not taken). The activation dequant (~180 ops) and its loads are paid once for two weight fragments — the same amortisation the gated kernel gets from its gate/up pair. Per-output accumulation order unchanged. An LDS activation-staging variant was tried first and *lost* (810 µs unstaged-padded, 714 µs padded — gather + syncs cost more than the redundant dequant), and was reverted. |
+| `sample_topk_f32` n_vocab=248320 | 117 µs | **94 µs (1.24×)** | the radix select's histogram is now per wave-group (8 histograms, reduced after the count) instead of one shared histogram every element atomically queues on. Counts are integers, so the reduced histogram — and every result — is identical. `sample_logprobs_f32`, which shares the select, improved 133 → 113 µs with it. Fully private per-wave histograms (32 KB) were rejected: with the candidate array's dynamic shared they would overrun the 64 KB LDS limit at n_cand=4096. |
+
+Regression: full `halo_selftest` **8593 ok / 0 FAIL / 164 skipped**
+(fourth consecutive pass at that count).
+
+### 7.3 Tuning pass 3 (negative results, kept out)
+
+Three measured dead ends, recorded so they are not retried blind:
+
+- **bf16 skinny tunables are flat.** A (WV, SK, NPW) sweep over
+  `gemm_bf16_nt_m64`/`tiled` at M=65, N=1280, K=5120 moved nothing outside
+  noise (96 ± 10 µs / 110 µs); forcing MB=1 costs ~1.8× (weight re-read).
+  These kernels are latency-bound in the fragment load chain, not
+  configuration-bound. (The probe env was removed again.)
+- **mxfp4 decode NPW=2: 1692 → 3322 µs.** Unlike the m64 kernel, the
+  decode part has no in-block split, so its wave count *is* its
+  parallelism; two tiles a wave halves it. Reverted.
+- **mxfp4 decode split law at 2 splits: 1692 → 1992 µs.** 640 waves do
+  not beat 320 here; the extra launches and the reduce eat the gain.
+  Reverted to the smallest-filling split.
+
+What remains genuinely open: software pipelining (prefetch the next
+K-step's loads during the current step's unpack/WMMA) in the shared
+skinny-GEMM loop shape used by the bf16/mxfp4/quant families, and the
+gated fp8 kernel's column widening. Both are kernel restructures, not
+configuration changes.
+
+Regression: full `halo_selftest` **8593 ok / 0 FAIL / 164 skipped**
+(fifth consecutive pass at that count).
+
+### 7.4 Tuning pass 4 (pipelining: already there; cost is conversion)
+
+The software-pipelining candidate was implemented in
+`halo_gemm_mxfp4a8_nt_m64_kernel` (a register double-buffer loading the
+next 16-step during the current step's unpack/WMMA). It *lost*:
+971 → 1042 µs, with VGPR 112 → 136 and 112 B of scratch — the buffered
+structs spilled. A plain `#pragma unroll 2` on the original loop
+measured 965 µs, i.e. noise (±0.6 %): the compiler already schedules
+the loads ahead. Both forms were reverted; the tree is unchanged by
+this pass.
+
+The diagnosis that follows from it: the skinny family's cost is not
+load latency but fragment-conversion VALU — per 16-step, ~180 ops of
+exact activation dequant plus ~150 ops of e2m1 fragment build against
+one or two WMMA. And `gemm_bf16_nt_m64` at M=65 (96 µs) is already at
+its DRAM roofline once the MB split's ×2 weight re-read is counted
+(26 MB at 230 GB/s ≈ 113 µs), so it has no headroom either. The
+remaining lever for the mxfp4/fp8 families is a cheaper exact dequant
+(the exponent-placement trick is exact for subnormals too, but zero
+codes need a fixup path), estimated at ~2.5× off the dominant term;
+that is a redesign of `deq16_exact`/`mx_frag16`, not a loop change.
+
+Regression: full `halo_selftest` **8593 ok / 0 FAIL / 164 skipped**
+(sixth consecutive pass at that count).
+
+### 7.5 Tuning pass 5 (A-plane for fp8a8; attention OPT sweep — a dead end)
+
+**fp8a8 A-plane (landed, kept).** §7.4 named fragment-conversion VALU
+as the skinny family's cost: in `halo_gemm_fp8a8_kernel` every wave
+re-ran `deq16_exact` (~180 ops) on the same activation codes for its
+own column tile — at N=16384 that is 512+ wave-columns duplicating the
+same dequant. The kernel now takes an optional activation plane: when
+the caller supplies scratch, `fp8a8_adq_kernel` writes `deq16_exact`'s
+outputs for the whole [M, K) activation once per launch (bf16, M·K·2 B)
+and the waves read fragments back instead. The plane stores
+`deq16_exact`'s own values, so products are bit-identical; accumulation
+order is untouched. Wiring stays inside the `libr4d` interface: the
+rows' scratch hooks now ask for the plane bytes
+(`halo_rad_gemm_fp8a8_m16_scratch` returns the helper's 0 + M·K·2; new
+`halo_rad_gemm_fp8a8_tiled_scratch`), and the rad entries pass
+`a->scratch` through. Callers that size no scratch get the old
+in-kernel path (`adq = 0`). The i8 twin deliberately does not use the
+plane (its codes dequantise differently). Measured on the kbench row
+`gemm_fp8a8_nt_m16`, M=1 N=16384 K=5120: **469 → 447 µs (1.05×)**,
+bit-exact — `rad-kbench --op gemm_nt_q` 17/17 passed, fp8 family
+selector case 1266 ok / 0 FAIL. The gain is real but small: at M=1 the
+activation is one row, so the redundant dequant was a minor share next
+to the weight-side fragment build, which the plane cannot remove
+(each weight byte is read once per launch at decode shapes).
+
+The same trick was **not** transferred to the mxfp4 gemv/m64 family:
+those rows are weight-dequant bound (the e2m1 fragment build runs on
+values each wave reads exactly once), so an activation plane removes
+only a minor term there. Left as future work alongside the cheaper
+exact dequant of §7.4.
+
+**Attention decode OPT sweep (measured, reverted).** The paged decode
+body (`halo_attn_decode_h256_gqa6.hip`, shared by every paged
+geometry) compiles at 256 VGPRs with ~500 B/thread of spill scratch
+(rocprofv3 on the `attn_decode_h256_gqa6_fp8v4` selftest case,
+ctx 1024/2048). Its fragment-prefetch count PF (OPT bits 10–11,
+currently 2) was swept: PF=4 made the kbench `attn_paged` gqa6 fp8kv
+row slightly worse (21.65 → 22.7 µs); PF=1 cut spills to ~352 B and
+read ~1% faster on the same rows (21.4 µs), within run-to-run noise
+and with no measurable change at ctx 2048. Neither variant was kept:
+the body is shared by all paged geometries (h128/h256/h512, windowed,
+gated), and a noise-level gain does not justify re-validating every
+geometry. The kbench attention fixtures are launch-bound microsecond
+cases (q_len=1, KiB footprints); a long-context decode redesign
+(starting from the 256-VGPR spill) needs a dedicated harness and is
+the remaining attention debt, recorded here rather than attempted
+blind.
+
+Regression after the A-plane change: full `halo_selftest`
+**8593 ok / 0 FAIL / 164 skipped** (seventh consecutive pass at that
+count; log `/tmp/full7.log` on node2).
+
+### 7.6 Tuning pass 6 (branchless e2m1 fragment build; A-plane transfers to mxfp4)
+
+**Branchless `mx_frag16` (landed, kept).** §7.4's remaining lever was
+the e2m1 fragment build: `mx_e2m1_bf16` ran a branchy scalar decode
+per code (~15 ops × 16 codes per fragment, in every mxfp4 kernel's
+inner loop). It is replaced in `halo_gemm_mxfp4a8_nt_m64.hip`,
+`halo_gemm_mxfp4a8_decode.hip`, `halo_gemm_mxfp4a8_gated.hip` (and as
+`mxt_frag8` in `halo_gemm_mxfp4a8_tiled.hip`) by a perm-table build:
+the eight magnitudes' bf16 patterns (0, .5, 1, 1.5, 2, 3, 4, 6 at
+ediff 0) sit in two `v_perm_b32` tables, the per-block exponent shift
+is one packed add, and magnitude 0's table entry is synthesised per
+call as `
+
+Summarize the text above in detail, section by section.
