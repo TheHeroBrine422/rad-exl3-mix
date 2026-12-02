@@ -15,3 +15,8 @@ Starting cutoffs: **auto-merge ≥ 0.90**, **LLM judge 0.86–0.90** (Y / P / N 
 neighbours were sampled (recall of duplicates ranked 2–10 is untested), one labeller, cosine depends on the prompt and text fields.
 Many Y pairs are the same issue found in different sessions — the cluster count is itself the signal. Next: label 40 pairs from ranks 2–10
 and 30 random pairs in 0.86–0.90 to check recall; then the LLM judge prompt for the middle band.
+
+## Calibration 1b (12-02): neighbours at ranks 2–10 (32 pairs)
+≥ 0.90: 16 / 16 same. 0.86–0.90: 6 same / 8 related / 2 distinct. **Cutoffs adopted (user 12-02): auto-merge ≥ 0.90, Qwen judge
+0.86–0.90, distinct < 0.86.** "Related" pairs (same incident or class, different point) stay separate cards linked in one cluster, so the
+judge answers same / related / distinct / contradicts.
