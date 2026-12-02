@@ -1,0 +1,1106 @@
+{
+ ".hf_token": {
+  "bytes": 37,
+  "files": 1,
+  "small_bytes": 37,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   "(none)": 37
+  },
+  "n_ext": {
+   "(none)": 1
+  },
+  "largest": []
+ },
+ ".w": {
+  "bytes": 0,
+  "files": 1,
+  "small_bytes": 0,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   "(none)": 0
+  },
+  "n_ext": {
+   "(none)": 1
+  },
+  "largest": []
+ },
+ "c08short": {
+  "bytes": 76651741,
+  "files": 4966,
+  "small_bytes": 76651741,
+  "small_files": 4966,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".safetensors": 53578224,
+   ".pt": 22955391,
+   ".json": 96376,
+   ".log": 21750
+  },
+  "n_ext": {
+   ".safetensors": 4950,
+   ".json": 9,
+   ".log": 4,
+   ".pt": 3
+  },
+  "largest": []
+ },
+ "c08test": {
+  "bytes": 16393465,
+  "files": 912,
+  "small_bytes": 16393465,
+  "small_files": 912,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".safetensors": 9750240,
+   ".pt": 6563338,
+   ".json": 64268,
+   ".log": 15619
+  },
+  "n_ext": {
+   ".safetensors": 900,
+   ".json": 6,
+   ".log": 4,
+   ".pt": 2
+  },
+  "largest": []
+ },
+ "c08work": {
+  "bytes": 0,
+  "files": 0,
+  "small_bytes": 0,
+  "small_files": 0,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {},
+  "n_ext": {},
+  "largest": []
+ },
+ "c19work": {
+  "bytes": 0,
+  "files": 0,
+  "small_bytes": 0,
+  "small_files": 0,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {},
+  "n_ext": {},
+  "largest": []
+ },
+ "cal2b": {
+  "bytes": 11421719848,
+  "files": 1181,
+  "small_bytes": 1397603308,
+  "small_files": 755,
+  "bulk_bytes": 10024116540,
+  "bulk_files": 426,
+  "by_ext": {
+   ".safetensors": 11378893380,
+   ".npz": 32820940,
+   ".f32": 9434016,
+   ".json": 289851,
+   ".jsonl": 202692,
+   ".log": 70672,
+   ".txt": 8297
+  },
+  "n_ext": {
+   ".safetensors": 619,
+   ".npz": 534,
+   ".json": 12,
+   ".log": 6,
+   ".jsonl": 4,
+   ".txt": 3,
+   ".f32": 3
+  },
+  "largest": [
+   [
+    25774896,
+    "cal2b/q-k3.5i8/q-L12.safetensors"
+   ],
+   [
+    25774896,
+    "cal2b/q-k3.5i8/q-L10.safetensors"
+   ],
+   [
+    25774872,
+    "cal2b/q-k3.5i8/q-L09.safetensors"
+   ],
+   [
+    25774872,
+    "cal2b/q-k3.5i8/q-L08.safetensors"
+   ],
+   [
+    25774872,
+    "cal2b/q-k3.5i8/q-L06.safetensors"
+   ]
+  ]
+ },
+ "challenge": {
+  "bytes": 50482610618,
+  "files": 795,
+  "small_bytes": 10867212,
+  "small_files": 536,
+  "bulk_bytes": 50471743406,
+  "bulk_files": 259,
+  "by_ext": {
+   ".safetensors": 50388486600,
+   ".jsonl": 42219519,
+   ".i32": 41037366,
+   ".u8": 10254580,
+   ".json": 555654,
+   ".metadata": 32646,
+   ".pyc": 16120,
+   ".py": 7941
+  },
+  "n_ext": {
+   ".lock": 262,
+   ".metadata": 262,
+   ".safetensors": 257,
+   ".json": 3,
+   ".i32": 2,
+   ".u8": 2,
+   ".jsonl": 2,
+   ".py": 2
+  },
+  "largest": [
+   [
+    606111984,
+    "challenge/dl/hessians/calib/model.language_model.layers.9.mlp.down_proj.input.safetensors"
+   ],
+   [
+    606111984,
+    "challenge/dl/hessians/calib/model.language_model.layers.8.mlp.down_proj.input.safetensors"
+   ],
+   [
+    606111984,
+    "challenge/dl/hessians/calib/model.language_model.layers.7.mlp.down_proj.input.safetensors"
+   ],
+   [
+    606111984,
+    "challenge/dl/hessians/calib/model.language_model.layers.63.mlp.down_proj.input.safetensors"
+   ],
+   [
+    606111984,
+    "challenge/dl/hessians/calib/model.language_model.layers.62.mlp.down_proj.input.safetensors"
+   ]
+  ]
+ },
+ "d1108work-B": {
+  "bytes": 0,
+  "files": 0,
+  "small_bytes": 0,
+  "small_files": 0,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {},
+  "n_ext": {},
+  "largest": []
+ },
+ "d1108work-C": {
+  "bytes": 0,
+  "files": 0,
+  "small_bytes": 0,
+  "small_files": 0,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {},
+  "n_ext": {},
+  "largest": []
+ },
+ "d1108work-T": {
+  "bytes": 0,
+  "files": 0,
+  "small_bytes": 0,
+  "small_files": 0,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {},
+  "n_ext": {},
+  "largest": []
+ },
+ "g08-agent-calib": {
+  "bytes": 426394656,
+  "files": 5,
+  "small_bytes": 3728416,
+  "small_files": 4,
+  "bulk_bytes": 422666240,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 422666240,
+   ".i32": 2379164,
+   ".f32": 1238280,
+   ".u8": 103190,
+   ".json": 7782
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    422666240,
+    "g08-agent-calib/top.bin"
+   ]
+  ]
+ },
+ "g08-fit1": {
+  "bytes": 413521254,
+  "files": 5,
+  "small_bytes": 1717606,
+  "small_files": 4,
+  "bulk_bytes": 411803648,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 411803648,
+   ".f32": 1206456,
+   ".i32": 402500,
+   ".u8": 100538,
+   ".json": 8112
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    411803648,
+    "g08-fit1/top.bin"
+   ]
+  ]
+ },
+ "g08-search1": {
+  "bytes": 808393881,
+  "files": 5,
+  "small_bytes": 3357849,
+  "small_files": 4,
+  "bulk_bytes": 805036032,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 805036032,
+   ".f32": 2358504,
+   ".i32": 786860,
+   ".u8": 196542,
+   ".json": 15943
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    805036032,
+    "g08-search1/top.bin"
+   ]
+  ]
+ },
+ "g08-search2": {
+  "bytes": 598626401,
+  "files": 5,
+  "small_bytes": 2490465,
+  "small_files": 4,
+  "bulk_bytes": 596135936,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 596135936,
+   ".f32": 1746492,
+   ".i32": 582844,
+   ".u8": 145541,
+   ".json": 15588
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    596135936,
+    "g08-search2/top.bin"
+   ]
+  ]
+ },
+ "g08-search3": {
+  "bytes": 626866318,
+  "files": 5,
+  "small_bytes": 2607246,
+  "small_files": 4,
+  "bulk_bytes": 624259072,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 624259072,
+   ".f32": 1828884,
+   ".i32": 610308,
+   ".u8": 152407,
+   ".json": 15647
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    624259072,
+    "g08-search3/top.bin"
+   ]
+  ]
+ },
+ "g08-ukisai": {
+  "bytes": 1659831289,
+  "files": 5,
+  "small_bytes": 6865913,
+  "small_files": 4,
+  "bulk_bytes": 1652965376,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 1652965376,
+   ".f32": 4842672,
+   ".i32": 1614440,
+   ".u8": 403556,
+   ".json": 5245
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    1652965376,
+    "g08-ukisai/top.bin"
+   ]
+  ]
+ },
+ "g08-verify1": {
+  "bytes": 654638212,
+  "files": 5,
+  "small_bytes": 2722948,
+  "small_files": 4,
+  "bulk_bytes": 651915264,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 651915264,
+   ".f32": 1909908,
+   ".i32": 637356,
+   ".u8": 159159,
+   ".json": 16525
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    651915264,
+    "g08-verify1/top.bin"
+   ]
+  ]
+ },
+ "g08-verify2": {
+  "bytes": 712750881,
+  "files": 5,
+  "small_bytes": 2963233,
+  "small_files": 4,
+  "bulk_bytes": 709787648,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 709787648,
+   ".f32": 2079456,
+   ".i32": 693872,
+   ".u8": 173288,
+   ".json": 16617
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    709787648,
+    "g08-verify2/top.bin"
+   ]
+  ]
+ },
+ "g08-xcorp1": {
+  "bytes": 660083568,
+  "files": 5,
+  "small_bytes": 2745200,
+  "small_files": 4,
+  "bulk_bytes": 657338368,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 657338368,
+   ".f32": 1925796,
+   ".i32": 642652,
+   ".u8": 160483,
+   ".json": 16269
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    657338368,
+    "g08-xcorp1/top.bin"
+   ]
+  ]
+ },
+ "g08-xcorp2": {
+  "bytes": 708904838,
+  "files": 5,
+  "small_bytes": 2946950,
+  "small_files": 4,
+  "bulk_bytes": 705957888,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 705957888,
+   ".f32": 2068236,
+   ".i32": 690132,
+   ".u8": 172353,
+   ".json": 16229
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    705957888,
+    "g08-xcorp2/top.bin"
+   ]
+  ]
+ },
+ "g08-xcorp3": {
+  "bytes": 720787263,
+  "files": 5,
+  "small_bytes": 2996031,
+  "small_files": 4,
+  "bulk_bytes": 717791232,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 717791232,
+   ".f32": 2102904,
+   ".i32": 701688,
+   ".u8": 175242,
+   ".json": 16197
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    717791232,
+    "g08-xcorp3/top.bin"
+   ]
+  ]
+ },
+ "g08-xcorp4": {
+  "bytes": 718122066,
+  "files": 5,
+  "small_bytes": 2985042,
+  "small_files": 4,
+  "bulk_bytes": 715137024,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 715137024,
+   ".f32": 2095128,
+   ".i32": 699096,
+   ".u8": 174594,
+   ".json": 16224
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    715137024,
+    "g08-xcorp4/top.bin"
+   ]
+  ]
+ },
+ "g2b-fit1": {
+  "bytes": 413521253,
+  "files": 5,
+  "small_bytes": 1717605,
+  "small_files": 4,
+  "bulk_bytes": 411803648,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 411803648,
+   ".f32": 1206456,
+   ".i32": 402500,
+   ".u8": 100538,
+   ".json": 8111
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    411803648,
+    "g2b-fit1/top.bin"
+   ]
+  ]
+ },
+ "g2b-search1": {
+  "bytes": 808393880,
+  "files": 5,
+  "small_bytes": 3357848,
+  "small_files": 4,
+  "bulk_bytes": 805036032,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 805036032,
+   ".f32": 2358504,
+   ".i32": 786860,
+   ".u8": 196542,
+   ".json": 15942
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    805036032,
+    "g2b-search1/top.bin"
+   ]
+  ]
+ },
+ "g2b-test": {
+  "bytes": 20577990,
+  "files": 5,
+  "small_bytes": 85702,
+  "small_files": 4,
+  "bulk_bytes": 20492288,
+  "bulk_files": 1,
+  "by_ext": {
+   ".bin": 20492288,
+   ".f32": 60036,
+   ".i32": 20028,
+   ".u8": 5003,
+   ".json": 635
+  },
+  "n_ext": {
+   ".bin": 1,
+   ".f32": 1,
+   ".i32": 1,
+   ".u8": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    20492288,
+    "g2b-test/top.bin"
+   ]
+  ]
+ },
+ "h08": {
+  "bytes": 921062576,
+  "files": 97,
+  "small_bytes": 304318064,
+  "small_files": 73,
+  "bulk_bytes": 616744512,
+  "bulk_files": 24,
+  "by_ext": {
+   ".safetensors": 921062576
+  },
+  "n_ext": {
+   ".safetensors": 97
+  },
+  "largest": [
+   [
+    25697688,
+    "h08/calib/model.language_model.layers.9.mlp.down_proj.input.safetensors"
+   ],
+   [
+    25697688,
+    "h08/calib/model.language_model.layers.8.mlp.down_proj.input.safetensors"
+   ],
+   [
+    25697688,
+    "h08/calib/model.language_model.layers.7.mlp.down_proj.input.safetensors"
+   ],
+   [
+    25697688,
+    "h08/calib/model.language_model.layers.6.mlp.down_proj.input.safetensors"
+   ],
+   [
+    25697688,
+    "h08/calib/model.language_model.layers.5.mlp.down_proj.input.safetensors"
+   ]
+  ]
+ },
+ "h2b": {
+  "bytes": 2424943712,
+  "files": 97,
+  "small_bytes": 612699680,
+  "small_files": 73,
+  "bulk_bytes": 1812244032,
+  "bulk_files": 24,
+  "by_ext": {
+   ".safetensors": 2424943712
+  },
+  "n_ext": {
+   ".safetensors": 97
+  },
+  "largest": [
+   [
+    75510168,
+    "h2b/calib/model.language_model.layers.9.mlp.down_proj.input.safetensors"
+   ],
+   [
+    75510168,
+    "h2b/calib/model.language_model.layers.8.mlp.down_proj.input.safetensors"
+   ],
+   [
+    75510168,
+    "h2b/calib/model.language_model.layers.7.mlp.down_proj.input.safetensors"
+   ],
+   [
+    75510168,
+    "h2b/calib/model.language_model.layers.6.mlp.down_proj.input.safetensors"
+   ],
+   [
+    75510168,
+    "h2b/calib/model.language_model.layers.5.mlp.down_proj.input.safetensors"
+   ]
+  ]
+ },
+ "kernvar": {
+  "bytes": 44239113,
+  "files": 18,
+  "small_bytes": 186633,
+  "small_files": 15,
+  "bulk_bytes": 44052480,
+  "bulk_files": 3,
+  "by_ext": {
+   ".bin": 44052480,
+   ".f32": 129060,
+   ".i32": 43044,
+   ".u8": 10755,
+   ".log": 2607,
+   ".json": 1167
+  },
+  "n_ext": {
+   ".log": 3,
+   ".bin": 3,
+   ".f32": 3,
+   ".i32": 3,
+   ".u8": 3,
+   ".json": 3
+  },
+  "largest": [
+   [
+    14684160,
+    "kernvar/T/top.bin"
+   ],
+   [
+    14684160,
+    "kernvar/FC/top.bin"
+   ],
+   [
+    14684160,
+    "kernvar/F/top.bin"
+   ]
+  ]
+ },
+ "logs": {
+  "bytes": 730361,
+  "files": 72,
+  "small_bytes": 730361,
+  "small_files": 72,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".log": 679538,
+   ".out": 50525,
+   ".txt": 298
+  },
+  "n_ext": {
+   ".log": 62,
+   ".out": 8,
+   ".txt": 2
+  },
+  "largest": []
+ },
+ "models": {
+  "bytes": 6341261220,
+  "files": 84,
+  "small_bytes": 20481168,
+  "small_files": 80,
+  "bulk_bytes": 6320780052,
+  "bulk_files": 4,
+  "by_ext": {
+   ".safetensors": 6295164088,
+   ".json": 39221259,
+   ".txt": 6706518,
+   ".md": 124519,
+   "(none)": 26230,
+   ".jinja": 15510,
+   ".metadata": 2714,
+   ".tag": 382
+  },
+  "n_ext": {
+   ".lock": 26,
+   ".metadata": 26,
+   ".json": 16,
+   "(none)": 6,
+   ".jinja": 2,
+   ".md": 2,
+   ".txt": 2,
+   ".safetensors": 2
+  },
+  "largest": [
+   [
+    4548221488,
+    "models/qwen35-2b/model.safetensors-00001-of-00001.safetensors"
+   ],
+   [
+    1746942600,
+    "models/qwen35-08b/model.safetensors-00001-of-00001.safetensors"
+   ],
+   [
+    12807982,
+    "models/qwen35-2b/tokenizer.json"
+   ],
+   [
+    12807982,
+    "models/qwen35-08b/tokenizer.json"
+   ]
+  ]
+ },
+ "p08": {
+  "bytes": 2098,
+  "files": 1,
+  "small_bytes": 2098,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".json": 2098
+  },
+  "n_ext": {
+   ".json": 1
+  },
+  "largest": []
+ },
+ "p27b": {
+  "bytes": 2995,
+  "files": 1,
+  "small_bytes": 2995,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".json": 2995
+  },
+  "n_ext": {
+   ".json": 1
+  },
+  "largest": []
+ },
+ "p2b": {
+  "bytes": 2099,
+  "files": 1,
+  "small_bytes": 2099,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".json": 2099
+  },
+  "n_ext": {
+   ".json": 1
+  },
+  "largest": []
+ },
+ "pisess": {
+  "bytes": 151042289,
+  "files": 4,
+  "small_bytes": 62692,
+  "small_files": 2,
+  "bulk_bytes": 150979597,
+  "bulk_files": 2,
+  "by_ext": {
+   ".jsonl": 76829733,
+   ".i32": 74149864,
+   ".json": 62692
+  },
+  "n_ext": {
+   ".json": 2,
+   ".i32": 1,
+   ".jsonl": 1
+  },
+  "largest": [
+   [
+    76829733,
+    "pisess/v2/pisess-redacted.jsonl"
+   ],
+   [
+    74149864,
+    "pisess/v1/meta/tokens.i32"
+   ]
+  ]
+ },
+ "queue.d": {
+  "bytes": 10149,
+  "files": 25,
+  "small_bytes": 10149,
+  "small_files": 25,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".log": 6287,
+   ".sh": 3853,
+   "(none)": 9,
+   ".lock": 0
+  },
+  "n_ext": {
+   ".lock": 12,
+   ".sh": 10,
+   ".log": 2,
+   "(none)": 1
+  },
+  "largest": []
+ },
+ "refs": {
+  "bytes": 3410836,
+  "files": 1,
+  "small_bytes": 3410836,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".json": 3410836
+  },
+  "n_ext": {
+   ".json": 1
+  },
+  "largest": []
+ },
+ "slice-fit1.txt": {
+  "bytes": 542,
+  "files": 1,
+  "small_bytes": 542,
+  "small_files": 1,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".txt": 542
+  },
+  "n_ext": {
+   ".txt": 1
+  },
+  "largest": []
+ },
+ "src": {
+  "bytes": 674084985,
+  "files": 1283,
+  "small_bytes": 92374065,
+  "small_files": 1272,
+  "bulk_bytes": 581710920,
+  "bulk_files": 11,
+  "by_ext": {
+   ".o": 354762952,
+   ".so": 293004544,
+   ".py": 6129630,
+   ".utf8": 5693864,
+   ".png": 4690803,
+   ".pyc": 2440714,
+   ".txt": 1649771,
+   "(none)": 1604915
+  },
+  "n_ext": {
+   ".py": 524,
+   ".o": 197,
+   ".cu": 182,
+   ".cuh": 109,
+   ".pyc": 107,
+   ".h": 34,
+   ".txt": 26,
+   ".cpp": 23
+  },
+  "largest": [
+   [
+    146502272,
+    "src/exllamav3/exllamav3_ext.cpython-312-x86_64-linux-gnu.so"
+   ],
+   [
+    146502272,
+    "src/exllamav3/build/lib.linux-x86_64-cpython-312/exllamav3_ext.cpython-312-x86_64-linux-gnu.so"
+   ],
+   [
+    105982552,
+    "src/exllamav3/build/temp.linux-x86_64-cpython-312/exllamav3/exllamav3_ext/cpu/moe_mul1.o"
+   ],
+   [
+    68694296,
+    "src/exllamav3/build/temp.linux-x86_64-cpython-312/exllamav3/exllamav3_ext/bindings.o"
+   ],
+   [
+    17243984,
+    "src/exllamav3/build/temp.linux-x86_64-cpython-312/exllamav3/exllamav3_ext/libtorch/dsv4_attn.o"
+   ]
+  ]
+ },
+ "torch_ext": {
+  "bytes": 15765329,
+  "files": 104,
+  "small_bytes": 15765329,
+  "small_files": 104,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".o": 7043440,
+   ".so": 4989464,
+   "(none)": 3709561,
+   ".ninja": 22864
+  },
+  "n_ext": {
+   ".o": 80,
+   "(none)": 12,
+   ".ninja": 6,
+   ".so": 6
+  },
+  "largest": []
+ },
+ "xcorp": {
+  "bytes": 390325307,
+  "files": 2,
+  "small_bytes": 5894431,
+  "small_files": 1,
+  "bulk_bytes": 384430876,
+  "bulk_files": 1,
+  "by_ext": {
+   ".i32": 384430876,
+   ".json": 5894431
+  },
+  "n_ext": {
+   ".i32": 1,
+   ".json": 1
+  },
+  "largest": [
+   [
+    384430876,
+    "xcorp/v1/meta/tokens.i32"
+   ]
+  ]
+ },
+ "y08": {
+  "bytes": 11855,
+  "files": 4,
+  "small_bytes": 11855,
+  "small_files": 4,
+  "bulk_bytes": 0,
+  "bulk_files": 0,
+  "by_ext": {
+   ".log": 11728,
+   ".txt": 127
+  },
+  "n_ext": {
+   ".log": 3,
+   ".txt": 1
+  },
+  "largest": []
+ },
+ "yb": {
+  "bytes": 1075909814574,
+  "files": 302634,
+  "small_bytes": 506933227055,
+  "small_files": 287287,
+  "bulk_bytes": 568976587519,
+  "bulk_files": 15347,
+  "by_ext": {
+   ".safetensors": 1053794068405,
+   ".f32": 7339376404,
+   ".bin": 3507191808,
+   ".so": 2321615837,
+   ".npz": 2269582433,
+   ".12": 1576380212,
+   ".pt": 1212978099,
+   ".9": 996728592
+  },
+  "n_ext": {
+   ".safetensors": 210642,
+   ".npz": 53483,
+   ".h": 9885,
+   ".py": 7768,
+   ".pyc": 7283,
+   ".json": 3885,
+   ".f32": 1903,
+   ".log": 1558
+  },
+  "largest": [
+   [
+    3507191808,
+    "yb/d1108/g-agent/top.bin"
+   ],
+   [
+    1746942600,
+    "yb/w79/h-k5edyswjasym_r0_lr1e-4_s1/model/model.safetensors-00001-of-00001.safetensors"
+   ],
+   [
+    1746942600,
+    "yb/w79/h-k4edyswjasym_r0_lr3e-4_s1/model/model.safetensors-00001-of-00001.safetensors"
+   ],
+   [
+    1746942600,
+    "yb/w79/h-k4edyswjasym_r0_lr1e-4_s1/model/model.safetensors-00001-of-00001.safetensors"
+   ],
+   [
+    1746942600,
+    "yb/w75/m08perm/model.safetensors-00001-of-00001.safetensors"
+   ]
+  ]
+ }
+}
