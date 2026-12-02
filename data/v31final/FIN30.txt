@@ -1,0 +1,4 @@
+12-01 FIN30 (plan246, ckpt-1e+07 = 14.8M rows) vs unhealed 3.00, paired per-doc bootstrap (cmp214), KL / gen row:
+JV31 unhealed 0.02407 FIN30 0.02236 ratio 0.9290 [0.8609, 0.9747] docs better/worse 361 61
+JT31 unhealed 0.01579 FIN30 0.01511 ratio 0.9570 [0.9549, 0.9592] docs better/worse 2 0
+JX31 unhealed 0.03716 FIN30 0.03342 ratio 0.8993 [0.7585, 1.0358] docs better/worse 231 39
