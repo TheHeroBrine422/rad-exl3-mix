@@ -1,5 +1,5 @@
 {
- "_doc": "Hand-written role of every slice / collection that touched calib documents (mkledger.py joins it with the goldens). role: train (weights fitted to the tokens; never verify for that line), fit-hessian (second-order stats with many parameters per layer), fit-diag (per-row diagonal stats), fit (proxy / knapsack calibration, smooth few-parameter fits), select (accept/reject or best-of picks judged on it), monitor (validation curve, reused often), check (a handful of before/after reads), final (one read of fixed finalists). decisions: rough number of choices judged on it (null = not a decision slice). line: the model line it can bias (all = every quant, including turboderp's). Proxy lines (proxy-2b, proxy-08): Qwen3.5 small-model work on the 4070; they bias only proxy decisions, but method choices made there carry to the 27B. The 0.8B YAQA collection (#33-08) read xcorp, not calib: no ledger line.",
+ "_doc": "Hand-written role of every slice / collection that touched calib documents (mkledger.py joins it with the goldens). role: train (weights fitted to the tokens; never verify for that line), fit-hessian (second-order stats with many parameters per layer), fit-diag (per-row diagonal stats), fit (proxy / knapsack calibration, smooth few-parameter fits), select (accept/reject or best-of picks judged on it), monitor (validation curve, reused often), check (a handful of before/after reads), final (one read of fixed finalists), report-only (a set that is only ever read to report, never to select / tune; the w252 JN sets). decisions: rough number of choices judged on it (null = not a decision slice). line: the model line it can bias (all = every quant, including turboderp's). Proxy lines (proxy-2b, proxy-08): Qwen3.5 small-model work on the 4070; they bias only proxy decisions, but method choices made there carry to the 27B. The 0.8B YAQA collection (#33-08) read xcorp, not calib: no ledger line.",
  "golden-calA": {
   "role": "fit",
   "line": "v2",
@@ -623,5 +623,23 @@
   "line": "v3.1",
   "decisions": 0,
   "note": "lead 11-22: the QAD long-context judge golden-jlong: the 74 qad-pool docs longer than 8,192 tokens, whole (up to 246,898 tokens), only positions >= 8,192 scored (528,414 gen rows; never trained: every QAD plan caps docs at their first 8,192 tokens), cut from the published calib golden with eval/golden_pick.py (idx:0:8192); served reads JL-* of unhealed 2.50 / 3.00 and QAD checkpoints (report / screening; finalists still read verify)"
+ },
+ "golden-jncalib": {
+  "role": "report-only",
+  "line": "v3.1",
+  "decisions": 0,
+  "note": "w252 (12-02): JN-calib: 349 public documents in JV31's category / kind / length mix; new public sources (not calib / public / xcorp-v1 / xgap-v1), 13-gram dedup; V3 vs V3.1 reads only, nothing selected or tuned on it"
+ },
+ "golden-jngap": {
+  "role": "report-only",
+  "line": "v3.1",
+  "decisions": 0,
+  "note": "w252 (12-02): JN-gap: 356 public documents in JX31's cell mix; new public sources (not calib / public / xcorp-v1 / xgap-v1), 13-gram dedup; V3 vs V3.1 reads only, nothing selected or tuned on it"
+ },
+ "golden-jnood": {
+  "role": "report-only",
+  "line": "v3.1",
+  "decisions": 0,
+  "note": "w252 (12-02): JN-ood: 305 public documents, 6 categories x 50 far from the training distribution + 5 very long; new public sources (not calib / public / xcorp-v1 / xgap-v1), 13-gram dedup; V3 vs V3.1 reads only, nothing selected or tuned on it"
  }
 }

@@ -27,9 +27,16 @@ claim_next() {
 pending() {  # any SPEC unfinished and not being read by a live loop (inputs present or not)?
   for SP in "${SPECS[@]}"; do IFS=: read VER VAR SZ SET <<< "$SP"; N=JN$SET-$VER-$VAR-$SZ; [ -f $O/$N.json ] && continue
     p=$(cat $W/claims/$N/pid 2>/dev/null); if [ -n "$p" ] && kill -0 $p 2>/dev/null; then continue; fi; return 0; done; return 1; }
+ready() {  # a SPEC that could be claimed now (unfinished, not claimed by a live loop, inputs present)? looked at WITHOUT the card lock, so waiting loops never touch the lock
+  for SP in "${SPECS[@]}"; do
+    IFS=: read VER VAR SZ SET <<< "$SP"; N=JN$SET-$VER-$VAR-$SZ; [ -f $O/$N.json ] && continue
+    RAD=$(file $VER $VAR $SZ); G=$Q/queue/slices/golden-jn$SET; [ -f "$RAD" ] && [ -f $G/.done ] || continue
+    p=$(cat $W/claims/$N/pid 2>/dev/null); if [ -n "$p" ] && kill -0 $p 2>/dev/null; then continue; fi; return 0
+  done; return 1; }
 idle=0
 while pending; do
   [ -f $W/STOP-reads ] && exit 0
+  ready || { idle=$((idle+1)); [ $idle -gt 2000 ] && exit 0; sleep 30; continue; }
   eval "exec {lk}>$(CARDLOCK $C)"; flock $lk                     # the card first (blocking), then the work is chosen: another card's loop never waits behind this one's lock
   SP=$(claim_next) || { exec {lk}>&-; idle=$((idle+1)); [ $idle -gt 600 ] && exit 0; sleep 30; continue; }       # nothing ready (inputs still being recorded / downloaded): look again in 30 s
   idle=0
