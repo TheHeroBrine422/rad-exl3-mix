@@ -17,7 +17,7 @@
   "default_prompt_name": null,
   "model": "hf/0.6b"
  },
- "n_texts": 42,
+ "n_texts": 44,
  "tok_identical": 0,
  "tok_mismatch": [
   "short-en",
@@ -41,6 +41,8 @@
   "rust",
   "medium-en",
   "medium-code",
+  "long-license",
+  "long-code",
   "p-web-short",
   "p-sts-en",
   "p-bitext-de",
@@ -65,9 +67,9 @@
  ],
  "usage_mismatch": [],
  "cos_batch_min": 0.9999139409082395,
- "cos_batch_mean": 0.9999510587542214,
+ "cos_batch_mean": 0.9999512387968118,
  "cos_single_min": 0.9999139409082395,
- "cos_single_mean": 0.9999510587542214,
+ "cos_single_mean": 0.9999512387968118,
  "n_below_0999": 0,
  "retrieval": {
   "n_query": 8,
@@ -271,6 +273,22 @@
    "cos_single": 0.9999575128150121,
    "cos_batch_vs_single": 1.0,
    "norm": 0.9999999697149902
+  },
+  {
+   "id": "long-license",
+   "n_tok": 2274,
+   "cos_batch": 0.9999550217487517,
+   "cos_single": 0.9999550217487517,
+   "cos_batch_vs_single": 1.0,
+   "norm": 0.9999999994540631
+  },
+  {
+   "id": "long-code",
+   "n_tok": 5510,
+   "cos_batch": 0.9999550176336791,
+   "cos_single": 0.9999550176336791,
+   "cos_batch_vs_single": 1.0,
+   "norm": 1.0000000374825357
   },
   {
    "id": "p-web-short",
