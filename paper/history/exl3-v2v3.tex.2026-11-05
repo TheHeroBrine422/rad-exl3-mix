@@ -1,0 +1,523 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\tabcolsep}{4pt}
+\graphicspath{{fig/pdf/}}
+
+\title{\textbf{Mixed-width EXL3 for Qwen3.8-27B on AMD RDNA4:\\
+a measured allocation search (EXL3-V2) and the road to integer compute (EXL3-V3)}}
+\author{Hero422\\\small\url{https://github.com/TheHeroBrine422/rad-exl3-mix}}
+\date{November 2026 --- working draft (EXL3-V3 sections report work in progress)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe two generations of EXL3 trellis quantisations of Qwen3.8-27B for the radiance engine on AMD Radeon AI PRO
+R9700 cards (gfx1201). \textbf{EXL3-V2} (released, 16 sizes from 1.5 to 9.0 bits per weight) keeps EXL3's codes and
+kernel but gives every tensor its own bit width: we quantised the model ourselves at 1--8 bits on the challenge's
+calibration Hessians (in-sample proxy error $0.75$--$0.80\times$ the reference EXL3 tensors), fitted a sensitivity model with
+an explicit depth-compounding term, solved each size exactly by dynamic programming and refined the answers with
+$\sim$1,450 measured evaluations under a fixed train / held-out split of the calibration corpus. On the challenge's
+private corpus its KL at equal size is 10--28\% below turboderp's reference EXL3 ladder (the SC set). Against IQR-V4,
+the strongest other format, it is 6--18\% higher from 2.5 to 5\,bpw (IQR-V4 is 1--3\% smaller at equal KL), level at
+5.5 and 14--36\% lower from 6\,bpw up. \textbf{EXL3-V3} (in progress) targets speed and a new quantiser stack: trellis
+codes searched on int8 and int4 value grids so that a two-pass kernel can run radiance's integer prefill tile;
+fractional rates in 1/8 steps (any $K=a/b$ in principle), including sub-1-bit rates, from one generalised trellis; a
+diagonal output-side Hessian
+($\Sigma\,dy^2$, block-normalised against a heavy tail we found on the 27B); joint sibling-scale refits; sequential
+targets for the residual writers; and frozen-code scale healing. On a 0.8B proxy of the same architecture the stack
+reaches $0.755\times$ (3 bits) and $0.704\times$ (2 bits) the KL of our tuned base quant, and $0.67\times$ / $0.50\times$
+with healing; the 27B confirmations are running. We report the methodology (fixed data pools, paired per-document
+bootstraps, pass rules written before data) and the negative results in detail.
+\end{abstract}
+
+\section{Setting}
+\textbf{Task.} The radiance quantisation challenge scores a quantised Qwen3.8-27B by its mean KL divergence to the bf16
+model (teacher-forced, bf16 KV cache, the reference's top-512 distribution) on a private corpus drawn like two
+published ones (calib: 10.26M tokens, 4,789 documents; public: 1.69M tokens, 596 documents), within size categories;
+the trunk GEMM time per decoder layer at 2,048 tokens (\texttt{gemm\_us}) is reported beside it. Size is the stored
+tensor payload: $\text{bpw} = 8\cdot\text{bytes} / 26{,}895{,}998{,}464$, embedding and head included.
+
+\textbf{Model.} 64 layers, a 3:1 hybrid of gated delta-net (GDN) linear attention and gated full attention (16
+layers, 4 KV heads of dimension 256), a dense SwiGLU MLP ($5{,}120 \to 17{,}408$), an untied 248K-token vocabulary
+(embedding and head are $\sim$9\% of the parameters).
+
+\textbf{Hardware.} Two R9700 (32\,GB, gfx1201) in one host with 30\,GB of RAM (the binding constraint for head
+quantisation and Hessian collection); CPU work on a Threadripper PRO 5975WX and a dual Xeon 8251C; an RTX 4070 (12\,GB)
+for proxy experiments on Qwen3.5-0.8B, which shares the block design and vocabulary.
+
+\textbf{EXL3.} Each linear $W$ is rotated by random signs and 128-point Hadamard transforms on both sides, with
+per-channel scales $s_u$ (input) and $s_v$ (output), so that $W_q = \mathrm{diag}(s_u)\,H\,Q\,H\,\mathrm{diag}(s_v)$.
+Each $16\times16$ tile of $Q$ is coded by a bitshift trellis: a 16-bit state advances by $K$ bits per weight and a
+computed codebook (\texttt{mul1}, a byte-sum hash of the state) maps the state to a value. LDLQ (block GPTQ) feeds each
+16-column block's error forward through the input Hessian $H_\text{in}$. Our driver wraps exllamav3's quantiser; the
+serving kernels are our radiance plugins.
+
+\section{EXL3-V1}
+A port of the published EXL3 ladder (turboderp) to radiance with our kernel plugins, plus a Lloyd--Max embedding under a
+128-point Hadamard (1--8 bits, decoded by a gather kernel). It established the serving path and the evaluation
+pipeline (radiance's own KL mode, whole documents, bf16 KV).
+
+\section{EXL3-V2: measured mixed widths}
+\textbf{Options per tensor.} (i) Every linear quantised by us at $K=1\ldots8$ on the published calibration Hessians (the
+sum of $xx^\top$ over every calib token). Our tensors have $0.75$--$0.80\times$ the proxy error of the reference EXL3
+tensors at $K=1$--$4$, the first and largest V2 gain (in-sample: $\sim$0.85$\times$ on a held-out Hessian half; equal
+in real KL at $K6$). (ii) The reference tensors where $\ge5$ bits (used at 3.5, 5.5--7.0, 8.0 and 9.0\,bpw). (iii)
+Lloyd embedding levels. (iv) bf16 where it pays (33 tensors at 9.0\,bpw; mixes with a bf16 head broke, KL 17, through
+a plugin bug found and fixed later; not re-tested since).
+
+\textbf{Proxy error.} For every (tensor, option), $e = \mathrm{tr}(\Delta W H_\text{in} \Delta W^\top)/\text{rows}$
+with $W_q$ decoded by the plugin's own host decoder, bit for bit what the kernel serves ($\sim$8,100 rows).
+
+\textbf{Sensitivity model.} The predicted KL of a mix is a recursion over depth,
+\[ P_l = P_{l-1}\,(1+\kappa_l X_l) + X_l,\qquad X_l=\textstyle\sum_{w\in l} s_w\, e_w^{\,q}, \]
+with $\log s_w$ piecewise linear in depth per tensor group (attention in/out, GDN in/out, gate\_up, down; knots every
+8 layers), the compounding $\kappa_l$ on depth knots, a factor per quantiser family (the reference ``plain'' tensors
+cost $1.15$--$1.23\times$ more KL per unit of proxy error than ``SC'' ones), and offsets per embedding level and per
+calibration slice. Least squares on log KL over $\sim$1,200 measurements: whole mixes, group swaps on a 4\,bpw base,
+embedding and head swaps, single-layer probes. A symmetric global link instead of the directional recursion fitted
+worse (cross-validated log-RMSE 0.19, plain additive 0.28, vs 0.11--0.13).
+
+\textbf{Solver.} The recursion couples layers, so allocation is an exact dynamic programme over layers with 1\,MiB
+byte buckets (nearest rounding, exact-size check), not an independent knapsack. A Lagrangian multiple-choice-knapsack
+sweep, used first, was exact only on hull points and could not take the directional term.
+
+\textbf{Search.} A streaming loop refits the model after every $\sim$6 measurements and rewrites the queue: the mean
+model's mix per size; Thompson mixes (the DP under refits on a per-document bootstrap of the measurements); local search
+around the best measured mix; exploration under deliberately tilted sensitivities (one group $\times0.6$/$\times1.6$,
+depth slopes, random directions); targeted swaps for options without direct data. The shares between kinds adapt to
+how often each beats its producing fit. $\sim$1,450 evaluations on two GPUs, 1.5--5\,min each on 90--165K scored
+positions (documents $\le$8K tokens). Targeted swaps fixed an early misfit of the K1/K2 levels; the final fit still
+under-predicts K1-dominated swaps by 20\% (36\% cross-validated), so V3's model gives K1 its own factor. The
+held-out score of the best picks was flat after $\sim$500 steps in the 2.75--4.5\,bpw band.
+
+\textbf{Data discipline.} The calibration corpus is split once into fixed pools that keep its category mix:
+\emph{fit} (0.92M tokens; model fitting), \emph{search} (1.42M; accept/reject), \emph{qad} (5.74M; training) and
+\emph{verify} (2.18M). Finals were picked on a verify slice not used in V2's search (244 documents, 316K positions; it
+shares 30 / 73 documents with two earlier comparison slices) by paired per-document bootstrap among the top
+candidates, ties to the mix built only from our tensors; best-of-many picks scored on fit slices were $\sim$3\%
+optimistic. The public corpus was never used for any choice. The verify pool's two $\sim$250K-token agentic traces,
+scored whole, showed V2's edge over the reference ladder holding from 8K to 250K tokens (2 documents; the ratio is flat
+per position bin).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{board}
+\caption{Leaderboard (private corpus): mean KL against size. EXL3-V2 leads above $\sim$5.5\,bpw, presumably because
+the f16 path keeps exact high-$K$ values; IQR-V4 leads at 2.5--5\,bpw. Reference ladder: turboderp's SC set.}\label{fig:board}
+\end{figure}
+
+\begin{table}[t]\centering\small
+\caption{Leaderboard mean KL. Other formats at the nearest size (bpw), where one lies within 0.17\,bpw; ref.\ EXL3 =
+turboderp's SC set.}\label{tab:board}
+\begin{tabular}{rlll}
+\toprule
+bpw & EXL3-V2 & IQR-V4 & ref.\ EXL3 (SC)\\
+\midrule
+1.98 & 0.1644 & --- & 0.2584 (1.94)\\
+2.49 & 0.0666 & 0.0611 (2.47) & --- \\
+3.00 & 0.0306 & 0.0224 (3.16) & 0.0349 (3.12)\\
+3.49 & 0.0171 & 0.0150 (3.47) & --- \\
+3.99 & 0.00828 & 0.00643 (4.14) & 0.00952 (4.07)\\
+4.50 & 0.00480 & 0.00444 (4.47) & --- \\
+5.00 & 0.00256 & 0.00223 (5.07) & 0.00260 (5.07)\\
+5.49 & 0.00153 & 0.00154 (5.43) & --- \\
+5.98 & 0.00091 & 0.00100 (6.06) & 0.00106 (6.02)\\
+7.00 & 0.00045 & 0.00068 (6.94) & --- \\
+8.00 & 0.00034 & 0.00046 (8.04) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Equal-quality size.} Read sideways, the same curves say how much smaller one format is at the same KL
+(log-KL interpolated in bpw; \texttt{search/lb/eqsize.py}). At the same KL, unsloth's dynamic GGUFs need 15--20\% more
+bits than EXL3-V2 from 2 to 5\,bpw (23--48\% above 6); EXL3-V2 is 2--9\% smaller than the reference EXL3 ladder (SC;
+turboderp's plain set is no better at equal size except at 6\,bpw, by 3\%) and 1--3\% \emph{larger} than IQR-V4 from
+2.5 to 5.4\,bpw, while IQR-V4 needs 3--15\% more bits than V2 from 6\,bpw up. In these terms IQR-V4's lead at
+2.5--5\,bpw is about 0.05--0.12\,bpw.
+
+\textbf{Results.} Fig.~\ref{fig:board}, Table~\ref{tab:board}. At equal size EXL3-V2's KL is 6--18\% above IQR-V4's
+from 2.5 to 5\,bpw, level at 5.5 and 14--36\% below from 6\,bpw up (26--36\% at 7--8\,bpw, presumably because an int8
+grid caps the other formats there). Its weakness is
+speed (Fig.~\ref{fig:speed}): EXL3's fused f16 trellis kernel takes $\sim$8.05\,ms per layer against 3.8--4.4 for IQR
+and 3.7 for the official FP8 checkpoint.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{speed}
+\caption{Leaderboard trunk GEMM time per layer at 2,048 tokens, and our estimate for EXL3-V3's int8 two-pass path.
+The drop at EXL3-V2 9.0\,bpw is presumably its 33 bf16 tensors, which run on plain 16-bit GEMMs.}\label{fig:speed}
+\end{figure}
+
+\section{Methodology}
+\textbf{Paired comparison.} Quants are compared on the same documents: the ratio of mean KL with a 95\% per-document
+bootstrap interval and a $z$ score, plus KL$_{99}$ and KL$_{99.9}$ (bootstrap intervals) and top-1 agreement. The mean
+decides; a tail interval wholly above 1 is a flag. On $\sim$100K positions the paired SE is $\sim$1.5\% for whole mixes.
+Single-tensor swaps (0.1--0.5\% effects) are below that resolution, so measurements are group swaps or whole mixes.
+
+\textbf{Proxy model.} Qwen3.5-0.8B on the RTX 4070 with our quantiser (bit-identical to the reference kernel on CUDA
+after fixes), fake-quantised weights substituted into the bf16 model, bf16 goldens on search-pool slices (166K scored
+positions), documents capped at 2,048 tokens, each run whole and unbatched (batched prefixes change cuBLAS shapes and
+rounding). Seed-to-seed noise (input rotation seed) is $\sim$1\% at $K3$ and $\sim$2\% at $K2$, so most claims use
+2--6 seeds (single-seed results are marked), each with a rule written \emph{before} the data (status words: pass,
+null, negative, inconclusive). Proxy wins are hypotheses until a 27B check; numbers do not
+transfer, rankings should.
+
+\textbf{Noise floor.} For this dense model the floor is near zero: the 0.8B scored against its own golden is
+bit-identical at prefill chunk 2,048 and moves $7\times10^{-4}$ at chunks of 512 or 64 (top-1 98.8\%); the 27B's
+9-bit entry scores $2.8\times10^{-4}$ including its quantisation error.
+
+\textbf{Runtime accounting.} Each experiment records its inference cost: none (codes or scales only), prefill, decode,
+or both. The board scores prefill; we also care about decode.
+
+\section{EXL3-V3: format and kernels}
+\textbf{Integer value grids.} The trellis search can run on a rounded codebook. With the codebook rounded to an int8
+grid ($\pm127 = 3.5\sigma$), searched codes cost $\times1.000$--$1.004$ proxy error at $K=1$--$6$; rounding existing
+codes after the fact costs an estimated +17\% at $K5$ and +60\% at $K6$ ($K6$ confirmed in KL), so the search must see
+the grid. The int8 grid costs
+$\times1.02$ at $K7$ and $\times1.35$ at $K8$, so the top of the ladder keeps the unrounded codebook and the f16 path.
+An int4 grid costs $\times1.01$ at $K2$ and $\times1.07$ at $K3$ (a full sweep $K0.125$--$3.5$ is running).
+
+\textbf{Activations.} Rotated activations ($s_u$ and the same Hadamard), symmetric integers per group of the input
+dimension. Measured at a 6-bit base (KL 0.00101): int8 per 128 adds $5\times10^{-5}$, per 256--1,024
+$1.5$--$1.8\times10^{-4}$, per token $4.7\times10^{-4}$; int4 per 64 adds $\sim$0.008 on gate/up and $\sim$0.004 on
+down. A per-tensor proxy (337 tensors $\times$ 32 configurations, calibrated to $\pm30\%$ on measured KL) prices these
+for the solver. Measured matrix throughput on gfx1201: int8 $\sim$255 TOPS, int4 $\sim$490, our f16 path $\sim$116 in
+the per-shape timings (an earlier microbenchmark gave 130--137).
+
+\textbf{Two-pass prefill.} IQR's prefill decodes each weight once per step into an int8 plane in scratch and runs
+radiance's shared int8 prefill tile (128$\times$128 blocks, weight read in fragment order straight into registers,
+activation staged in LDS). EXL3 maps onto it directly: $s_u$ and the Hadamard go into the activation quantiser, the
+trellis decodes to int8 (or int4) values once per weight per step, and $s_v$ is the row scale after the K loop. Our
+existing f16 two-pass form already showed the principle (gate\_up 8.08$\to$6.74\,ms, down 4.33$\to$3.65\,ms, byte-identical
+output). Estimate for the int8 path: 4.0--4.3\,ms per layer (vs 8.05). RDNA4's int4 instruction multiplies int4 by int4, so
+int4 activations (A4) need int4-grid weight codes. A4 on every MLP tensor (gate\_up and down, $\sim$67\% of trunk
+FLOPs; design estimate $\sim$14\% lower \texttt{gemm\_us}) failed its 0.8B test at $K2$ ($\times1.14$ unhealed,
+$\times1.16$ healed, against $\le1.10$). A4 is therefore a per-tensor knapsack option on int4-grid weights for the fast
+variant at $\le3$\,bpw, priced per tensor family on the 27B; its kernel is built only if the knapsack predicts a clear
+gain. Each size ships as a \emph{fast} variant (integer paths where cheap) and an \emph{accurate} one; a third (A4)
+variant at $\le3$\,bpw only if it is $\ge$15\% faster than the fast one.
+
+\textbf{Fractional and sub-1 rates.} One generalised trellis takes a repeating shift pattern ($2,3$ = $K2.5$;
+$2,2,2,3$ = $K2.25$); a 0-bit step keeps the state and reads the codebook at a salted index, giving
+$K0.125$--$0.875$. The GPU quantiser (\texttt{qtf2}, 1/8 steps) is exact on every old rate and both codebooks. On real
+tensors the fractional rates sit on the integer error curve (medians $0.99$--$1.01\times$ the interpolation, every tensor
+within $0.95$--$1.04$) and the sub-1 rates continue it smoothly (Fig.~\ref{fig:frac}). The V3 ladder: int4-grid codes $K0.125$--$3$ and int8-grid $K2$--$5$ in 1/8 steps,
+int8 quarter steps to $K7$, unrounded quarter steps $K6$--$8$: 66 levels, $\sim$180 GPU-hours.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{frac}
+\caption{CPU trellis proxy on 14 real tensors: relative proxy error against rate, including sub-1 and fractional
+rates; dashed: the $2^{-2K}$ slope from $K1$.}\label{fig:frac}
+\end{figure}
+
+\section{EXL3-V3: quantiser stack}
+Numbers in this section are the 0.8B proxy unless marked 27B: KL ratios on the search golden, paired, 2--3 seeds
+(every seed in the same direction) unless marked single-seed or mixed. ``Base'' is our tuned one-sided quant (per-family damping, int8 grid).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{stack}
+\caption{0.8B proxy: cumulative KL ratio against the tuned base as each step is added (mean of two seeds, measured,
+not multiplied).}\label{fig:stack}
+\end{figure}
+
+\subsection{Output-side Hessians}
+\textbf{Full YAQA fails.} Sketch B (gradient-weighted $H_\text{in}$ and a sketched $H_\text{out}$, two-sided LDLQ) was
+worse than one-sided LDLQ at 1K--8K sequences: $K3$ +7\%, $K2$ +15\% at 8K. A factorial (single seed) showed why: replacing the
+calibration $H_\text{in}$ by the gradient-weighted one alone costs +20\%; keeping the calibration $H_\text{in}$ and
+adding only $H_\text{out}$ gains $-9.9\%$.
+
+\textbf{The diagonal suffices.} $H_\text{out}$'s diagonal, $\Sigma_t\, dy_t^2$ (the output gradients of the
+cross-entropy at tokens sampled from the model's own distribution, i.e.\ the Fisher; damped 0.01), keeps the gain:
+$K3$ $-8.8\%$, $K2$ $-6.3\%$ over 3 seeds. Restricting the loss to scored positions (gen mask) adds $K3$ $-2\%$,
+$K2$ $-4\%$. 1,024 long windows suffice on the 0.8B (512 is 2\% worse at $K3$, level at $K2$; nothing gained past
+1,024; short documents neutral; our own agent traces as collection data +3.5\% worse). The gain comes from the inputs
+of the MLP (44\%) and GDN (39\%) blocks, attention inputs 13\%, writers 3\% (single seed), and holds at $K4$/$K5$. A
+diagonal is $\sim$10\,MB of accumulators: one fp32 pass over 1,920 sequences (1,350 distinct windows; the rest repeat
+windows with fresh labels) on the 27B takes $\sim$20\,h on both cards (activations parked in pinned host memory to fit).
+
+\textbf{A heavy tail (27B).} Splitting the collection into 128-sequence blocks shows that in early layers a few
+blocks carry 4--25$\times$ the median energy, concentrated in few rows (layer-0 gate: max/mean $\sim$6,000 against
+$\sim$100), while layers 35--63 are flat (Fig.~\ref{fig:tail}). A quantiser-level check on 3 layers at $K2.5$ (train on even blocks, score the
+output-weighted error under the odd blocks) is non-monotonic with the plain mean; scaling every block to the same
+per-tensor total before averaging removes the damage, is 1.6\% better at 768 training sequences and plateaus from
+$\sim$384 (Fig.~\ref{fig:hconv}). The 27B swap test uses the block-normalised diagonal. This matches IQR-V4's report that
+Hessian reweightings follow a heavy tail of per-token gradient energy; a robust estimator may be what separates a
+working reweighting from a failing one.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{tail}
+\caption{27B: energy of the $\Sigma dy^2$ diagonal of each layer's gate\_proj per 128-sequence block, relative to the
+layer's median block (log scale). Blocks 6 and 9 dominate layers 0--18, block 11 is high in layers 25--33, layers 35--63
+are flat ($\le1.5\times$).}\label{fig:tail}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{hconv}
+\caption{27B, layers 10/39/50 at $K2.5$: output-weighted proxy error with $H_\text{out}$ against none, as the
+training sample grows. The plain mean jumps when an outlier block enters; the block-normalised mean does not.}
+\label{fig:hconv}
+\end{figure}
+
+\subsection{Scale refits and the writers}
+\textbf{Joint SwiGLU scale refit (swj).} Codes fixed, the gate and up output scales are refitted jointly through the
+nonlinearity, per channel $\min_{c_g,c_u} \sum_t (\mathrm{silu}(g_t)u_t - c_u\,\mathrm{silu}(c_g\hat g_t)\hat u_t)^2$
+($c_u$ closed form, $c_g$ on a grid): $0.970$ ($K3$) and $0.912$ ($K2$) on top of $H_\text{out}$ (on the plain base:
+0.969 / 0.914). A per-family global scale factor gains about as much on the plain base ($K3$ 0.973, $K2$ 0.911; single
+seed); combining it with swj is unresolved.
+
+\textbf{Sequential targets for the writers.} The residual writers (down, GDN out, attention out) are requantised last,
+with $H_\text{in}$ and the LDLQ target taken from the inputs that their \emph{already quantised} siblings produce, and
+the clean output as target ($\rho=0$; $\rho=0.5$, half-way to the quantised output, is worse, as is $\rho=-0.25$).
+With $\rho=0$: $K3$ $\approx$0.81, $K2$ $\approx$0.75 of the plain base; $\approx$0.845 / 0.78 on top of
+$H_\text{out}$; at $K4$/$K5$ 0.868 / 0.888 (measured at $\rho=0.5$). The correction is specific
+to the siblings it was computed on (applied to siblings of another seed: 1.049 / 1.026), so it runs last, on the shipped
+mix. Done in the order $H_\text{out}\to$ swj $\to$ writers, the whole stack is $0.755$ ($K3$) and $0.704$ ($K2$) of the base
+(Fig.~\ref{fig:stack}).
+
+\subsection{Frozen-code scale healing}
+\textbf{Mechanism.} Because $W_q = \mathrm{diag}(s_u)HQH\mathrm{diag}(s_v)$, per-input and per-output multipliers on
+the dequantised weight are exactly multipliers on the stored $s_u$/$s_v$: no format change, no inference cost. The
+student wraps each trunk linear as $y = e^{c}\odot W_q(e^{r}\odot x)$ (plus the attention q/k norms and the final
+norm), with gauge directions removed (down's $r$ tied to up's $c$; $v$'s $c$ tied to $o$'s $r$ over the GQA group); 283
+vectors, 554K values on the 0.8B (an estimated 5--10M on the 27B). Loss: full-vocabulary $\mathrm{KL}(p_\text{bf16}\|q)$
+summed over scored positions of qad-pool windows of 2,048 tokens; Adam, 512 steps of 4 windows, cosine schedule,
+$|\log|\le0.3$, early stopping on 48 held-out search-pool documents; the result folds back into the stored scales.
+
+\textbf{Structural results} (headroom, depth, precision and library: single seed).
+\begin{itemize}
+\item \emph{Headroom.} An in-sample oracle (trained and stopped on the scoring documents) reaches 0.432 ($K3$) and
+0.377 ($K2$) of the base; the held-out-stopped run 0.822 and 0.619, i.e.\ 31\% and 61\% of the oracle's gain
+generalises.
+\item \emph{Depth.} Healing only the last quarter of the layers keeps 41--45\% of the all-layer gain: all layers are
+needed, and the backward cannot be truncated.
+\item \emph{Precision.} Per-layer gradient cosine, bf16 vs fp32 backward, passes at every layer (cosine $\ge$0.95 or
+above the fp32 split-half cosine): a bf16 backward is enough.
+\item \emph{Library.} Scales healed once per uniform level and carried into mixed-width mixes keep 79--85\% of a
+per-mix healing's gain (a short per-mix polish: 96--97\%). Healing can be done once per ladder level.
+\item \emph{Stacking.} On the full stack: $K3$ 0.886--0.891, $K2$ 0.71--0.72 (Fig.~\ref{fig:stack}); with a lower
+learning rate $K4$ 0.949 (seed 0; at lr $10^{-3}$, $K4$/$K5$ never improved on held-out). Tails improve too (checked on
+the stack without swj; KL$_{99.9}$ gains less than the mean).
+\item \emph{Data.} One pass over fresh windows equals two epochs at equal compute (0.995), and the held-out curve was
+still falling at the end of the first epoch (Fig.~\ref{fig:heal}). A broader mix (our 96M-token corpus rebuilt from the
+challenge corpus's upstream sources, 80\%, plus our own coding-agent traces, 20\%) is 1.4\% worse on calib-like text
+(inconclusive by its rule); its effect on real use is not measured by a calib-drawn golden.
+\item \emph{Cost (27B, estimated).} $\sim6\cdot27\text{B}\cdot4\text{M}$ tokens $\approx7\times10^{17}$ FLOPs (student
+forward, recompute and input gradients, no weight gradients; teacher logits stored, an online teacher adds a third):
+$\sim$1.5--3\,h per size on two R9700s with the student's codes decoded per layer on the fly.
+\end{itemize}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{heal}
+\caption{0.8B healing: held-out KL relative to the unhealed stack. The second epoch (repeated windows) adds little;
+one pass over twice as many fresh windows ends level ($K2$) or slightly lower ($K3$); on the scoring golden 0.995--0.997.}\label{fig:heal}
+\end{figure}
+
+\begin{table*}[tp]\centering\small
+\caption{What did not work (0.8B proxy unless marked; ratios are KL vs the stated baseline).}\label{tab:neg}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+idea & result\\
+\midrule
+YAQA Sketch B, two-sided LDLQ & $K3$ +7\%, $K2$ +15\% at 8K sequences vs one-sided; the loss is its gradient-weighted
+$H_\text{in}$ (+20\% alone; 27B gates +31 to +44\%)\\
+bf16 backward for $H_\text{out}$ collection (27B) & gradients unusable in early layers; split-precision fp32 emulation
+(0.8B) 10$\times$ better than bf16 but fails its rule: the collector stays fp32\\
+Sampled-row and full $H_\text{out}$ on the 27B (early gates) & +17 to +30\% at $K2$/$K3$ with $\sim$200 sequences: far
+too few samples for a full factor\\
+Diagonal output scales from the gradient (27B) & $K2$ +10--15\%, $K3$ +4\%\\
+Sketch A refined weights $\Sigma(x^\top H_\text{in}x)dy^2$ & no better than Sketch B; $\Sigma dy^2$ +2\% better\\
+Activation-denoising LDLQ target (level-matched noise) & $K3$ 1.031, $K2$ 1.10\\
+Sequential (quantised-upstream) target for \emph{all} tensors & $K3$ 1.53$\times$, $K2$ 2.31$\times$: only the writers
+with sibling inputs benefit\\
+Gen-weighted input Hessians & $K3$ 0.998; $K2$ 0.976 (every seed, short of its 0.97 bar): inconclusive\\
+Analytic SwiGLU diagonal for gate/up $H_\text{out}$ & fails its cosine gate (median 0.86)\\
+Per-group weight scales at low $K$ (27B CPU) & 1.3--1.8\% better at equal $K$, 8--20\% worse at equal bits after the
+scale bytes\\
+Upstream's automatic output-scale rule (27B) & +2.5\% ($z$ 2.1)\\
+Best-of-$N$ rotation seeds (27B) & seed spread 0.5\%: nothing to select\\
+Residual-stream rotation for integer activations (27B CPU) & int8 per-128 activation error 6.6$\times$ worse\\
+Int4 activations on every linear (27B, per row) & +0.149 KL at a 6-bit base; per-128 groups 5$\times$ better, still
++0.009 (gate\_up) / +0.006 (down) per family\\
+Int4 activations on every MLP tensor at $K2$ & $\times1.14$ unhealed, $\times1.16$ healed (rule $\le1.10$): A4 only as
+a per-tensor option\\
+Row-slab $K$ (27B CPU) & ceiling $\sim$0.05 bit on the large tensors; low priority\\
+Vocabulary-tiered embedding and head (27B) & 30K rows at 3 bits, rest at 1: KL 0.0140 vs uniform 0.0081; rest at 2:
++40\% over bf16 on multilingual text: rare-token rows matter more than frequency predicts\\
+Heads above $K6$ (27B) & 5--16$\times$ less proxy error, KL within noise\\
+2-bit Lloyd embedding (27B) & clearly worse than 3-bit at normal sizes\\
+Symmetric compounding term; per-layer edge offsets (V2 fit) & worse CV error (0.19 vs 0.11--0.13); no ranking gain\\
+Learned residual re-ranker on top of the fit (ridge, XGBoost, GP) & log-RMSE 0.157 / 0.127 vs the fit's 0.118\\
+Noise-injection sensitivity, Shapley interactions, RCO, black-box BO & not cheaper than measured swaps, or needs
+$\sim$10K evaluations / a differentiable 27B pass: dropped\\
+Saturation-aware (non-additive) KL model on V2's data & no gain at 1.5--9\,bpw: our errors compound rather than saturate\\
+Dead-unit census of writer inputs (27B) & $\sim$0.03\% of columns near-dead: no format feature\\
+Two quantiser processes per card; bigger trellis batches & +14\% throughput only; cost flat from 64 to 8,704 tiles\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Smaller items}
+Tile coordinate descent after LDLQ: $-0.7\%$ proxy error (27B CPU proxy), every tensor, stacks with the codebook below.
+A cubic-warped int8 codebook ($v + 0.02v^3$ on the standardised byte sum): $-1.7$ to $-2.7\%$ KL alone, on which it
+was adopted (11-02); it then added nothing on top of $H_\text{out}$ (6 seeds), so it is likely dropped. Damping per
+family (input projections 0.005, the rest 0.025). Coding down\_proj as the residual after a per-channel prediction
+from the decoded up\_proj (and gate\_proj): $0.865\times$ ($0.833\times$) proxy error (27B CPU proxy; KL not yet
+measured), flat across $K1.5$--$4$, down to $\sim$0.70 in layers 23--36; a permuted-predictor control gives $1.000$;
+$\approx$0.02\,bpw for one extra GEMM (up only; 0.03 with gate) (Fig.~\ref{fig:a1}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{a1}
+\caption{27B CPU proxy at $K2.5$: down\_proj error when coded as the residual after a per-channel prediction from the
+decoded up (and gate), against plain coding; the permuted control is flat at 1.}\label{fig:a1}
+\end{figure}
+
+\section{Negative and null results}
+
+Table~\ref{tab:neg} lists them with their measured cost. Two patterns stand out. First, replacing the calibration input
+Hessian by gradient-weighted or denoised estimates, or by quantised-upstream ones for all tensors, lost; the largest
+gains \emph{add} output-side or sibling information to it. Second, single-tensor effects are below the
+resolution of end-to-end KL on our slices, which shaped the whole search design (group swaps, whole mixes, proxies with
+written rules).
+
+\section{Status and projection}
+Done or nearly done on the 27B: the radiance 1.16.0 port (built; the swap test runs on it, plugin parity tests
+pending), the $\Sigma dy^2$ collection (stopped at 1,920 sequences), the A1 CPU sweep; the sub-1 and int4-grid CPU
+sweeps are running. Next: the $H_\text{out}$ swap test at $K2.5$ (running), the two-pass kernels and their timing, the
+66-level ladder, healing per level. Taking roughly half the 0.8B stack gain and the knapsack gain of the V3 option menu
+(predicted with the V2 model: $-21\%$ at 2\,bpw, $-10\%$ at 3 and 4, $-6\%$ at 5), EXL3-V3 lands $\sim$33\% below V2 in
+KL at 2\,bpw, $\sim$23\% at 3, $\sim$20\% at 4 and $\sim$12\% at 5 before healing. At equal quality that is $\sim$0.2\,bpw smaller
+from 2 to 4\,bpw and $\sim$0.1 at 5, i.e.\ $\sim$10\%, 6\%, 4\% and 2\% smaller files (a percentage KL gain is worth
+more bits where the curve is flat, but a fixed bit saving is a larger share of a small file). Prefill in the fast
+variant: an estimated 4.0--4.3\,ms per layer, 8--16\% above FP8 (not yet measured). The risks are the transfers: the
+swap test, the tail, and healing at scale. Sizes: 2.0, 2.5--4.5 (the focus), 5.0, 6.0 and 7.0, each fast and accurate,
+plus research points at 1.5 and 1.75\,bpw and then in 0.1\,bpw steps below 1.5.
+
+\section*{Acknowledgements}
+turboderp (EXL3, exllamav3); Deadcode (radiance, the challenge, IQR); the radiance contributors whose kernels and
+reviews this builds on.
+
+
+\onecolumn
+\appendix
+\section{Reproducibility details}
+
+\subsection{Quantiser settings (V3 ladder and 0.8B proxy)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+item & setting\\
+\midrule
+codes & bitshift trellis, 16-bit state, $16\times16$ tiles; fractional $K=a/b$ by a repeating shift pattern; 0-bit
+steps read the codebook at a salted index; GPU quantiser \texttt{qtf2} (exllamav3 fork + 7 patches)\\
+codebook & \texttt{mul1} rounded to an int8 grid ($\pm127=3.5\sigma$) by default; int4 grid for the bottom ladder;
+unrounded at $K\ge6$ (f16 path)\\
+input-Hessian damping & 0.005 on attention and GDN input projections (0.05 below $K1$), 0.025 on everything else;
+scaled Hessian on\\
+$H_\text{out}$ & diagonal $\Sigma_t dy_t^2$, cross-entropy at tokens sampled from the model's own distribution (Fisher),
+scored (gen) positions only, output damping 0.01, block-normalised over 128-sequence blocks (27B); collected over long
+qad-pool windows of 2,048 tokens (0.8B: 1,024 windows; 27B: 1,920 sequences over 1,350 windows), fp32 forward and
+backward\\
+swj & per MLP channel, $c_g$ on a grid 0.6--1.4 step 0.01, $c_u$ closed form; statistics from the bf16 model's MLP
+inputs on fit-pool documents (cap 4,096 positions per document)\\
+writers & sibling moments over 1M calib tokens through the quantised siblings; $\lambda=1$, $\rho=0$ (clean-output
+target); only down\_proj, GDN out\_proj and attention o\_proj requantised\\
+rotation seed & 0 for shipped quants; seeds 1--5 only to measure noise\\
+\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Healing settings (0.8B)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+item & setting\\
+\midrule
+parameters & log multipliers on every trunk linear's $s_u$ and $s_v$, attention q/k norms, the final norm; gauge ties
+(down $r$ = up $c$; $v$ $c$ = $o$ $r$ over the GQA group); 283 vectors, 554K values\\
+loss & full-vocabulary $\mathrm{KL}(p_\text{bf16}\|q)$ summed over scored positions; teacher online (bf16, no grad);
+logits in 128-row chunks, recomputed in the backward; gradient checkpointing over layers\\
+optimiser & Adam $(0.9, 0.99)$, lr $10^{-3}$ ($3\times10^{-4}$ at $K4$, in test), 16 warm-up steps, cosine decay, 4
+windows per step, clamp $|\log|\le0.3$ after every step\\
+data & consecutive qad-pool windows of 2,048 tokens from each document's start; adopted: one pass over 2,048 windows
+($\le$64 per document); earlier: 2 epochs over 1,024 ($\le$8 per document)\\
+early stopping & held-out KL on 48 search-pool documents not in the scoring golden (first 2,048 tokens), every 32
+steps, patience 4, best parameters kept\\
+output & scales folded into the stored $s_u$/$s_v$ (and norm weights); scored like any quant\\
+\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Data}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{llrrX}
+\toprule
+pool / slice & role & documents & tokens & notes\\
+\midrule
+fit & model fitting, swj statistics & 551 & 0.92M & \\
+search & accept/reject, 0.8B goldens, healing early stop & 583 & 1.42M & 2 long agentic traces\\
+qad & $H_\text{out}$ collection, healing & 2,799 & 4.77M & 2 long agentic traces\\
+verify & finals only & 856 & 3.15M & 4 long agentic traces (2 from qad)\\
+\midrule
+0.8B search golden & proxy scoring & 171 scored & 166K positions & search pool, documents $\le$2K tokens\\
+V2 fit / search slices & 27B evaluation & --- & 90--165K positions & documents $\le$8K tokens\\
+V2 final (ver2) & final pick & 244 & 316K positions & verify pool, unused in V2's search\\
+\bottomrule
+\end{tabularx}\end{center}
+Pools keep the corpus's category mix and are fixed once; no document moves between them except one amendment (11-01:
+11 qad documents, 0.97M tokens, moved to verify). V2 used the pools before it: qad 2,810 documents, 5.74M tokens and 4
+long traces; verify 845, 2.18M and 2. Outside the calibration corpus, used for training statistics only: a 96M-token corpus rebuilt from
+the calibration corpus's upstream sources (stream heads skipped, line-level deduplication against calib and public),
+and our own coding-agent session traces (18.5M tokens, redacted; never published).
+
+\subsection{Pass rules (written before the data)}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+experiment & rule\\
+\midrule
+27B $H_\text{out}$ swap test & $K2.5$ (amended before data), arms dy, bn and a seed control on the 1,920-sequence collection;
+real if the paired 95\% upper bound vs base is $<1$ and $|\log\text{ratio}|\ge2\times$ the seed floor; bn if real and
+bn/dy's upper bound $<1.01$, else dy; any real gain adopted --- running\\
+$H_\text{out}$ convergence (27B) & stop when doubling the training blocks gains $<0.5\%$ and no layer $>1\%$ (being
+revised: the heavy tail makes a fixed threshold on the plain mean meaningless)\\
+swj on $H_\text{out}$ & every seed $<1$ and mean $\le0.99$ at $K3$ and $K2$ --- passed\\
+order (swj before writers) & mean $\le0.99$ and every seed $<1$ at $K3$ and $K2$ --- passed\\
+healing on the stack & $\le0.95$ ($K3$) / $\le0.90$ ($K2$) on both seeds --- passed\\
+single-pass healing & adopt if $\le1.01$ at both $K$; ``data-limited'' if $\le0.98$ --- adopted, not data-limited\\
+broader healing data & adopt if $\le1.01$ vs qad; stay on qad if $>1.03$ --- 1.014: inconclusive\\
+healing at $K4$/$K5$ & heal a size if $\le0.95$ on both seeds --- running\\
+int4 MLP activations & fast variant at $\le2.25$\,bpw if $\le1.10$ at $K2$ and $K1.5$ (healed and unhealed) --- failed
+at $K2$ (1.14 / 1.16)\\
+A4 per tensor (27B) & int4 kernel only if the A4 knapsack is $\ge$10\% faster (predicted, equal KL) or $\ge$0.03\,bpw
+smaller than the int8-only fast variant --- pending\\
+A1 (down from up) & $\le0.85$ at $K2$/$K3$ on layer 30 and $\le0.90$ mean at $K2.5$; control: permuted predictors must
+lose $\ge$half the gain --- passed\\
+int4 codebook scope & int4 replaces int8 up to the highest $K$ with $\le1\%$ cost (no tensor $>3\%$) --- running\\
+\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Compute}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+job & cost\\
+\midrule
+V2 search & $\sim$1,450 evaluations, 1.5--5\,min each, two R9700\\
+one 27B ladder level & $\sim$2.5--3 GPU-hours (one R9700, host peak $\sim$22\,GB for the head)\\
+27B $\Sigma dy^2$ collection & 36.6\,s per 2,048-token sequence on both cards (fp32, activations parked in pinned
+host memory), peak 28.4\,GiB per card, $\sim$20\,h for 1,920 sequences\\
+0.8B quant + evaluation & a few minutes per arm on the RTX 4070\\
+0.8B healing & $\sim$16\,min for 512 steps (RTX 4070)\\
+27B healing (estimate) & $\sim7\times10^{17}$ FLOPs, $\sim$1.5--3\,h per size on two R9700\\
+CPU trellis proxy & 128--256 sampled rows per tensor, one thread per job, $\sim$10--60\,min per (tensor, rate set)\\
+\bottomrule
+\end{tabularx}\end{center}
+
+\end{document}
