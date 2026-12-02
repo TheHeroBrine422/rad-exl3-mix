@@ -32,5 +32,6 @@ calibration-style gain is small (within noise at 3.5 / 4.0); on text unlike the 
 and at 4.0 most documents improve (201 of 270) but the mean doesn't move (a few documents got worse). In short: V3.1 is the
 better choice at 2.0–3.5 bpw, especially for long documents, non-English text or agent work; at 4.0 it's a wash.
 
-Scores are our own reads (KL against bf16 reference distributions recorded on the same documents, whole documents). The V3 numbers in
+Scores are our own reads of the `host-embed/` files (KL against bf16 reference distributions recorded on the same documents, whole
+documents); the `vram/` files differ only in the token table and land very slightly higher. The V3 numbers in
 the tables above are on a different corpus and are not comparable to these.
