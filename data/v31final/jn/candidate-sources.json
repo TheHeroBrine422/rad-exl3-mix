@@ -1,0 +1,3098 @@
+[
+{
+"sid": "arena",
+"repo": "lmarena-ai/arena-human-preference-140k",
+"set_use": {
+"gap": "multilingual-chat",
+"calib": "chat"
+},
+"docs": 700,
+"tokens": 809921,
+"counters": {
+"records": 1544,
+"accepted": 700,
+"adapt:english": 811,
+"adapt:shape": 28,
+"short": 5
+},
+"secs": 6
+},
+{
+"sid": "arena_en",
+"repo": "lmarena-ai/arena-human-preference-140k",
+"set_use": {
+"calib": "chat",
+"gap": "long-chat"
+},
+"docs": 700,
+"tokens": 879567,
+"counters": {
+"records": 1330,
+"adapt:non-english": 612,
+"accepted": 700,
+"adapt:shape": 9,
+"short": 8,
+"special-token": 1
+},
+"secs": 7
+},
+{
+"sid": "arxiv_abs",
+"repo": "common-pile/arxiv_abstracts_filtered",
+"set_use": {
+"ood": "math-latex"
+},
+"docs": 300,
+"tokens": 71186,
+"counters": {
+"records": 304,
+"accepted": 300,
+"short": 4
+},
+"secs": 3
+},
+{
+"sid": "aya_coll",
+"repo": "CohereLabs/aya_collection_language_split",
+"set_use": {
+"gap": "multilingual-chat",
+"calib": "multilingual"
+},
+"docs": 700,
+"tokens": 112192,
+"counters": {
+"records": 7722,
+"accepted": 700,
+"short": 29,
+"adapt:thin": 6993
+},
+"secs": 23
+},
+{
+"sid": "bhl",
+"repo": "common-pile/biodiversity_heritage_library_filtered",
+"set_use": {
+"calib": "science",
+"gap": "long-docs"
+},
+"docs": 160,
+"tokens": 104448,
+"counters": {
+"records": 169,
+"accepted": 160,
+"adapt:empty": 8,
+"short": 1
+},
+"secs": 7
+},
+{
+"sid": "c4",
+"repo": "allenai/c4",
+"set_use": {
+"calib": "web"
+},
+"docs": 600,
+"tokens": 306092,
+"counters": {
+"records": 658,
+"accepted": 600,
+"short": 58
+},
+"secs": 5
+},
+{
+"sid": "ccbench",
+"repo": "zai-org/CC-Bench-trajectories",
+"set_use": {
+"gap": "agent-sessions",
+"calib": "agentic"
+},
+"docs": 361,
+"tokens": 11428578,
+"counters": {
+"records": 370,
+"accepted": 361,
+"long": 8,
+"adapt:shape": 1
+},
+"secs": 37
+},
+{
+"sid": "cccc",
+"repo": "common-pile/cccc_filtered",
+"set_use": {
+"calib": "web"
+},
+"docs": 560,
+"tokens": 1145220,
+"counters": {
+"records": 563,
+"accepted": 560,
+"short": 3
+},
+"secs": 11
+},
+{
+"sid": "commit_diff_c++",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 2815,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_c",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3869,
+"counters": {
+"records": 14,
+"accepted": 12,
+"adapt:short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_go",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3073,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_java",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3437,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_javascript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 2086,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_php",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3014,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_python",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 2402,
+"counters": {
+"records": 13,
+"accepted": 12,
+"adapt:short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_ruby",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3742,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_rust",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3090,
+"counters": {
+"records": 13,
+"accepted": 12,
+"adapt:short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_diff_typescript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured"
+},
+"docs": 12,
+"tokens": 3108,
+"counters": {
+"records": 12,
+"accepted": 12
+},
+"secs": 3
+},
+{
+"sid": "commit_file_agda",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 10,
+"tokens": 2618,
+"counters": {
+"records": 10,
+"accepted": 10
+},
+"secs": 3
+},
+{
+"sid": "commit_file_apl",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 7,
+"tokens": 1527,
+"counters": {
+"records": 7,
+"accepted": 7
+},
+"secs": 3
+},
+{
+"sid": "commit_file_assembly",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8795,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_awk",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8169,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_c#",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 17730,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 4
+},
+{
+"sid": "commit_file_c++",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16841,
+"counters": {
+"records": 62,
+"accepted": 60,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_c",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 14851,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 3
+},
+{
+"sid": "commit_file_clojure",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7781,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_cmake",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 5992,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_coffeescript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8054,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 4
+},
+{
+"sid": "commit_file_common-lisp",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 6509,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_crystal",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 6781,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_csv",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 4943,
+"counters": {
+"records": 33,
+"accepted": 30,
+"short": 3
+},
+"secs": 3
+},
+{
+"sid": "commit_file_cuda",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 25,
+"tokens": 8685,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 3
+},
+{
+"sid": "commit_file_dockerfile",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7936,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_elm",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7680,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_emacs-lisp",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 6813,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_forth",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 2,
+"tokens": 478,
+"counters": {
+"records": 2,
+"accepted": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_gdscript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 9,
+"tokens": 2332,
+"counters": {
+"records": 9,
+"accepted": 9
+},
+"secs": 3
+},
+{
+"sid": "commit_file_gettext-catalog",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 11646,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_glsl",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 6659,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_go",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 15700,
+"counters": {
+"records": 62,
+"accepted": 60,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_graphql",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 17,
+"tokens": 2875,
+"counters": {
+"records": 17,
+"accepted": 17
+},
+"secs": 3
+},
+{
+"sid": "commit_file_groovy",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8777,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_haskell",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16789,
+"counters": {
+"records": 63,
+"accepted": 60,
+"short": 3
+},
+"secs": 3
+},
+{
+"sid": "commit_file_haxe",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7783,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_hcl",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7586,
+"counters": {
+"records": 31,
+"accepted": 30,
+"repetitive": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_idris",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8740,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_ini",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 5740,
+"counters": {
+"records": 33,
+"accepted": 30,
+"short": 3
+},
+"secs": 3
+},
+{
+"sid": "commit_file_java",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16642,
+"counters": {
+"records": 61,
+"accepted": 60,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_javascript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 13561,
+"counters": {
+"records": 64,
+"accepted": 60,
+"short": 4
+},
+"secs": 3
+},
+{
+"sid": "commit_file_json",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8208,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_kotlin",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16536,
+"counters": {
+"records": 61,
+"accepted": 60,
+"short": 1
+},
+"secs": 4
+},
+{
+"sid": "commit_file_lua",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 15784,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 3
+},
+{
+"sid": "commit_file_makefile",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 5915,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_markdown",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7656,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 4
+},
+{
+"sid": "commit_file_mathematica",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 1,
+"tokens": 264,
+"counters": {
+"records": 1,
+"accepted": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_nginx",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 2,
+"tokens": 671,
+"counters": {
+"records": 2,
+"accepted": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_nimrod",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7972,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_nix",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7678,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_pascal",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 24,
+"tokens": 5870,
+"counters": {
+"records": 25,
+"accepted": 24,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_perl",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 17367,
+"counters": {
+"records": 63,
+"accepted": 60,
+"short": 3
+},
+"secs": 3
+},
+{
+"sid": "commit_file_php",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 17038,
+"counters": {
+"records": 62,
+"accepted": 60,
+"repetitive": 1,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_powershell",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8253,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_prolog",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 0,
+"tokens": 0,
+"counters": {},
+"secs": 0
+},
+{
+"sid": "commit_file_protocol-buffer",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8626,
+"counters": {
+"records": 31,
+"short": 1,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_purescript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8741,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_python",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 15308,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 3
+},
+{
+"sid": "commit_file_r",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 17288,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 3
+},
+{
+"sid": "commit_file_racket",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 6013,
+"counters": {
+"records": 33,
+"accepted": 30,
+"short": 3
+},
+"secs": 3
+},
+{
+"sid": "commit_file_restructuredtext",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 6932,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_ruby",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 15616,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 4
+},
+{
+"sid": "commit_file_rust",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16311,
+"counters": {
+"records": 64,
+"accepted": 60,
+"short": 4
+},
+"secs": 3
+},
+{
+"sid": "commit_file_sas",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 1,
+"tokens": 211,
+"counters": {
+"records": 1,
+"accepted": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_scala",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16659,
+"counters": {
+"records": 62,
+"accepted": 60,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_scheme",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7718,
+"counters": {
+"records": 32,
+"short": 2,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_shell",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 12208,
+"counters": {
+"records": 67,
+"accepted": 60,
+"short": 7
+},
+"secs": 3
+},
+{
+"sid": "commit_file_smalltalk",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7428,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_solidity",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7781,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_sql",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 15803,
+"counters": {
+"records": 61,
+"accepted": 60,
+"repetitive": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_standard-ml",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7528,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_stata",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 8,
+"tokens": 1801,
+"counters": {
+"records": 10,
+"accepted": 8,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_svg",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 9793,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_swift",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 16482,
+"counters": {
+"records": 61,
+"accepted": 60,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_systemverilog",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7737,
+"counters": {
+"records": 32,
+"accepted": 30,
+"short": 2
+},
+"secs": 3
+},
+{
+"sid": "commit_file_tcl",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8112,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_tex",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "math-latex",
+"gap": "code-langs"
+},
+"docs": 30,
+"tokens": 6759,
+"counters": {
+"records": 33,
+"accepted": 30,
+"short": 3
+},
+"secs": 3
+},
+{
+"sid": "commit_file_toml",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 5828,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_typescript",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 60,
+"tokens": 15566,
+"counters": {
+"records": 66,
+"accepted": 60,
+"short": 5,
+"repetitive": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_vala",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7733,
+"counters": {
+"records": 31,
+"accepted": 30,
+"repetitive": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_vhdl",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 5,
+"tokens": 1950,
+"counters": {
+"records": 5,
+"accepted": 5
+},
+"secs": 3
+},
+{
+"sid": "commit_file_viml",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "rare-code",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 5973,
+"counters": {
+"records": 30,
+"accepted": 30
+},
+"secs": 3
+},
+{
+"sid": "commit_file_xml",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 8424,
+"counters": {
+"records": 31,
+"accepted": 30,
+"short": 1
+},
+"secs": 3
+},
+{
+"sid": "commit_file_yaml",
+"repo": "bigcode/commitpackft",
+"set_use": {
+"ood": "structured",
+"gap": "code-langs",
+"calib": "code"
+},
+"docs": 30,
+"tokens": 7355,
+"counters": {
+"records": 34,
+"accepted": 30,
+"short": 4
+},
+"secs": 4
+},
+{
+"sid": "eurlex",
+"repo": "joelniklaus/eurlex_resources",
+"set_use": {
+"calib": "legal",
+"gap": "long-docs",
+"ood": "legal-patent"
+},
+"docs": 600,
+"tokens": 1659061,
+"counters": {
+"records": 630,
+"short": 2,
+"accepted": 600,
+"adapt:empty": 19,
+"repetitive": 9
+},
+"secs": 14
+},
+{
+"sid": "finepdf",
+"repo": "HuggingFaceFW/finepdfs-edu",
+"set_use": {
+"calib": "science",
+"gap": "long-docs"
+},
+"docs": 520,
+"tokens": 1630849,
+"counters": {
+"records": 641,
+"accepted": 520,
+"short": 60,
+"adapt:lang": 59,
+"repetitive": 2
+},
+"secs": 9
+},
+{
+"sid": "foodista",
+"repo": "common-pile/foodista_filtered",
+"set_use": {
+"calib": "encyclopedic"
+},
+"docs": 300,
+"tokens": 167069,
+"counters": {
+"records": 300,
+"accepted": 300
+},
+"secs": 4
+},
+{
+"sid": "gharchive",
+"repo": "common-pile/github_archive_filtered",
+"set_use": {
+"calib": "qa"
+},
+"docs": 600,
+"tokens": 268303,
+"counters": {
+"records": 688,
+"accepted": 600,
+"short": 86,
+"repetitive": 2
+},
+"secs": 6
+},
+{
+"sid": "ghcode",
+"repo": "codeparrot/github-code-clean",
+"set_use": {
+"calib": "code",
+"gap": "code-langs"
+},
+"docs": 1300,
+"tokens": 1556620,
+"counters": {
+"records": 4134,
+"accepted": 1300,
+"repetitive": 35,
+"short": 51,
+"long": 33,
+"adapt:licence": 2715
+},
+"secs": 16
+},
+{
+"sid": "hermes_rt",
+"repo": "interstellarninja/hermes_reasoning_tool_use",
+"set_use": {
+"calib": "tools",
+"gap": "tools-other"
+},
+"docs": 500,
+"tokens": 752241,
+"counters": {
+"records": 526,
+"accepted": 500,
+"adapt:shape": 26
+},
+"secs": 5
+},
+{
+"sid": "hplt_amh_Ethi",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 114953,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_ara_Arab",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 74269,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_ben_Beng",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 53792,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_bod_Tibt",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 115539,
+"counters": {
+"records": 2365,
+"adapt:lang": 2339,
+"accepted": 25,
+"long": 1
+},
+"secs": 5
+},
+{
+"sid": "hplt_bul_Cyrl",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 61119,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_cat_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 78195,
+"counters": {
+"records": 62,
+"accepted": 60,
+"long": 2
+},
+"secs": 6
+},
+{
+"sid": "hplt_ces_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 55097,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_ckb_Arab",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 43106,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_dan_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 123922,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_deu_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 84708,
+"counters": {
+"records": 62,
+"accepted": 60,
+"adapt:lang": 1,
+"repetitive": 1
+},
+"secs": 5
+},
+{
+"sid": "hplt_ell_Grek",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 82612,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_fin_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 73389,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_fra_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 47528,
+"counters": {
+"records": 61,
+"accepted": 60,
+"adapt:lang": 1
+},
+"secs": 5
+},
+{
+"sid": "hplt_guj_Gujr",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 51807,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 5
+},
+{
+"sid": "hplt_heb_Hebr",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 175731,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_hin_Deva",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 83138,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_hun_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 65323,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_hye_Armn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 76961,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_ind_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 41453,
+"counters": {
+"records": 64,
+"accepted": 60,
+"adapt:lang": 4
+},
+"secs": 5
+},
+{
+"sid": "hplt_ita_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 51353,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_jpn_Jpan",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 59686,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_kan_Knda",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 31831,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 5
+},
+{
+"sid": "hplt_kat_Geor",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 44997,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_khk_Cyrl",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 70051,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_khm_Khmr",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 50464,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_kir_Cyrl",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 33385,
+"counters": {
+"records": 26,
+"accepted": 25,
+"adapt:lang": 1
+},
+"secs": 5
+},
+{
+"sid": "hplt_kor_Hang",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 66768,
+"counters": {
+"records": 61,
+"accepted": 60,
+"repetitive": 1
+},
+"secs": 6
+},
+{
+"sid": "hplt_lao_Laoo",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 69102,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_mal_Mlym",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 23670,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 5
+},
+{
+"sid": "hplt_mar_Deva",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 46412,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_mya_Mymr",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 57646,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_nld_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 50958,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_npi_Deva",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 37718,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_ory_Orya",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 43338,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_pan_Guru",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 91084,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_pbt_Arab",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 21425,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_pes_Arab",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 115853,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_pol_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 62332,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_por_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 44061,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_ron_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 86098,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_rus_Cyrl",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 91836,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_sin_Sinh",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 62131,
+"counters": {
+"records": 26,
+"accepted": 25,
+"repetitive": 1
+},
+"secs": 4
+},
+{
+"sid": "hplt_snd_Arab",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 34008,
+"counters": {
+"records": 28,
+"accepted": 25,
+"long": 2,
+"adapt:lang": 1
+},
+"secs": 5
+},
+{
+"sid": "hplt_spa_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 67895,
+"counters": {
+"records": 63,
+"accepted": 60,
+"adapt:lang": 3
+},
+"secs": 6
+},
+{
+"sid": "hplt_swe_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 119301,
+"counters": {
+"records": 61,
+"accepted": 60,
+"long": 1
+},
+"secs": 6
+},
+{
+"sid": "hplt_tam_Taml",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 44550,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_tel_Telu",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 36201,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 5
+},
+{
+"sid": "hplt_tgk_Cyrl",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 28478,
+"counters": {
+"records": 42,
+"accepted": 25,
+"adapt:lang": 17
+},
+"secs": 5
+},
+{
+"sid": "hplt_tha_Thai",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 54104,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_tir_Ethi",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 87132,
+"counters": {
+"records": 26,
+"accepted": 25,
+"long": 1
+},
+"secs": 4
+},
+{
+"sid": "hplt_tur_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 43340,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_uig_Arab",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"ood": "lowres",
+"gap": "multilingual-text"
+},
+"docs": 25,
+"tokens": 57652,
+"counters": {
+"records": 25,
+"accepted": 25
+},
+"secs": 4
+},
+{
+"sid": "hplt_ukr_Cyrl",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 111371,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 6
+},
+{
+"sid": "hplt_vie_Latn",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 49064,
+"counters": {
+"records": 60,
+"accepted": 60
+},
+"secs": 5
+},
+{
+"sid": "hplt_zho_Hans",
+"repo": "HPLT/HPLT2.0_cleaned",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 60,
+"tokens": 67896,
+"counters": {
+"records": 65,
+"accepted": 60,
+"adapt:lang": 5
+},
+"secs": 6
+},
+{
+"sid": "html",
+"repo": "common-pile/stackv2_html_filtered",
+"set_use": {
+"calib": "code",
+"ood": "structured"
+},
+"docs": 600,
+"tokens": 442338,
+"counters": {
+"records": 799,
+"accepted": 600,
+"short": 174,
+"repetitive": 21,
+"adapt:empty": 4
+},
+"secs": 6
+},
+{
+"sid": "loc",
+"repo": "common-pile/library_of_congress_filtered",
+"set_use": {
+"calib": "books",
+"gap": "long-docs",
+"ood": "verylong"
+},
+"docs": 144,
+"tokens": 8821277,
+"counters": {
+"records": 152,
+"accepted": 144,
+"repetitive": 7,
+"adapt:empty": 1
+},
+"secs": 48
+},
+{
+"sid": "nebius_swe",
+"repo": "nebius/SWE-agent-trajectories",
+"set_use": {
+"gap": "agent-sessions",
+"calib": "agentic"
+},
+"docs": 225,
+"tokens": 4398922,
+"counters": {
+"records": 225,
+"accepted": 225
+},
+"secs": 14
+},
+{
+"sid": "nemo_agentic_inter",
+"repo": "nvidia/Nemotron-Agentic-v1",
+"set_use": {
+"calib": "agentic",
+"gap": "agent-sessions"
+},
+"docs": 300,
+"tokens": 1062406,
+"counters": {
+"records": 367,
+"accepted": 300,
+"adapt:no-tool-calls": 67
+},
+"secs": 6
+},
+{
+"sid": "nemo_agentic_tools",
+"repo": "nvidia/Nemotron-Agentic-v1",
+"set_use": {
+"calib": "tools",
+"gap": "tools-other"
+},
+"docs": 500,
+"tokens": 2343528,
+"counters": {
+"records": 602,
+"accepted": 500,
+"adapt:no-tool-calls": 76,
+"adapt:empty-tool": 15,
+"adapt:shape": 11
+},
+"secs": 9
+},
+{
+"sid": "nemo_code",
+"repo": "nvidia/Nemotron-Post-Training-Dataset-v1",
+"set_use": {
+"calib": "reasoning",
+"gap": "long-chat"
+},
+"docs": 700,
+"tokens": 6877869,
+"counters": {
+"records": 700,
+"accepted": 700
+},
+"secs": 20
+},
+{
+"sid": "nemo_math",
+"repo": "nvidia/Nemotron-Post-Training-Dataset-v1",
+"set_use": {
+"calib": "reasoning",
+"gap": "long-chat"
+},
+"docs": 700,
+"tokens": 10605756,
+"counters": {
+"records": 701,
+"accepted": 700,
+"long": 1
+},
+"secs": 24
+},
+{
+"sid": "nemo_stem",
+"repo": "nvidia/Nemotron-Post-Training-Dataset-v1",
+"set_use": {
+"calib": "reasoning",
+"gap": "long-chat"
+},
+"docs": 700,
+"tokens": 3123150,
+"counters": {
+"records": 704,
+"accepted": 700,
+"adapt:shape": 4
+},
+"secs": 12
+},
+{
+"sid": "news",
+"repo": "common-pile/news_filtered",
+"set_use": {
+"calib": "web"
+},
+"docs": 300,
+"tokens": 359075,
+"counters": {
+"records": 301,
+"accepted": 300,
+"short": 1
+},
+"secs": 4
+},
+{
+"sid": "numina",
+"repo": "AI-MO/NuminaMath-1.5",
+"set_use": {
+"calib": "qa",
+"ood": "math-latex"
+},
+"docs": 700,
+"tokens": 298595,
+"counters": {
+"records": 702,
+"accepted": 700,
+"repetitive": 2
+},
+"secs": 5
+},
+{
+"sid": "oercommons",
+"repo": "common-pile/oercommons_filtered",
+"set_use": {
+"calib": "science",
+"gap": "long-docs"
+},
+"docs": 200,
+"tokens": 225626,
+"counters": {
+"records": 201,
+"accepted": 200,
+"short": 1
+},
+"secs": 4
+},
+{
+"sid": "owm",
+"repo": "open-web-math/open-web-math",
+"set_use": {
+"calib": "math",
+"ood": "math-latex"
+},
+"docs": 700,
+"tokens": 1299519,
+"counters": {
+"records": 718,
+"accepted": 700,
+"repetitive": 6,
+"short": 12
+},
+"secs": 10
+},
+{
+"sid": "pre1929",
+"repo": "common-pile/pre_1929_books_filtered",
+"set_use": {
+"calib": "books",
+"gap": "long-docs",
+"ood": "verylong"
+},
+"docs": 168,
+"tokens": 13345684,
+"counters": {
+"records": 181,
+"accepted": 168,
+"repetitive": 12,
+"adapt:empty": 1
+},
+"secs": 76
+},
+{
+"sid": "pressbooks",
+"repo": "common-pile/pressbooks_filtered",
+"set_use": {
+"calib": "science",
+"gap": "long-docs"
+},
+"docs": 200,
+"tokens": 107291,
+"counters": {
+"records": 201,
+"accepted": 200,
+"repetitive": 1
+},
+"secs": 4
+},
+{
+"sid": "regulations",
+"repo": "common-pile/regulations_filtered",
+"set_use": {
+"calib": "legal",
+"gap": "long-docs",
+"ood": "legal-patent"
+},
+"docs": 200,
+"tokens": 947029,
+"counters": {
+"records": 207,
+"accepted": 200,
+"repetitive": 6,
+"short": 1
+},
+"secs": 7
+},
+{
+"sid": "ubuntu_irc",
+"repo": "common-pile/ubuntu_irc_filtered",
+"set_use": {
+"calib": "qa",
+"ood": "structured"
+},
+"docs": 240,
+"tokens": 1100031,
+"counters": {
+"records": 263,
+"adapt:empty": 3,
+"accepted": 240,
+"long": 14,
+"short": 6
+},
+"secs": 11
+},
+{
+"sid": "uk_hansard",
+"repo": "common-pile/uk_hansard_filtered",
+"set_use": {
+"gap": "long-docs",
+"ood": "legal-patent"
+},
+"docs": 320,
+"tokens": 14366890,
+"counters": {
+"records": 330,
+"accepted": 320,
+"long": 8,
+"repetitive": 2
+},
+"secs": 69
+},
+{
+"sid": "ultrachat",
+"repo": "HuggingFaceH4/ultrachat_200k",
+"set_use": {
+"calib": "chat",
+"gap": "long-chat"
+},
+"docs": 700,
+"tokens": 853837,
+"counters": {
+"records": 700,
+"accepted": 700
+},
+"secs": 5
+},
+{
+"sid": "usgpo",
+"repo": "common-pile/usgpo_filtered",
+"set_use": {
+"calib": "legal",
+"gap": "long-docs",
+"ood": "legal-patent"
+},
+"docs": 640,
+"tokens": 6748470,
+"counters": {
+"records": 697,
+"accepted": 640,
+"long": 54,
+"short": 2,
+"repetitive": 1
+},
+"secs": 94
+},
+{
+"sid": "uspto",
+"repo": "common-pile/uspto_filtered",
+"set_use": {
+"calib": "legal",
+"gap": "long-docs",
+"ood": "legal-patent"
+},
+"docs": 700,
+"tokens": 6457543,
+"counters": {
+"records": 772,
+"accepted": 700,
+"short": 27,
+"repetitive": 43,
+"long": 2
+},
+"secs": 24
+},
+{
+"sid": "vault",
+"repo": "Fsoft-AIC/the-vault-function",
+"set_use": {
+"calib": "code"
+},
+"docs": 700,
+"tokens": 153125,
+"counters": {
+"records": 848,
+"accepted": 700,
+"short": 147,
+"repetitive": 1
+},
+"secs": 9
+},
+{
+"sid": "wikisource_ca",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 1186647,
+"counters": {
+"records": 420,
+"accepted": 400,
+"short": 17,
+"long": 1,
+"repetitive": 2
+},
+"secs": 6
+},
+{
+"sid": "wikisource_cs",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 176258,
+"counters": {
+"records": 433,
+"accepted": 400,
+"repetitive": 25,
+"short": 8
+},
+"secs": 4
+},
+{
+"sid": "wikisource_de",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 800,
+"tokens": 1128322,
+"counters": {
+"records": 818,
+"accepted": 800,
+"short": 18
+},
+"secs": 6
+},
+{
+"sid": "wikisource_en",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 1500,
+"tokens": 6278121,
+"counters": {
+"records": 1674,
+"accepted": 1500,
+"short": 148,
+"long": 26
+},
+"secs": 30
+},
+{
+"sid": "wikisource_es",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 687456,
+"counters": {
+"records": 425,
+"accepted": 400,
+"short": 23,
+"long": 2
+},
+"secs": 5
+},
+{
+"sid": "wikisource_fr",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 198762,
+"counters": {
+"records": 846,
+"short": 443,
+"accepted": 400,
+"long": 3
+},
+"secs": 5
+},
+{
+"sid": "wikisource_he",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 1200,
+"tokens": 3900730,
+"counters": {
+"records": 1204,
+"accepted": 1200,
+"short": 4
+},
+"secs": 10
+},
+{
+"sid": "wikisource_it",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 78290,
+"counters": {
+"records": 446,
+"accepted": 400,
+"short": 45,
+"long": 1
+},
+"secs": 4
+},
+{
+"sid": "wikisource_la",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 800,
+"tokens": 6797327,
+"counters": {
+"records": 825,
+"accepted": 800,
+"short": 8,
+"long": 16,
+"repetitive": 1
+},
+"secs": 21
+},
+{
+"sid": "wikisource_nl",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 1129478,
+"counters": {
+"records": 403,
+"accepted": 400,
+"short": 3
+},
+"secs": 6
+},
+{
+"sid": "wikisource_pl",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 122774,
+"counters": {
+"records": 716,
+"accepted": 400,
+"short": 312,
+"long": 3,
+"repetitive": 1
+},
+"secs": 5
+},
+{
+"sid": "wikisource_pt",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 439894,
+"counters": {
+"records": 409,
+"accepted": 400,
+"short": 7,
+"repetitive": 2
+},
+"secs": 4
+},
+{
+"sid": "wikisource_ru",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 1500,
+"tokens": 1099956,
+"counters": {
+"records": 1595,
+"accepted": 1500,
+"short": 94,
+"long": 1
+},
+"secs": 8
+},
+{
+"sid": "wikisource_sv",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 355984,
+"counters": {
+"records": 509,
+"short": 108,
+"accepted": 400,
+"repetitive": 1
+},
+"secs": 4
+},
+{
+"sid": "wikisource_ta",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 400,
+"tokens": 2019106,
+"counters": {
+"records": 400,
+"accepted": 400
+},
+"secs": 7
+},
+{
+"sid": "wikisource_zh",
+"repo": "wikimedia/wikisource",
+"set_use": {
+"ood": "literary",
+"gap": "long-docs",
+"calib": "books"
+},
+"docs": 1500,
+"tokens": 10453699,
+"counters": {
+"records": 1524,
+"accepted": 1500,
+"repetitive": 24
+},
+"secs": 16
+},
+{
+"sid": "wikiteam",
+"repo": "common-pile/wikiteam_filtered",
+"set_use": {
+"calib": "encyclopedic",
+"gap": "long-docs"
+},
+"docs": 420,
+"tokens": 321224,
+"counters": {
+"records": 449,
+"accepted": 420,
+"repetitive": 5,
+"short": 24
+},
+"secs": 7
+},
+{
+"sid": "youtube",
+"repo": "common-pile/youtube_filtered",
+"set_use": {
+"calib": "multilingual",
+"gap": "multilingual-text"
+},
+"docs": 450,
+"tokens": 1807978,
+"counters": {
+"records": 457,
+"accepted": 450,
+"short": 5,
+"long": 1,
+"repetitive": 1
+},
+"secs": 9
+}
+]
