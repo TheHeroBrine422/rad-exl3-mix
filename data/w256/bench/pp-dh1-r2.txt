@@ -1,0 +1,14 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon RX 9070 XT gfx1201; rate K2.5 mad, a / y bf16, 10 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   34816   5120     1  f16          129.5      129.2     2.8  y 5e67f210d456aaa4
+gate_up   34816   5120     2  f16          158.7      157.1     4.5  y 1a1efbd113f5fdf2
+gate_up   34816   5120     4  f16          163.8      162.3     8.7  y b2a811275c0a6047
+gate_up   34816   5120     8  f16          178.9      177.8    15.9  y 411851c948944689
+attn_k     1024   5120     1  f16           17.6       17.4     0.6  y d641c13bfe3613fc
+attn_k     1024   5120     2  f16           17.8       17.4     1.2  y 26229efd89dcd763
+attn_k     1024   5120     4  f16           18.0       17.8     2.3  y 4233614e6030dc7b
+attn_k     1024   5120     8  f16           19.8       19.6     4.2  y cf3505550ec59466
+head     248320   5120     1  f16          771.4      759.5     3.3  y 1231fb5715c8cd95
+head     248320   5120     2  f16          934.2      909.8     5.4  y 4f2ad533e377fffa
+head     248320   5120     4  f16          946.2      932.3    10.7  y a641b6631d2c6c60
+head     248320   5120     8  f16          944.6      925.0    21.5  y 2703c1bf6fdae686

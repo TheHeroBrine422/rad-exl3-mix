@@ -1,0 +1,1 @@
+dqf dqf-3.00-he-t64-J rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram 64 /data/w241/slices/golden-jc228

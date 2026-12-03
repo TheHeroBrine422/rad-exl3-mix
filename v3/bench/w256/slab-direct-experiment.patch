@@ -1,0 +1,62 @@
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index b7d9dea..31a2fa1 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -113,6 +113,9 @@ static_assert(16 * EXL3R4D_NT_MT == EXL3I_KS_SLAB_ROWS, "nt.c's KS slices count
+ #ifndef EXL3R4D_NT_ALDS
+ #define EXL3R4D_NT_ALDS 1
+ #endif
++#ifndef EXL3I_SLAB_DIRECT
++#define EXL3I_SLAB_DIRECT 0
++#endif
+ #define EXL3R4D_NT_KC 4                       // k steps a slab (64 features)
+ #define EXL3R4D_NT_AP (16 * EXL3R4D_NT_KC + 8)  // the slab's LDS row pitch, halfs (+16 B against bank conflicts)
+ 
+@@ -143,12 +146,16 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+                                                unsigned* kctr = nullptr, int r16 = 0) {
+   constexpr int NW = R::NW;
+   const int WORDS = R::words(m);
+-  constexpr int PF = MT == 1 ? EXL3I_DEC_PF : EXL3R4D_NT_PF;
++  // W256 experiment: the KS slab form (MT > 1, the verify's rows) on the decode form's loop (per-wave fragment loads, no LDS
++  // staging); EXL3I_SLAB_DIRECT 2 also DQ there
++  constexpr bool SD = EXL3I_SLAB_DIRECT > 0 && KS && MT > 1;
++  constexpr bool ALDS = EXL3R4D_NT_ALDS && !SD;
++  constexpr int PF = MT == 1 || SD ? EXL3I_DEC_PF : EXL3R4D_NT_PF;
+   const int SK = p.sk;
+   const int tid = (int)threadIdx.x, lane = tid % WAVE32;
+   const int wave = __builtin_amdgcn_readfirstlane(tid / WAVE32);
+   static_assert(RG == 1 || (PREP && MT > 1 && EXL3R4D_NT_ALDS), "row groups are the staged-slab form's");
+-  static_assert(!KS || (RG == 1 && (MT == 1 || (PREP && EXL3R4D_NT_ALDS))),
++  static_assert(!KS || (RG == 1 && (MT == 1 || PREP)),
+                 "the K split across workgroups: the decode form, or the staged-slab form at one row group");
+   static_assert(!DOT || (MT == 1 && RG == 1), "DOT is the decode form's");
+   constexpr int WVC = 8 / NPW;           // waves a row group (the 128 columns)
+@@ -240,7 +247,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   for (int j = 0; j < NPW; j++) dacc[j] = 0.f;
+   // DQ (the decode form, mad, EXL3I_DEC_Q): the WMMAs take the grid indices q, the sums are scaled by the step once
+   // after the K loop (exl3i_fin16q).
+-  constexpr bool DQ = EXL3I_DEC_Q && MT == 1 && R::CBV == EXL3I_DEV_CB_MAD;
++  constexpr bool DQ = EXL3I_DEC_Q && (MT == 1 || (SD && EXL3I_SLAB_DIRECT == 2)) && R::CBV == EXL3I_DEV_CB_MAD;
+ 
+   // The K loop: the buffer form with EXL3R4D_NT_PF stages; K = 4 takes three words a run, every other K four.
+   [[maybe_unused]] const __amdgpu_buffer_rsrc_t wrs =
+@@ -311,7 +318,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+     }                                                                                \
+   } while (0)
+ 
+-  if constexpr (PREP && MT > 1 && EXL3R4D_NT_ALDS) {
++  if constexpr (PREP && MT > 1 && ALDS) {
+     constexpr int KC = EXL3R4D_NT_KC, AP = EXL3R4D_NT_AP, ROWS = 16 * MT * RG, SLAB = ROWS * AP;
+     static_assert(KC % PF == 0, "the weight stages index by the slab's step");
+     _Float16* const abuf = (_Float16*)lds;          // [2][16 MT][AP] (the epilogue reuses it after the loop)
+@@ -422,7 +429,9 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   if constexpr (DQ) {
+     const float step = (float)__builtin_bit_cast(_Float16, (unsigned short)EXL3I_I8_STEP);
+ #pragma unroll
+-    for (int j = 0; j < NPW; j++) acc[0][j] *= step;
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++) acc[t][j] *= step;
+   }
+   if constexpr (KS) {
+     // this slice's raw sums: lane (row rc + 16 t + nl, columns 16 tile + 8 h + e of the block) of [ksn][T][N], the run's

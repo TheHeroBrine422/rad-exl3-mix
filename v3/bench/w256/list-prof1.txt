@@ -1,0 +1,6 @@
+NSEQ=2,PROF=1 fin2 prof-fin2-he2-dfoff-b1 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf '' --dec1 0 --batches '' --runs 1 --gen 256
+NSEQ=2,PROF=1 fin2 prof-fin2-he2-dfon-b1 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches '' --runs 1 --gen 256
+NSEQ=8,PROF=1 fin2 prof-fin2-he2-dfon-b4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4 --runs 1
+NSEQ=8,PROF=1 fin2 prof-fin2-he2-dfon-b8 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 8 --runs 1
+NSEQ=8,PROF=1 fin2 prof-fin2-he2-dfoff-b8 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 8 --runs 1
+NSEQ=2,PROF=1 fin2 prof-fin2-he2-pf8k rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 8k --dec1 '' --batches '' --runs 1

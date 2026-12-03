@@ -1,0 +1,26 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon RX 9070 XT gfx1201; rate K2.5 mad, a / y bf16, 10 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   34816   5120     1  f16          130.0      128.5     2.7  y 5e67f210d456aaa4
+gate_up   34816   5120     1  a8           128.0      126.1     2.8  y 5e67f210d456aaa4
+gate_up   34816   5120     2  f16          149.3      148.8     4.8  y 1a1efbd113f5fdf2
+gate_up   34816   5120     2  a8           147.1      145.9     4.8  y 1a1efbd113f5fdf2
+gate_up   34816   5120     4  f16          145.8      145.1     9.8  y b2a811275c0a6047
+gate_up   34816   5120     4  a8           142.6      141.4    10.0  y b2a811275c0a6047
+gate_up   34816   5120     8  f16          138.7      136.6    20.6  y 411851c948944689
+gate_up   34816   5120     8  a8           133.1      131.6    21.4  y 411851c948944689
+attn_o     5120   6144     1  f16           35.8       35.1     1.8  y e1a36342a145575f
+attn_o     5120   6144     1  a8            35.6       35.0     1.8  y e1a36342a145575f
+attn_o     5120   6144     2  f16           40.4       40.1     3.1  y 1b15ea69fcac4f98
+attn_o     5120   6144     2  a8            40.4       40.1     3.1  y 1b15ea69fcac4f98
+attn_o     5120   6144     4  f16           42.0       41.8     6.0  y 7bf6c4ab1e965cb2
+attn_o     5120   6144     4  a8            41.8       41.5     6.0  y 7bf6c4ab1e965cb2
+attn_o     5120   6144     8  f16           44.2       43.8    11.4  y 1ab5fa21f25de2c2
+attn_o     5120   6144     8  a8            44.1       43.8    11.4  y 1ab5fa21f25de2c2
+head     248320   5120     1  f16          750.5      742.4     3.4  y 378e5690b4ddd152
+head     248320   5120     1  a8           923.3      920.1     2.8  y d9317ac82f125877
+head     248320   5120     2  f16          847.1      832.5     6.0  y 449fad94cde5c754
+head     248320   5120     2  a8           754.4      748.2     6.7  y 7692af87eae9dfba
+head     248320   5120     4  f16          806.3      801.7    12.6  y 0a3aea3ac9d0da8b
+head     248320   5120     4  a8           821.8      749.9    12.4  y 0a3aea3ac9d0da8b
+head     248320   5120     8  f16          806.3      786.4    25.2  y a11e5734f9e66e69
+head     248320   5120     8  a8           789.8      784.0    25.8  y a11e5734f9e66e69

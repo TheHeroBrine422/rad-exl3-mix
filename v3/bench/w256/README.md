@@ -1,7 +1,9 @@
 # w256 — performance pass on keptn's oot EXL3-V3 kernels (`radiance-exl3-oot`, branch `hero/performance-optimizations`)
 
 Report: `rad-local/workers/out/w256.md` (private; headline first). Raw results: `data/w256/` (`bench/` bench_twopass outputs,
-`scores/` KLD rows, `res/` e2e speed rows, `prof/` --profile-ops logs of keptn's main).
+`scores/` KLD summaries (the per-position `.rows` stay on dad1 / the VM: `*.rows` is git-ignored), `res/` e2e speed rows,
+`prof/` --profile-ops logs (gzip; `gunzip -k` before `profsum.py`), `golden-jc228/` the full jc228 golden's gen mask + doc table
+(w256c's JV31-sized reads, `cmpJ.py`)).
 
 Machine: dad1 (RX 9070 XT gfx1201, ROCm 10.1, `/root/card0.lock`, work dir `/data/w256`). Stock radiance 2.4.1 SDK, the
 release files, the golden slice and the prompts are w253's (`/data/w253`, linked). Builds: `home-NAME` = keptn's main's full

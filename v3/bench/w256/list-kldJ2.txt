@@ -1,0 +1,6 @@
+main main-2.00-he-t64-J rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 64 /data/w241/slices/golden-jc228
+fin2 fin2-2.00-he-t64-J rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 64 /data/w241/slices/golden-jc228
+main main-2.00-he-t128-J rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 128 /data/w241/slices/golden-jc228
+fin2 fin2-2.00-he-t128-J rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 128 /data/w241/slices/golden-jc228
+main main-2.00-he-J rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 0 /data/w241/slices/golden-jc228
+fin2 fin2-2.00-he-J rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 0 /data/w241/slices/golden-jc228

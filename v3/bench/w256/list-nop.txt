@@ -1,0 +1,8 @@
+NSEQ=8 nop sp-nop-he2-dfoff-B rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=2 nop sp-nop-he2-dfon-D rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=8 fin2 sp-fin2-he2-dfoff-B-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=2 fin2 sp-fin2-he2-dfon-D rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=8 nop sp-nop-he2-dfoff-B-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=2 nop sp-nop-he2-dfon-D-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=8 fin2 sp-fin2-he2-dfoff-B-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=2 fin2 sp-fin2-he2-dfon-D-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''

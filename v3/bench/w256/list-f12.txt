@@ -1,0 +1,6 @@
+NSEQ=12 main sp-main-he2-dfon-F-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12 pre2 sp-pre2-he2-dfon-F-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12 fin2 sp-fin2-he2-dfon-F-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12 fin2 sp-fin2-he2-dfon-F-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12 pre2 sp-pre2-he2-dfon-F-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12 main sp-main-he2-dfon-F-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12

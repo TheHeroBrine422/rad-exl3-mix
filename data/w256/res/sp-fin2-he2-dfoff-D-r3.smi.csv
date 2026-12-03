@@ -1,0 +1,16 @@
+t,device,Temperature (Sensor edge) (C),Temperature (Sensor junction) (C),Temperature (Sensor memory) (C),dcefclk clock speed:,dcefclk clock level:,fclk clock speed:,fclk clock level:,mclk clock speed:,mclk clock level:,sclk clock speed:,sclk clock level:,socclk clock speed:,socclk clock level:,pcie clock level,Average Graphics Package Power (W)
+1796293887,card0,47.0,50.0,52.0,(219Mhz),1,(1537Mhz),1,(875Mhz),3,(299Mhz),1,(872Mhz),1,2 (32.0GT/s x16),42.0
+1796293889,card0,51.0,76.0,68.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2830Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),333.0
+1796293891,card0,52.0,77.0,70.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2843Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),346.0
+1796293893,card0,52.0,77.0,70.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2840Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),338.0
+1796293895,card0,53.0,78.0,72.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2829Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),316.0
+1796293897,card0,53.0,70.0,68.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2835Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),335.0
+1796293899,card0,54.0,79.0,72.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2801Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),319.0
+1796293901,card0,55.0,79.0,74.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2843Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),319.0
+1796293903,card0,55.0,80.0,73.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2825Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),341.0
+1796293905,card0,55.0,80.0,74.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2835Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),343.0
+1796293908,card0,55.0,80.0,74.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2814Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),314.0
+1796293910,card0,56.0,81.0,74.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2862Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),332.0
+1796293912,card0,54.0,71.0,70.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2839Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),329.0
+1796293914,card0,56.0,81.0,76.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2821Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),330.0
+1796293916,card0,56.0,81.0,76.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2799Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),321.0

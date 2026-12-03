@@ -1,0 +1,43 @@
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index b7d9dea..153b083 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -113,6 +113,9 @@ static_assert(16 * EXL3R4D_NT_MT == EXL3I_KS_SLAB_ROWS, "nt.c's KS slices count
+ #ifndef EXL3R4D_NT_ALDS
+ #define EXL3R4D_NT_ALDS 1
+ #endif
++#ifndef EXL3I_SLAB_DQ
++#define EXL3I_SLAB_DQ 1   // W256 experiment
++#endif
+ #define EXL3R4D_NT_KC 4                       // k steps a slab (64 features)
+ #define EXL3R4D_NT_AP (16 * EXL3R4D_NT_KC + 8)  // the slab's LDS row pitch, halfs (+16 B against bank conflicts)
+ 
+@@ -240,7 +243,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   for (int j = 0; j < NPW; j++) dacc[j] = 0.f;
+   // DQ (the decode form, mad, EXL3I_DEC_Q): the WMMAs take the grid indices q, the sums are scaled by the step once
+   // after the K loop (exl3i_fin16q).
+-  constexpr bool DQ = EXL3I_DEC_Q && MT == 1 && R::CBV == EXL3I_DEV_CB_MAD;
++  constexpr bool DQ = EXL3I_DEC_Q && (MT == 1 || (KS && EXL3I_SLAB_DQ)) && R::CBV == EXL3I_DEV_CB_MAD;
+ 
+   // The K loop: the buffer form with EXL3R4D_NT_PF stages; K = 4 takes three words a run, every other K four.
+   [[maybe_unused]] const __amdgpu_buffer_rsrc_t wrs =
+@@ -376,7 +379,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+         for (int t = 0; t < MT; t++) af[t] = frag_lds(ab_ + (16 * (MT * rg + t) + nl) * AP + u * 16 + 4 * h);
+ #pragma unroll
+         for (int j = 0; j < NPW; j++) {
+-          const v8h wf = plan.decode(wb[u % PF][j]);
++          const v8h wf = plan.template decode<DQ>(wb[u % PF][j]);
+ #pragma unroll
+           for (int t = 0; t < MT; t++) acc[t][j] = mma(wf, af[t], acc[t][j]);
+         }
+@@ -422,7 +425,9 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   if constexpr (DQ) {
+     const float step = (float)__builtin_bit_cast(_Float16, (unsigned short)EXL3I_I8_STEP);
+ #pragma unroll
+-    for (int j = 0; j < NPW; j++) acc[0][j] *= step;
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++) acc[t][j] *= step;
+   }
+   if constexpr (KS) {
+     // this slice's raw sums: lane (row rc + 16 t + nl, columns 16 tile + 8 h + e of the block) of [ksn][T][N], the run's

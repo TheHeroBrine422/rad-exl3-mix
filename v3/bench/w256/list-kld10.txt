@@ -1,0 +1,3 @@
+i8s i8s-2.00-he-t64-s2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 64 /data/w256/slices2/golden-jc228s4o2
+i8s i8s-2.00-he-t128 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 128
+i8s i8s-3.00-he-t64 rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram 64

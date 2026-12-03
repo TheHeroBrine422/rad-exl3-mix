@@ -22,7 +22,7 @@ def fmt(v, n=1):
 cells = {}
 for jl in sorted(glob.glob(f"{D}/sp-*.jsonl")):
     tag = os.path.basename(jl)[:-6]
-    m = re.match(r"sp-(.+?)-((?:he|vr)\d)-df(on|off)-([A-F])(-r\d)?$", tag)
+    m = re.match(r"sp-(.+?)-((?:he|vr)\d)-df(on|off)-([A-G])(-r\d)?$", tag)
     if not m: continue
     b, f, df, t, r2 = m.groups()
     c = cells.setdefault((f, df, b), {})

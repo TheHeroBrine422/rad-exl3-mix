@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""bcmp.py TAG BASE VAR [VAR2...] -- bench_twopass outputs (data/w256/bench/TAG-NAME-rR.txt, rounds pooled: median of the per-round medians)
+"""bcmp.py TAG BASE VAR [VAR2...] -- bench_twopass outputs (data/w256/bench/TAG-NAME-rR.txt, rounds pooled: median of the per-round medians;
+a name OTHERTAG:NAME reads another tag's files)
 per (shape, M): us of each build and the ratio VAR / BASE; y digests marked = (same bits as BASE) or * (differ). Layer means last."""
 import glob, re, statistics as st, sys, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../data/w256/bench")
 tag, names = sys.argv[1], sys.argv[2:]
 def load(n):
     rows, lay = {}, {}
-    for f in sorted(glob.glob(f"{D}/{tag}-{n}-r*.txt")):
+    t, n = n.split(":") if ":" in n else (tag, n)
+    for f in sorted(glob.glob(f"{D}/{t}-{n}-r*.txt")):
         for l in open(f):
             m = re.match(r"(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+y (\w+)", l)
             if m: rows.setdefault((m[1], int(m[4]), m[5]), []).append((float(m[6]), m[9]))

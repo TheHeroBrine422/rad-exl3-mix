@@ -1,0 +1,12 @@
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8m2 sp-i8m2-he2-dfon-B rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8 fin2 sp-fin2-he2-dfon-B-r7 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=2,EXL3I_INT8_VERIFY=1 i8m2 sp-i8m2-he2-dfon-D rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=2 fin2 sp-fin2-he2-dfon-D-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8m2 sp-i8m2-he2-dfoff-B rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8 fin2 sp-fin2-he2-dfoff-B-r7 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8 fin2 sp-fin2-he2-dfon-B-r8 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8m2 sp-i8m2-he2-dfon-B-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=2 fin2 sp-fin2-he2-dfon-D-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=2,EXL3I_INT8_VERIFY=1 i8m2 sp-i8m2-he2-dfon-D-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf '' --dec1 0 --batches ''
+NSEQ=8 fin2 sp-fin2-he2-dfoff-B-r8 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8m2 sp-i8m2-he2-dfoff-B-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf '' --dec1 '' --batches 4,8

@@ -1,0 +1,4 @@
+t,device,Temperature (Sensor edge) (C),Temperature (Sensor junction) (C),Temperature (Sensor memory) (C),dcefclk clock speed:,dcefclk clock level:,fclk clock speed:,fclk clock level:,mclk clock speed:,mclk clock level:,sclk clock speed:,sclk clock level:,socclk clock speed:,socclk clock level:,pcie clock level,Average Graphics Package Power (W)
+1796276621,card0,50.0,53.0,58.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2463Mhz),1,(1280Mhz),1,2 (32.0GT/s x16),233.0
+1796276623,card0,52.0,56.0,62.0,(219Mhz),1,(1537Mhz),1,(875Mhz),3,(40Mhz),S,(872Mhz),1,2 (32.0GT/s x16),37.0
+1796276625,card0,52.0,70.0,64.0,(219Mhz),1,(1848Mhz),1,(1124Mhz),4,(29Mhz),S,(1129Mhz),1,2 (32.0GT/s x16),47.0
