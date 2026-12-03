@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **235**.
+Next free number: **253**.
 
 | # | title | area | runtime | status | started | updated | result |
 |---|---|---|---|---|---|---|---|
@@ -339,3 +339,22 @@ Next free number: **235**.
 | 231 | Pass-1 audit workflow implementation + smoke test (w244; view builder + hy4flash runner) | audit | none | full pass running since 11-30 3:05 AM CST | 11-28 | — | Fresh `view-full5`: 841 chunks / 97.75M est tokens / max 118,071 / 0 >120k; restarted 3:30 AM CST at concurrency 2 / timeout 1200 after two 900 s timeouts; restarted chunks are retried |
 | 233 | V3.1 finals plan-level change: ≤1 deep trace per DP rank, existing 2×2 layout, same corpus weighting (w246) | QAD | none | done: plan246 + G trainer + `--pipe-ahead 2 --park-pool-gb 12` pass all gates (w247, #234) | 11-29 | 12-01 | plan SHA 53d63651…; shares within 0.03 pp; deep rows 950,486; w246b resumed; no deploy/QROOT edits |
 | 234 | V3.1 finals deep-window gates on plan246 (w247): G + pipe-ahead 2 + park pool 12; then the finals on plan246 | QAD | none | **done** (all 5 sizes trained 12-01 → 12-02 3:27 PM; 10 files on HF v3.1-qad/) | 12-01 | 12-02 | final reads data/v31final/FIN*.txt (JV31 2.00 0.820 → 4.00 0.941; JX31 0.707 → 1.002); report reads 12-03: public 0.767 → 0.964, new-source JN-gap 0.793 → 0.963, JN-ood 0.871 → 0.985 (w252), vram ratios ≈ host-emb; 4.00 JX31 = one chat doc; snapshot curves data/v31final/snapshots-j217.tsv |
+
+| 235 | CPTC paper reproduction: CPU reference + K_eff runs (arXiv 2611.22019) | format | none | done | 11-19 | 11-21 | cptc/; docs/research/cptc.md; K_eff table in design/dsv4.1f.md |
+| 236 | w208 codebook ALU bench for routed experts (int8 / int4 expert GEMV decode cost per codebook) | kernels | none | done | 11-20 | 11-20 | v3/bench/cb208/; LOG 11-20 |
+| 237 | w216 exl3-v3 clean-up of bakon's EXL3 / GGUF / sidecar paths, KV size | engine | none | done | 11-23 | 11-23 | eval/ds41/w216/ |
+| 238 | w248 harrier-oss-v1 embeddings in radiance (gemma3text_emb; only 0.6B kept via upstream qwen3_embed) | models | none | done | 12-01 | 12-01 | tools/harrier/; data/harrier/; branch exp/harrier |
+| 239 | w249 decision-readout models (GLiDE, Meteor, Adjudex, pplx) + w254 verifications + w255 HF upload | models | none | done | 12-01 | 12-03 | PR #789 pr/decision-readout; workers/out/w249, w254, w255; HF Hero422/radiance-decision-models |
+| 240 | w250 QAD-ready format fields + NariQ sensitivity + unfreeze-then-requant on the 0.8B (box2) | QAD / format | none | running / open | 12-03 | — | branch exp/w250, proxy2b/exp/w250-fmt/; v4.md §C |
+| 241 | w252 report-only read sets JN-calib / JN-gap / JN-ood (new public sources) + V3 vs V3.1 reads | eval | none | done | 12-02 | 12-03 | v3/qad252/; data/v31final/jn/ |
+| 242 | w253 keptn oot EXL3 plugins vs our build: equivalence (byte-identical), speed, host-emb vs vram | kernels | none | done | 12-03 | 12-03 | v3/bench/w253/; data/w253/ |
+| 243 | w256 / w256b performance pass on the oot kernels (hero/performance-optimizations) | kernels | none | running / open | 12-03 | — | v3/bench/w256/; forks/radiance-exl3-oot; design/kernel-perf-notes-2026-12.md |
+| 244 | E10 dead-unit census of the writer inputs | statistics | none | done | 11-03 | 11-03 | v3/e3/e10/ (census.py); LOG 11-03: null |
+| 245 | AM-GM / misc quantizer helper (amgm.py) | quantizer | none | running / open | ≤11-05 | — | quantize/amgm.py |
+| 246 | Night queue 11-02 (ranked.md A4 / A6 / A8 / B6 / D6 / E1 / E2 / E4 / F1 / F7 / F8 / G3 / G6 / I1 / I4): w01-failloud, w01-windows, w04-blockgain, w05-head2s / headgen / lowhead, w08-hprice / searchreplay, w09-racing, w10-longmine / longpos | mixed | none | done | 11-02 | 11-03 | proxy2b/exp/w01-*…w10-*/ (each README has its question and result) |
+| 247 | V3.1 QAD trainer lineage, pilot era (qad214 / 215 / 217 / 220 / 221 / 222 / 223 code dirs; experiments are #216–#227) | QAD | none | done | 11-22 | 11-27 | tools/qad/ after the reorg |
+| 248 | DS4.1-F quant / port data (data/ds41-quant, data/ds41-port) | DS4.1-F | none | running / open | 11-1x | — | data/ds41-*; design/dsv4.1f.md |
+| 249 | Native quantizer data (data/quantizer-native; w209 / w210) | quantizer | none | done | 11-20 | 11-21 | design/quantizer-native.md |
+| 250 | V4 planning inputs: keptn hy4 / Gemma recipes + expert usage (data/keptn-hy4), Ernie grid check (data/ernie-grid) | V4 | none | done | 12-02 | 12-02 | design/v4.md B16 / B17, §3b |
+| 251 | pin250: KV-prefix park pin() per-block copy (data/pin250) | QAD | none | done | 12-01 | 12-01 | qad220.py fix, LOG 12-01 |
+| 252 | bench375 data (data/bench375) | kernels | none | running / open | 11-2x | — | data/bench375/ |
