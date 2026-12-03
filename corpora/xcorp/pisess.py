@@ -5,7 +5,7 @@ challenge's rendering (an allowed training / statistics corpus, user 2026-11-02;
 Per session file (`SESSIONS_DIR/**/*.jsonl`: main sessions and subagent runs, or the print-mode runs in --tmp--,
 whose one user message is attached files: each file's content is kept the first time it is seen, repeats and
 mining chunks of our own logs become a placeholder): the active branch (parentId chain back from the last entry), rendered with
-Qwen3.8's chat template like xcorp/build.py (tools in the system block, reasoning in reasoning_content):
+Qwen3.8's chat template like corpora/xcorp/build.py (tools in the system block, reasoning in reasoning_content):
   user text -> user; assistant thinking -> reasoning_content, text -> content, toolCall -> tool_calls;
   toolResult -> tool (images -> "[image]", text over --max-tool chars keeps head + tail); bashExecution (commands the
   user ran) and custom_message (harness notices) -> user; compaction summaries, web-search caches, model changes and
@@ -14,7 +14,7 @@ Tools: the names the session used, each with the argument keys it was called wit
 Secrets scrubbed (HF / API tokens, private-key blocks). A turn (a user message and everything up to the next one)
 already emitted from another file is skipped (continued / forked sessions). Long sessions are cut at turn
 boundaries into pieces of <= --cap tokens, each starting with the system block.
-Output OUTDIR/pisess.jsonl lines {source, category, kind, tokens, prompt, session, piece} (xcorp/tokenize.py turns it
+Output OUTDIR/pisess.jsonl lines {source, category, kind, tokens, prompt, session, piece} (corpora/xcorp/tokenize.py turns it
 into meta/tokens.i32 + kld.json) and OUTDIR/pisess.stats.json."""
 import argparse, glob, hashlib, json, os, re
 

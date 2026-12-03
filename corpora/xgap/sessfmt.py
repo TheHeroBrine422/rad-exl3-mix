@@ -1,5 +1,5 @@
 """sessfmt.py -- public agent-trace logs (Claude Code JSONL, pi session v3 JSONL) -> structured messages for the Qwen3.8
-chat template. Converters derived from xcorp/longtraces.py (Claude Code) and the pi converter of xcorp/pisess.py, trimmed
+chat template. Converters derived from corpora/xcorp/longtraces.py (Claude Code) and the pi converter of corpora/xcorp/pisess.py, trimmed
 to the public-dataset case (no private-session helpers) and with typed tool schemas inferred from the calls seen.
 
 msgs: user / assistant (content, reasoning_content, tool_calls) / tool. Tool schemas are not logged by either format:

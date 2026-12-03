@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mkpools41.py MAIN100B.jsonl LONG1M.jsonl OUT.json -- DS4.1-F pools per eval/ds41/RULES-pools.md (run once; read-only after).
+"""mkpools41.py MAIN100B.jsonl LONG1M.jsonl OUT.json -- DS4.1-F pools per corpora/ds41/RULES-pools.md (run once; read-only after).
 
 Group = session or name; per category, groups in sha256("ds41pools-v1:" + group) order, cut by cumulative tokens: holdout ~2 %
 (h1 / h2 alternating), then of the rest fit+search 40 %, qad 25 %, verify 15 %, reserve 20 %. g4: 4 long-verify, 4 reserve.
@@ -45,6 +45,6 @@ longs.sort()
 lpool = {n: ("long-verify" if i < 4 else "reserve") for i, (_, n, _) in enumerate(longs)}
 tot = collections.Counter()
 for c in summary.values(): tot.update(c)
-json.dump({"rules": "eval/ds41/RULES-pools.md", "version": "ds41pools-v1", "pool": pool, "long1m": lpool,
+json.dump({"rules": "corpora/ds41/RULES-pools.md", "version": "ds41pools-v1", "pool": pool, "long1m": lpool,
            "tokens_by_category": {k: dict(v) for k, v in summary.items()}, "tokens_total": dict(tot)}, open(out, "w"))
 print(json.dumps(dict(tot)), "long1m:", lpool)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """kldcorpus.py META OUT.jsonl CHUNK TOKENS SEED [--per-doc N] [--skip FILE] -- a --kld-corpus for radiance's
---kld-record from a tokenized corpus (xcorp/tokenize.py's META = kld.json docs + tokens.i32): documents in a fixed
+--kld-record from a tokenized corpus (corpora/xcorp/tokenize.py's META = kld.json docs + tokens.i32): documents in a fixed
 shuffle (SEED), each cut into consecutive CHUNK-token pieces (at most N a document; default 1 = its first CHUNK
 tokens, as the calib slices are cut), until TOKENS tokens. A piece is decoded back to text (radiance re-tokenizes
 it; pieces whose round trip changes more than 1% of their tokens are skipped and counted). Output lines

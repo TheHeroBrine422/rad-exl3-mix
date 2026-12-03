@@ -4,7 +4,7 @@
 nl2bash + InferredBugs tasks, thinking kept) rendered with Qwen's chat template ("<|im_start|>role\\ncontent<|im_end|>\\n",
 the assistant's <think> kept as in Qwen3.8's preserved-thinking default), tokenized, each session cut to its first CAP
 tokens (default 8192), stratified by task family, until N tokens (default 2.3M). Writes OUTDIR/{kld.json, tokens.i32,
-gen.u8} (gen = the assistant turns' tokens incl. <|im_end|>: what the model wrote) like xcorp/xgold.py, plus
+gen.u8} (gen = the assistant turns' tokens incl. <|im_end|>: what the model wrote) like corpora/xcorp/xgold.py, plus
 OUTDIR/corpus.jsonl ({prompt, source, score_from: 0}: a radiance --kld-corpus for a 27B golden) and pools.json (all "qad")."""
 import argparse, json, os, random
 import numpy as np, pyarrow.parquet as pq

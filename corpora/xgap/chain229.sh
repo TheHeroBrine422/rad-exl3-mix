@@ -11,7 +11,7 @@
 set -u
 Q=/data/q27; QROOT=$Q/queue; W=$Q/xgap; E=$QROOT/ext; L=$W/chain.log; S=$W/screen1; R=$W/refs
 log() { echo "$(TZ=America/Chicago date '+%m-%d %-I:%M %p CST') $*" >> $L; }
-source $QROOT/code/v3/qadq/qenv.sh box2
+source $QROOT/code/tools/qad/qadq/qenv.sh box2
 mkdir -p $R; log "chain229 start (pid $$)"
 dl() { [ -e $R/$3.ok ] && return; hf download $1 $2 --local-dir $R >> $W/dl.log 2>&1 && touch $R/$3.ok && log "downloaded $3"; }
 ( dl StillDeadcode/qwen3.8-27b-iqr-v4 qwen3.8-27b-iq8r-v4.rad iq8r
@@ -43,7 +43,7 @@ YEOF
   LD_LIBRARY_PATH="$RLIBS" RADIANCE_HOME=$RH ROCR_VISIBLE_DEVICES=0,1,2,3 $RB --config $Y > $W/rec-$N.log 2>&1; local rc=$?
   log "record $N rc $rc in $(( ($(date +%s) - s) / 60 )) min"
   [ $rc = 0 ] && [ -e $G.part/kld.json ] || return 1
-  $PY $QROOT/code/v3/qad181/genmask181.py make $G.part $G.part/gen.u8 $MODEL >> $L 2>&1 || { log "genmask $N failed"; return 1; }
+  $PY $QROOT/code/tools/qad/qad181/genmask181.py make $G.part $G.part/gen.u8 $MODEL >> $L 2>&1 || { log "genmask $N failed"; return 1; }
   cp ${C%.jsonl}.meta.jsonl $G.part/corpus.meta.jsonl; touch $G.part/.done; mv $G.part $G
   log "$N golden: $($PY -c "import json,numpy as np;m=json.load(open('$G/kld.json'));g=np.fromfile('$G/gen.u8',np.uint8);print(len(m['docs']),'docs',m['rows'],'rows',int(g.sum()),'gen')")"
 }
@@ -61,7 +61,7 @@ if [ ! -e $C/cont-xgc.json ]; then
 $PY - <<PYEOF >> $L 2>&1 || { log "cont files failed: stop"; exit 1; }
 import json, collections, sys
 import numpy as np
-sys.path.insert(0, "$QROOT/code/v3/qad181"); import data181 as D
+sys.path.insert(0, "$QROOT/code/tools/qad/qad181"); import data181 as D
 T = 1552745; G = "$E/gold/xg-scr1"
 g = D.Gold(G, genfile="$E/genmask/xg-scr1.u8"); meta = [json.loads(l) for l in open(G + "/corpus.meta.jsonl")]
 W = {"long-docs": 330, "agent-sessions": 250, "multilingual-text": 330, "multilingual-chat": 220, "long-chat": 220, "code-langs": 220, "tools-other": 110}

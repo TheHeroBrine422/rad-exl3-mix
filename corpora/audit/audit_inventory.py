@@ -2,7 +2,7 @@
 """audit_inventory.py SESSION_DIRS... -- cheap, model-free inventory for the 11-28 project-history audit.
 
 Walks every *.jsonl under the given session roots, parses JSONL, follows the same active-branch and message filters as
-xcorp/pisess.py (convert + active_path), and reports character counts by role/modality. No session text is printed.
+corpora/xcorp/pisess.py (convert + active_path), and reports character counts by role/modality. No session text is printed.
 Token estimates use a configurable chars/token ratio (default 3.6, typical for mixed English/code/tool traces with the
 Qwen tokenizer); calibrate against a sample with XCORP_TOKENIZER if available. Output JSON to stdout.
 """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mkslice41.py -- build the DS4.1-F verify slice `ds41-verify-v1` (w212) from the published golden (HF dataset
-Hero422/deepseek-v4.1-flash-1017-quant-calib, golden/main/part-*), documents of pool "verify" ONLY (eval/ds41/RULES-pools.md).
+Hero422/deepseek-v4.1-flash-1017-quant-calib, golden/main/part-*), documents of pool "verify" ONLY (corpora/ds41/RULES-pools.md).
 
   mkslice41.py plan  POOLS.json MAIN100B.jsonl WORKDIR MANIFEST.json [--target 150000] [--cap 8192] [--seed ds41-verify-v1]
   mkslice41.py build MANIFEST.json OUTDIR

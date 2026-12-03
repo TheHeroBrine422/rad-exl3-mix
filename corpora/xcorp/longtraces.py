@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """longtraces.py RAW_DIR OUT_JSONL [--min 300000] [--cap 1000000] [--max-tool 16000] -- long agentic sessions from
 public trace datasets (Claude Code and pi session logs, as uploaded to the Hugging Face Hub), one document per
-session, rendered with DeepSeek-V4.1's encoding (xcorp/build.py's ds_render) and tokenized with its tokenizer.
+session, rendered with DeepSeek-V4.1's encoding (corpora/xcorp/build.py's ds_render) and tokenized with its tokenizer.
 
 RAW_DIR/<owner>__<repo>/**/*.jsonl, one session per file. Formats:
   * Claude Code: entries {type: user|assistant, message, uuid, parentUuid, isSidechain}; the main chain (no
     sidechains / subagents), assistant entries of one message.id merged; thinking -> reasoning_content, tool_use ->
     tool_calls, tool_result blocks -> tool messages; compact summaries, meta / command entries dropped.
-  * pi (session v3): xcorp/pisess.py's converter (active branch, toolCall / toolResult).
+  * pi (session v3): corpora/xcorp/pisess.py's converter (active branch, toolCall / toolResult).
 Tool schemas are not logged by either: each session gets the tool names it used with the argument keys it passed.
 Tool results over --max-tool characters keep head + tail. Secrets scrubbed (pisess.SECRETS). A turn already emitted
 by another session (forks / continuations) is dropped. Sessions under --min tokens are skipped; longer than --cap are

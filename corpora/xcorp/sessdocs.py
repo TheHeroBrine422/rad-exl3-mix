@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sessdocs.py [--src DIR] [--out DIR] [--cap N] [--max-tool N] [--full] -- stage 1 (render): our pi session archive
 as training documents, incrementally (user 2026-11-07: rerun as the archive grows; real token counts). Stage 2 is
-xcorp/sessdedup.py (exact + fuzzy dedup, on this stage's output).
+corpora/xcorp/sessdedup.py (exact + fuzzy dedup, on this stage's output).
 
 Rerun any time: only session files that are new or changed since the last run (size / mtime) are rendered again.
 Rendering is pisess.py's: the active branch, Qwen3.8's chat template with tools (reasoning in reasoning_content,
@@ -15,16 +15,16 @@ Kinds (as local/mine/filter.py): main, sub (subagent runs), worker (local/worker
 
 Output (private: never publish; keep under local/ or /data):
   OUT/docs/<kind>-<path>.jsonl  one line per document {source, category, kind, session, file, piece, tokens,
-                                assistant_tokens, flags, prompt}; xcorp/tokenize.py OUT/docs works on it
+                                assistant_tokens, flags, prompt}; corpora/xcorp/tokenize.py OUT/docs works on it
   OUT/stats.json                by kind: files, docs, tokens, assistant_tokens (inside assistant turns: the SFT /
                                 distillation targets), turns, redaction hits, flags
   OUT/state.json                per-file size / mtime (the incremental state)
-Run: /root/sessvenv/bin/python -I xcorp/sessdocs.py (transformers + jinja2, no torch). Tokenizer: XCORP_TOKENIZER
+Run: /root/sessvenv/bin/python -I corpora/xcorp/sessdocs.py (transformers + jinja2, no torch). Tokenizer: XCORP_TOKENIZER
 (default /workspace/models/qwen38-27b-bf16 on the VM). ~2.5 min for the whole archive (1,054 files, 11-07)."""
 import argparse, collections, glob, json, os, re, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(HERE)        # appended: xcorp/tokenize.py would shadow the stdlib module
+sys.path.append(HERE)        # appended: corpora/xcorp/tokenize.py would shadow the stdlib module
 os.environ.setdefault("XCORP_TOKENIZER", "/workspace/models/qwen38-27b-bf16")
 import pisess, pisess_redact as red
 

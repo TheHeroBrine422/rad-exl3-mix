@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """pickx.py GOLDEN CORPUS META N SEED OUTDIR OUTCORPUS [--exclude-orig KLD.json ...] [--cap-cat CATS:SCORED ...]
--- the xcorp part of a two-part 27B search slice (w120, 11-12): v3/e3/settle/w84/pickx84.py (N pieces of an existing 27B
+-- the xcorp part of a two-part 27B search slice (w120, 11-12): experiments/117-residual-block-permutation/w84/pickx84.py (N pieces of an existing 27B
 bf16 xcorp golden, stratified by category, largest remainder, fixed SEED; pieces whose xcorp document is in any
 --exclude-orig golden's docs[].xdoc / docs[].orig are skipped) plus a per-category cap on scored positions:
 --cap-cat agentic,tools,long,reasoning:2048 cuts every piece of those categories to its first 2048 scored positions
 (tokens = score_from + 1 + 2048; the corpus line gets "maxtok", radiance's per-document token cap, as golden_pick.py
 writes it). Prefix cuts keep the golden's rows exact (causal model). Why: on 27c / 27d / 27f one agentic / tools piece
-held 23-54% of the xcorp part's KL at 8k (eval/slices/README.md). Output as pickx84 (kld.json docs[] with orig =
+held 23-54% of the xcorp part's KL at 8k (corpora/slices/README.md). Output as pickx84 (kld.json docs[] with orig =
 the piece's index in GOLDEN, xdoc, category; tokens.i32, top.bin, rows.f32, gen.u8 all ones; OUTDIR.docs)."""
 import collections, json, os, random, sys
 

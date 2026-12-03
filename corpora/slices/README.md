@@ -1,8 +1,8 @@
-# eval/slices — fresh two-part 27B search slices (w120, 2026-11-12)
+# corpora/slices — fresh two-part 27B search slices (w120, 2026-11-12)
 
 `docs/design/eval-data.md` "two-part, calib-sparing": each search slice = an xcorp part (fresh pieces of the 27B bf16
 xcorp goldens, never scored) + a calib part (fresh search-pool documents, cut from the published calib golden). Parts
-are scored and read separately; decisions need the same sign on both. The readout: `eval/docstat/readout.py`.
+are scored and read separately; decisions need the same sign on both. The readout: `tools/eval/docstat/readout.py`.
 
 | file | what |
 |---|---|
@@ -38,15 +38,15 @@ at either budget with 130-piece xcorp parts (calib ≈ 20%); options: smaller xc
 two rounds (the design's "rotated slowly"). Fresh xcorp is plentiful (b2-c0 / c1 / c2: ~550 unused pieces each).
 
 ## Build (not run yet: the lead decides the calib budget first)
-**Not built by w120:** w115's rule (`v3/e3/settle/w115.md`) may build **golden-search27g** from the same 93
+**Not built by w120:** w115's rule (`experiments/152-re-ldlq-after-refit/w115/w115.md`) may build **golden-search27g** from the same 93
 never-used documents (60k tokens: ~65 of them). Building ours first would starve it, so the names below start after
 it and the lead orders the builds. On gpubox (stage the code at the commit whose ledger excludes every used document;
 after w115's 27g is in the ledger):
 ```
-CODE=/data/w120/code OUT=/data/slices bash $CODE/eval/slices/mkslice27.sh 27h:xc8k-b2-c0:11201
-MODE=no27b CODE=... OUT=/data/slices bash $CODE/eval/slices/mkslice27.sh 27i:xc8k-b2-c1:11202 27j:xc8k-b2-c2:11203 27k:xc8k-b2-c0:11204   # after the lead's OK
+CODE=/data/w120/code OUT=/data/slices bash $CODE/corpora/slices/mkslice27.sh 27h:xc8k-b2-c0:11201
+MODE=no27b CODE=... OUT=/data/slices bash $CODE/corpora/slices/mkslice27.sh 27i:xc8k-b2-c1:11202 27j:xc8k-b2-c2:11203 27k:xc8k-b2-c0:11204   # after the lead's OK
 ```
-Then on the VM: add `golden-search27g-c` ... to `eval/pools/ledger-roles.json` (role select, decisions 0 until used) and
+Then on the VM: add `golden-search27g-c` ... to `corpora/pools/ledger-roles.json` (role select, decisions 0 until used) and
 `ledger_add.py` the copied `ledger/*-kld.json`. Score the reference containers on every new slice (V2 at the board
 sizes; lead note 2) as eval units before any candidate, and read `readout.py dens` on V2 3.00's rows: a document above
 20% there is cut (its pieces' `maxtok`) before the slice decides anything.

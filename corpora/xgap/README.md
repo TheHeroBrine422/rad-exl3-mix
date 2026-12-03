@@ -1,7 +1,7 @@
 # xgap-v1 — a superset corpus of documents (calib + xcorp-v1 + new gap documents)
 
 Documents only: no model-generated text, no goldens. Built on colo (`/data/xgap/v1`); the code runs there
-(`rad-local/bin/xgap-sync.sh` pushes this directory + `xcorp/build.py` to `/data/xgap/code`).
+(`rad-local/bin/xgap-sync.sh` pushes this directory + `corpora/xcorp/build.py` to `/data/xgap/code`).
 
 ## Layout of `/data/xgap/v1`
 | path | content |
@@ -63,4 +63,4 @@ python3 /data/xgap/code/xgap/report.py > report-tables.md        # tables for th
 ```
 Restartable: a source with a `.stats.json` is skipped; outputs are written `.part` and renamed. Delete a source's three files to rebuild it.
 Source registry (budgets, repos, adapters): `sources.py`; adapters: `adapters.py`; generators (file shuffle, per-file token cap): `gens.py`;
-agent-trace converters: `sessfmt.py` (from `xcorp/longtraces.py`); the build loop: `build_source.py`.
+agent-trace converters: `sessfmt.py` (from `corpora/xcorp/longtraces.py`); the build loop: `build_source.py`.

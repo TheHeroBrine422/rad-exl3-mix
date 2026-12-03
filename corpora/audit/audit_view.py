@@ -4,8 +4,8 @@
 
 Build the pass-1 AUDIT VIEW from our own pi-session logs (local, never published).
 
-Mirrors xcorp/audit_inventory_dedupe.py's exact-turn dedupe (sha256 of the rendered
-turn, globally, in file order) and xcorp/pisess.py's active-branch rendering, but
+Mirrors corpora/audit/audit_inventory_dedupe.py's exact-turn dedupe (sha256 of the rendered
+turn, globally, in file order) and corpora/xcorp/pisess.py's active-branch rendering, but
 uses a SIDECAR renderer that keeps the original JSONL line, event id, tool-call id,
 field path and character span for every retained item. pisess.convert() drops ids,
 so it cannot produce the exact raw pointers the audit requires.
@@ -19,7 +19,7 @@ Per deduped turn:
 Chunks are per session/thread, target 80-120k estimated prompt tokens, never split a
 turn. Outputs are written .part then renamed; finished chunks are skipped on restart.
 
-Run with `python3 -P` from any cwd (xcorp/tokenize.py shadows stdlib tokenize when the
+Run with `python3 -P` from any cwd (corpora/xcorp/tokenize.py shadows stdlib tokenize when the
 script directory is first on sys.path).
 """
 import argparse, collections, glob, hashlib, importlib.util, json, math, os, re
@@ -584,7 +584,7 @@ def main():
     manifest_stats = dict(stats)
     manifest_stats["by_root"] = {r: dict(by_root[r]) for r in a.roots}
     manifest_stats["by_class"] = {c: dict(by_class[c]) for c in sorted(by_class)}
-    manifest = {"generated_by": "xcorp/audit_view.py", "cpt": a.cpt, "tokenizer": a.tokenizer,
+    manifest = {"generated_by": "corpora/audit/audit_view.py", "cpt": a.cpt, "tokenizer": a.tokenizer,
                 "roots": a.roots,
                 "chunking": "packed across sessions within (class, priority); oversized units split "
                              "at line boundaries with exact raw refs; prompt est <= max_tokens",

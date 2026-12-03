@@ -1,6 +1,6 @@
 #!/bin/bash
 # mkslice27.sh NAME:XBATCH:SEED ... -- fresh two-part 27B search slices (w120, 11-12; docs/design/eval-data.md "two-part,
-# calib-sparing"; sizes and evidence in eval/slices/README.md). CPU only, on the host that holds the calib golden and
+# calib-sparing"; sizes and evidence in corpora/slices/README.md). CPU only, on the host that holds the calib golden and
 # night1105's xcorp goldens (gpubox; ram.lock shared). Per NAME (e.g. 27g:xc8k-b2-c0:11201):
 #   calib part  $OUT/golden-search$NAME-c: calib_slice CTOK tokens, cap CCAP, search pool, excluding every ledger document
 #               (excl.py MODE: never | no27b) and the calib parts built before it in $OUT -> golden_pick
@@ -11,14 +11,14 @@
 # Restartable: a finished part (kld.json) is skipped; .part dirs are rebuilt. Exits non-zero on the first failure.
 set -u
 : ${RXM_WORK:=/root}
-: ${CODE:?staged rad-exl3-mix tree (eval/pools/ledger.jsonl at the commit the slices are built from)}
+: ${CODE:?staged rad-exl3-mix tree (corpora/pools/ledger.jsonl at the commit the slices are built from)}
 : ${OUT:=/data/slices}
 : ${PY:=python3}
 : ${CORPUS:=/data/challenge/corpus/calib.jsonl} ${GOLD:=/data/challenge/golden/calib} ${N:=/data/night1105}
 : ${CTOK:=45000} ${CCAP:=4096} ${MODE:=never} ${XN:=130} ${HEAVY:=agentic,tools,long,reasoning:2048}
 : ${MX:=/data/hin27/mX/kld.json}
 : ${XPREV:=/data/w91/golden-search27b-x /data/w92/golden-search27c-x /data/w110/golden-search27d-x /data/w113/b/golden-search27e-x /data/w114/golden-search27f-x}
-POOLS=$CODE/eval/pools/pools-v3.json LED=$CODE/eval/pools/ledger.jsonl
+POOLS=$CODE/corpora/pools/pools-v3.json LED=$CODE/corpora/pools/ledger.jsonl
 mkdir -p $OUT/excl $OUT/ledger
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a $OUT/build.log; }
 die() { log "MKSLICE STOP: $*"; exit 1; }
@@ -30,12 +30,12 @@ for spec in "$@"; do
   GC=$OUT/golden-search$NAME-c GX=$OUT/golden-search$NAME-x
   if [ ! -f $GC/kld.json ]; then
     prev=$(ls -d $OUT/golden-search*-c 2>/dev/null | grep -v -- "-c\.part$" | grep -vx "$GC" | while read d; do [ -f $d/kld.json ] && echo $d; done)
-    $PY -I $CODE/eval/slices/excl.py $LED $POOLS $OUT/excl/$NAME-c $MODE $prev > $OUT/excl/$NAME-c.log || die "excl $NAME"
-    docs=$(EXCLUDE_GOLDEN=$OUT/excl/$NAME-c POOLS=$POOLS $PY -I $CODE/mix/calib_slice.py $CORPUS $CTOK $CCAP $SEED search 2> $GC.slice.log) \
+    $PY -I $CODE/corpora/slices/excl.py $LED $POOLS $OUT/excl/$NAME-c $MODE $prev > $OUT/excl/$NAME-c.log || die "excl $NAME"
+    docs=$(EXCLUDE_GOLDEN=$OUT/excl/$NAME-c POOLS=$POOLS $PY -I $CODE/corpora/pickers/calib_slice.py $CORPUS $CTOK $CCAP $SEED search 2> $GC.slice.log) \
       || die "calib_slice $NAME"
     [ -n "$docs" ] || die "calib_slice $NAME: no documents left ($(cat $OUT/excl/$NAME-c.log))"
     echo "$docs" > $GC.docs; rm -rf $GC.part
-    shrun $PY -I $CODE/eval/golden_pick.py $GOLD $CORPUS $GC.part $GC.jsonl $docs > $GC.pick.log 2>&1 && mv $GC.part $GC || die "golden_pick $NAME"
+    shrun $PY -I $CODE/corpora/pickers/golden_pick.py $GOLD $CORPUS $GC.part $GC.jsonl $docs > $GC.pick.log 2>&1 && mv $GC.part $GC || die "golden_pick $NAME"
     cp $GC/kld.json $OUT/ledger/golden-search$NAME-c-kld.json
     log "$NAME calib part: $(cat $OUT/excl/$NAME-c.log) | $(cat $GC.slice.log)"
   fi
@@ -43,7 +43,7 @@ for spec in "$@"; do
     ex=(); for g in $XPREV $(ls -d $OUT/golden-search*-x 2>/dev/null); do [ -f $g/kld.json ] && [ "$g" != "$GX" ] && ex+=(--exclude-orig $g/kld.json); done
     [ -f $MX ] && ex+=(--exclude-orig $MX)
     rm -rf $GX.part
-    shrun $PY -I $CODE/eval/slices/pickx.py $N/gold/$XB $N/corpora/chunks/$XB.jsonl $N/gold/$XB/corpus.meta.jsonl $XN $SEED \
+    shrun $PY -I $CODE/corpora/slices/pickx.py $N/gold/$XB $N/corpora/chunks/$XB.jsonl $N/gold/$XB/corpus.meta.jsonl $XN $SEED \
         $GX.part $GX.jsonl "${ex[@]}" --cap-cat $HEAVY 2> $GX.pick.log && mv $GX.part $GX && mv $GX.part.docs $GX.docs || die "pickx $NAME"
     log "$NAME xcorp part: $(head -1 $GX.pick.log) | $(tail -1 $GX.pick.log)"
   fi

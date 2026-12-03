@@ -5,7 +5,7 @@ ones); `has_system` is computed from the final messages (first message role syst
 import ast, json, os, re, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "xcorp"))
-import build as xb          # noqa: E402  (xcorp/build.py: _tc, _tools, _call, TOOLCALL, ad_swe, split_think)
+import build as xb          # noqa: E402  (corpora/xcorp/build.py: _tc, _tools, _call, TOOLCALL, ad_swe, split_think)
 from common import licence_ok  # noqa: E402
 
 

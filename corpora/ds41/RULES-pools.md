@@ -18,6 +18,6 @@ whole long traces, 7.42M tokens).
    counts (covariances / counts over 100M tokens cannot memorize documents — the 27B rule for published Hessians).
    Anything we fit with many free parameters per token (QAD, our own output-side Hessians, search accept / reject) follows the pools.
 6. **Never judge a decision on the pool it was tuned on; never iterate against verify.** A document-use ledger
-   (`eval/ds41/ledger.jsonl`) records every golden slice built from these pools (documents, role, date). Overfit audits apply
+   (`corpora/ds41/ledger.jsonl`) records every golden slice built from these pools (documents, role, date). Overfit audits apply
    whenever many decisions rest on KLD from these pools.
-7. The pool file `eval/ds41/pools-ds41.json` is read-only once made; never regenerate.
+7. The pool file `corpora/ds41/pools-ds41.json` is read-only once made; never regenerate.

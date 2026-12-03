@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """audit_inventory_dedupe.py SESSION_DIRS... [--cpt 3.6] -- model-free audit-corpus inventory with mining-style turn dedupe.
 
-Loads pisess.py by path (no sys.path shadowing), renders active branches exactly like xcorp/pisess.py, skips duplicate
+Loads pisess.py by path (no sys.path shadowing), renders active branches exactly like corpora/xcorp/pisess.py, skips duplicate
 turn hashes across all roots, and reports characters/tokens by category (lead / subagent / print-mode) and role.
 No session text is printed or sent anywhere.
 """

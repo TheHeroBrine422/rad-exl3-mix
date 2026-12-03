@@ -18,7 +18,7 @@ Action for a duplicate turn (2 or 3):
 Output: DIR/dedup/*.jsonl (the docs' fields + dup_spans, tokens recounted, masked_tokens, masked_assistant_tokens),
 DIR/dedup-stats.json by kind: tokens and assistant tokens before / after / masked, turn counts, attachment hits.
 Unique trainable tokens = tokens - masked_tokens (assistant: assistant_tokens - masked_assistant_tokens).
-Run: /root/sessvenv/bin/python -I xcorp/sessdedup.py"""
+Run: /root/sessvenv/bin/python -I corpora/xcorp/sessdedup.py"""
 import argparse, collections, glob, hashlib, json, os, re, shutil, sys, time, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
