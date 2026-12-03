@@ -7,7 +7,7 @@ rebased onto radiance 1.17.0) + StillDeadcode/radiance!266 (open, 258 files, has
 ## What exists in the branch (the engine blocker I flagged 11-19 morning is mostly solved)
 
 - `arch/deepseek41`: full V4.1-Flash walk on one rank + across ranks (TP3/TP4 measured on 4x R9700),
-  attention world, CSA2 sparse attention + two-level indexer, mHC mix/collapse, router, Engram
+  attention world, CSA2 sparse attention + two-level indexer, mHC tools/mix/collapse, router, Engram
   (table read in place from planes; the release form uses F8_E8M0 scale planes), DSpark drafter
   (block drafter of three V4 stages, uneven expert split over ranks), fused decode chains
   (mHC post into collapse+norm in one launch; mixes beside MoE GEMMs; compressor/indexer

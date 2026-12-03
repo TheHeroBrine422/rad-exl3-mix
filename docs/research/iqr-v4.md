@@ -25,7 +25,7 @@ the 0.8B gains transfer; speed stays behind unless A8 lands near their numbers.
 
 | IQR-V4 item | their gain | ours | test |
 |---|---|---|---|
-| **Act order** inside the trellis (columns coded by descending H diagonal, stored back in order) + longer tail-biting runs (256 → 512 / 1024 rows on FFN) | uniform 3–6 bit KL −0–2.3%; first entries −0–7% | not tried: exllamav3 LDLQ runs in stored order (after the 128-Hadamard) | CPU trellis proxy (`v3/e3/trellis2.py` with a column permutation), then 0.8B KL |
+| **Act order** inside the trellis (columns coded by descending H diagonal, stored back in order) + longer tail-biting runs (256 → 512 / 1024 rows on FFN) | uniform 3–6 bit KL −0–2.3%; first entries −0–7% | not tried: exllamav3 LDLQ runs in stored order (after the 128-Hadamard) | CPU trellis proxy (`tools/e3/trellis2.py` with a column permutation), then 0.8B KL |
 | **bf16 (row, 128) scales on the head-fed projections** (attn_output, ssm_out) from 5 bits, 0.010 bpw | board −1–6% at 4–6 bpw | #40 per-group scales were dead at low K on all tensors; head-fed at ≥ 5 bits untested (`v3.md` §2 "scale gain per K and family … larger at ≥ 5 bits") | CPU proxy on attn_output / ssm_out at K5–K6; kernel cost (an f16 scale per 128 in the K loop) |
 | Measured unit prices, L63 ffn_gate_up one width up | −6–8% at 2.8–3.8 bpw | kfit2 / knap4 already measured-swap based; L63 spike known (#21) | check the V3 menu allocation gives L63 gate_up its extra width |
 | **Vocabulary-weighted head**: 4 width classes per 256-row run sorted by token probability, a width floor | head ~1.5 bits cheaper at equal KL; entries −3–10% at 4–6 bpw | our slab head (#34, Fisher-sorted 128-row slabs, K3 floor) is the same idea | confirms the direction; their floor finding matches ours |
@@ -39,7 +39,7 @@ the 0.8B gains transfer; speed stays behind unless A8 lands near their numbers.
   per-token gradient energy (10 of 65K tokens carry 30–60% of it)." Our 0.8B: diagonal Σdy² H_out wins −8…−9% at K3
   (3+ seeds, paired). Possible reasons: their GPTQ on the int8 grid vs our LDLQ + trellis; their estimators (sketched,
   row factors) vs our diagonal with output damping 0.01 and calib H_in kept; or **the gain does not transfer to the
-  27B**. The swap test (`v3/yaqa/H27.md`) decides; their heavy-tail remark suggests also checking the 27B Σdy²
+  27B**. The swap test (`experiments/033-yaqa-output-hessians/yaqa-top/H27.md`) decides; their heavy-tail remark suggests also checking the 27B Σdy²
   diagonal's concentration (share of the sum in the top tokens / rows) from the collector's snapshots.
 - "A scale refit after GPTQ … 0–2% or not at all." Our #85 refits gave 0.8B K3 −3%, K2 −9%: the same transfer question.
 - "Random-sign incoherence: rotated weights are already Gaussian (excess kurtosis −0.05)": consistent with faraway's
@@ -47,7 +47,7 @@ the 0.8B gains transfer; speed stays behind unless A8 lands near their numbers.
 
 ## Speed: board numbers and how IQR gets them (2026-11-04)
 
-Board `gemm_us` (trunk GEMM a decoder layer at 2048 tokens; `search/lb/results-2026-11-04.json`): IQR-V3 3,829–3,931
+Board `gemm_us` (trunk GEMM a decoder layer at 2048 tokens; `tools/search/lb/results-2026-11-04.json`): IQR-V3 3,829–3,931
 (2.5–6 bpw), IQR-V4 3,829–4,043 (prefill unchanged; V4's kernel work was decode), IQR-V2 ~5,850, IQR-V1 ~4,520,
 FP8 4,901, **EXL3-V1 / V2 ~8,010–8,090**. IQR runs ~20% faster than FP8 and ~2.1× faster than us.
 

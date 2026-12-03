@@ -17,11 +17,11 @@ final pick and published number. qad and verify are unchanged and stay strictly 
 |---|---|
 | calib, all | the published input Hessians: **V3's only input statistics** (2026-11-06: the xcorp and self-generated blends were dropped, below) |
 | calib fit + search (**one pool from 2026-11-13**, user) | sensitivity fits, knapsack refits and search accept / reject: 1,134 docs; slices drawn least-used first by the ledger's per-document decision counts; the pool ids in pools-v3.json are unchanged (fit and search are one role now, no document moved) |
-| calib search (merged into fit + search above) | search accept/reject (with xcorp and own traces); its 2 long traces = long-context guard during the search, scored as ≤ 32k turn-aligned chunks (`agent-search32`, `eval/traces/`; 2026-11-07) |
+| calib search (merged into fit + search above) | search accept/reject (with xcorp and own traces); its 2 long traces = long-context guard during the search, scored as ≤ 32k turn-aligned chunks (`agent-search32`, `tools/eval/traces/`; 2026-11-07) |
 | calib qad | training: H_out collection, healing |
 | calib verify | **final picks and every published number**; its long traces: rich and express as ≤ 32k chunks (`agent-verify32`) for finished mixes, and both whole (`agent-verify-whole`) only as a rare full-length sanity check (n = 2, reported together, never a selection or tuning target; user 2026-11-07); lua / requests stay the whole ver3-long / ver4-long goldens |
 | public | final reporting only; at the end also full-length KLD on its 2 long agentic traces (user 2026-11-07) |
-| RULER (`eval/ruler/`, synthetic) | long-context *capability* (user 2026-11-07): retrieval / tracing tasks at 4k–768k; no corpus, no pool rules |
+| RULER (`tools/eval/ruler/`, synthetic) | long-context *capability* (user 2026-11-07): retrieval / tracing tasks at 4k–768k; no corpus, no pool rules |
 | xcorp (`docs/CORPORA.md`) | fresh search slices (8k chunks); healing data. Not a quantizer-statistics source (H_in blend dropped at 27B, #101) and not a substitute for calib when screening on the 0.8B (#93); see "xcorp as a statistics source" |
 | own agent traces (private) | fresh agentic search slices (32k chunks, each = the session's system block + consecutive turns from a user-role message, so every chunk looks like a real agent request; all chunks of a session used; bootstrap by session); 2–3 whole long sessions as a real-use guard before release; our machines only |
 
@@ -57,11 +57,11 @@ selection (~100 scorings, the #171 monitor). What V3.1 / V4 judge on is open (us
   document keeps its source dataset's licence (README source table), goldens CC BY 4.0. Own traces are never published.
 - The 27B H_out diagonals (plain, block-normalized, Sketch B, xw; a few snapshots) as `Hero422/qwen3.8-27b-hout-diag`,
   after the swap test. Both uploads need the user's go per repo. **[2026-11-05]** The H_out diagonals are published
-  (user's go; merged layout, 0.67 GiB, `v3/yaqa/hf/unpack.py` restores the per-tensor layout bit-exactly).
+  (user's go; merged layout, 0.67 GiB, `releases/datasets/hout-hessians/unpack.py` restores the per-tensor layout bit-exactly).
 
 ## Self-generated text (decided 2026-11-05)
 - **Generation:** a near-lossless quant served on one card (IQR-V4's IQ5R-S-V4, fp8 KV: ~0.0015 KL, ~98% top-1 vs
-  bf16), at low priority beside normal use (`xcorp/selfgen.py`). Its text stands in for the bf16 model's own: the
+  bf16), at low priority beside normal use (`corpora/xcorp/selfgen.py`). Its text stands in for the bf16 model's own: the
   difference is far below the on- vs off-policy gap #91 measures.
 - **Scoring stays bf16:** Σdy² collections sample their labels from the bf16 model itself (only the context comes from
   the quant); teacher logits for healing / goldens come from a bf16 record pass afterwards (stock `--kld-record` on
@@ -94,7 +94,7 @@ selection (~100 scorings, the #171 monitor). What V3.1 / V4 judge on is open (us
 The board scores a row only if its next token is one the model writes itself (challenge README "The score"; calib's
 official `gen.u8`). Our 27B xcorp / trace goldens were recorded with an all-ones mask, and on the x parts the prompt-side
 rows carried 73-83% of the KL (#181, w154). From now on every golden that decides or reports anything carries the
-board's mask, rebuilt from tokens by `v3/qad181/genmask181.py make` (verified identical to calib's official mask on all
+board's mask, rebuilt from tokens by `tools/qad/qad181/genmask181.py make` (verified identical to calib's official mask on all
 10.25M rows; intersected with any mask the golden already has). Applies to the search slices s173a-f (whole + x), the
 final-pick slice golden-final750 and its x part, and every new slice. The old all-ones masks are kept as `gen.u8.all`.
 Decisions taken before this on x parts (the paused #171 search) are superseded by the restart, not re-read.
@@ -123,20 +123,20 @@ The challenge scores mean KLD vs the bf16 model on a **private** corpus drawn li
   | verify | 856 | checking finished mixes, QAD before/after. Routine checks only: every reuse bakes in a little noise, so never iterate against it | rich, express, lua, requests (lua and requests moved from qad on 11-01) |
 
   - **Pool file: `pools-v3.json`, the only one to use.** On iceman `/root/challenge/pools-v3.json`; copy in
-    `/workspace/rad-exl3-mix/eval/pools/`. `pool[i]` is the pool of calib document `i`. Read-only: never regenerate.
+    `/workspace/rad-exl3-mix/corpora/pools/`. `pool[i]` is the pool of calib document `i`. Read-only: never regenerate.
     History: `pools.json` (made by `mkpools.py`) was the original; on 2026-11-01 the user moved 11 qad docs to
-    verify for ver3/ver4 (record `eval/pools/amend-2026-11-01.json`). Token counts before the move: fit 0.92M,
+    verify for ver3/ver4 (record `corpora/pools/amend-2026-11-01.json`). Token counts before the move: fit 0.92M,
     search 1.42M, qad 5.74M, verify 2.18M.
   - **Long traces:** calib has only 8 (~250k tokens each), split as in the table (from the per-document `pool` list;
     the `traces` field inside pools-v3.json is stale, pre-move: ignore it).
-  - **Long-context testing (user, 2026-11-07):** capability via RULER (`eval/ruler/`). The long traces are cut into
+  - **Long-context testing (user, 2026-11-07):** capability via RULER (`tools/eval/ruler/`). The long traces are cut into
     ≤ 32k turn-aligned chunks (unscored system / tool header) for routine scoring; CIs on chunks resample by trace
-    (`eval/traces/`). Both verify traces are also kept whole for rare full-length checks of finished mixes: a sanity
+    (`tools/eval/traces/`). Both verify traces are also kept whole for rare full-length checks of finished mixes: a sanity
     check (n = 2), never a selection or tuning target, always reported together.
     The public corpus has 2 more long-agentic traces (~245k each): at the end, report full-length KLD on them with the
     other public numbers (report only, after selection, like all of public).
   - **Building slices:** `calib_slice.py CORPUS TOKENS CAP SEED POOL`.
-  - **Document-use ledger: `eval/pools/ledger.jsonl`** — one line per (calib document, use): which golden or
+  - **Document-use ledger: `corpora/pools/ledger.jsonl`** — one line per (calib document, use): which golden or
     collection used it, its role (train / fit-hessian / fit-diag / fit / select / monitor / check / final), the
     line (v2, v3, ...), the scored position range and date. Built by `mkledger.py` from the goldens plus the
     hand-written roles in `ledger-roles.json`. To add new uses without a rebuild: `ledger_add.py` (goldens' kld.json,
@@ -166,7 +166,7 @@ The challenge scores mean KLD vs the bf16 model on a **private** corpus drawn li
   xcorp redrawn every round + ~35% fresh calib search-pool documents; same sign required on both parts;
   `docs/design/eval-data.md`); retire any slice that has decided many pairs. Audits: 2026-11-08, 2026-11-10, 2026-11-13 (w141; next due ~11-15, and before the first ver4 read of the finals if that comes first).
 - **Report uncertainty.** Compare models paired on the same documents, with a per-document bootstrap interval
-  (`/workspace/rad-exl3-mix/mix/paired.py`, `/workspace/rad-exl3-mix/search/abreport.py`). On ~100k-position slices the paired SE is ~±1.5%; do
+  (`/workspace/rad-exl3-mix/tools/mix/paired.py`, `/workspace/rad-exl3-mix/tools/search/abreport.py`). On ~100k-position slices the paired SE is ~±1.5%; do
   not treat smaller differences as real. Small slices cap documents at 8k tokens — long-context behavior needs
   whole traces (TP2 for >~170k at high bpw).
 - Never train or calibrate on the public corpus.

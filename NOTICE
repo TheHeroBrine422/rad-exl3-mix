@@ -6,19 +6,19 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 This project contains code derived from, and builds on, the following works.
 
 - radiance-exl3 (https://github.com/Dyluhn/radiance-exl3), Copyright 2026 Dylan Johnston (Dyluhn),
-  Apache License 2.0. The exl3r4d kernel copies under v3/e1b/exl3r4d/ and v3/nf/kern/exl3r4d/ derive from its
+  Apache License 2.0. The exl3r4d kernel copies under experiments/026-activation-quant-cost/exl3r4d/ and tools/knapsack/nf/kern/exl3r4d/ derive from its
   EXL3 kernels (decode, rotation, epilogue) and were modified (activation-quantization hook, int8 prefill path).
-  mix/ builds against its host-side EXL3 decode (common/exl3_decode.c), not included here. radiance-exl3's NOTICE
+  tools/mix/ builds against its host-side EXL3 decode (common/exl3_decode.c), not included here. radiance-exl3's NOTICE
   states that its EXL3 decode is a transcription of exllamav3's host-side decode, under exllamav3's MIT License.
 
 - radiance (https://codeberg.org/StillDeadcode/radiance), Copyright 2026 Deadcode and the radiance contributors,
-  Apache License 2.0. eval/radiance-patches/ and v1/results/kld.gold.cpp are radiance source files (its KLD
+  Apache License 2.0. tools/eval/radiance-patches/ and releases/v1/results/kld.gold.cpp are radiance source files (its KLD
   recorder) with our modifications; the exl3r4d kernels above build on radiance's libr4d kernel skeleton
   (radiance's NOTICE credits tcclaviger for its N-rank all-reduce kernels).
 
 - exllamav3 (https://github.com/turboderp-org/exllamav3), Copyright (c) 2025 Turboderp, MIT License (full text
   in LICENSES/exllamav3-MIT.txt). The EXL3 format, trellis codes and quantiser: quantize/ drives exllamav3 and
-  carries a patch to it (quantize/exllamav3-quantize-head-memory.patch); the kernels' mul1 decode follows it.
+  carries a patch to it (tools/quantize/exllamav3-quantize-head-memory.patch); the kernels' mul1 decode follows it.
 
 - radiance PR #284 (Code000): reference EXL3 kernels.
 

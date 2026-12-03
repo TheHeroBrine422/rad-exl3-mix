@@ -94,7 +94,7 @@ the re-pricing never picks them, user 11-07), mul1 K6.5–8 quarters (7; K6 / K6
 user 11-07). (Was 73 levels on 11-05 / 11-06, "66 levels, ~180 card-hours" before that.) Measured: ~37 min a level on one R9700 without H_out, ~3.2 h with it.
 Quantized in order of use (2.5–4.5 first), once the settings above are frozen.
 
-**Production (2026-11-07):** the quantizer pipeline lives in `pipeline/` (package `rxq`, merged in 2026-11-07;
+**Production (2026-11-07):** the quantizer pipeline lives in `tools/pipeline/` (package `rxq`, merged in 2026-11-07;
 `config/v3.toml` pins the freeze settings, each with its evidence); the ladder run uses donated compute via
 `rad-quant-at-home` (per-tensor jobs, inputs from Hugging Face pinned by revision, results verified by score rather
 than by replication; on small cards every family but ffn_down fits in ≤ 4.1 GB). Where the time goes: the trellis
@@ -103,7 +103,7 @@ search is ~80% of quant time.
 **Selection:** knap4 with per-tensor compute modes and a speed table; streaming search with fresh eval draws
 (`docs/design/eval-data.md`: xcorp 8k + a share of private agentic text for search accept / reject; calib verify
 for finals and published numbers). Public only for reporting at the end. Long context (user, 2026-11-07):
-capability by RULER (`eval/ruler/`); the long calib traces scored in ≤ 32k turn-aligned chunks (`eval/traces/`); both
+capability by RULER (`tools/eval/ruler/`); the long calib traces scored in ≤ 32k turn-aligned chunks (`tools/eval/traces/`); both
 verify traces whole only as a rare sanity check of finished mixes (n = 2, never a selection target); at the end,
 full-length KLD on the public corpus's two long traces with the other public numbers.
 
@@ -140,7 +140,7 @@ sizes and 6.0.
   256k / 512k / 750k (YaRN), at 2.0 / 4.0 / 7.0, and prefill/decode speed; a low-bpw failure means re-fitting the map
   on the quantized q/k (their `lsa distill`). Not in board entries: it approximates full attention.
   **[2026-11-07]** Paired with Code 000's window residency (radiance #412) on branch `lsa-residency`
-  (`docs/design/lsa-residency.md`): host and emulator tests pass, no card run yet. Computed, not measured: residency
+  (`docs/side/lsa-residency.md`): host and emulator tests pass, no card run yet. Computed, not measured: residency
   does not raise the longest single prompt (prefill is dense) but cuts a sequence's resident VRAM after prefill (128k
   fp8: 4.3 → 1.06 GiB), which helps several long sessions per card.
 - **Speed gap to IQR, for the record:** decode (~30 vs ~100 tok/s at TP1) is mostly speculative decoding (DFlash2,
@@ -185,9 +185,9 @@ sizes and 6.0.
 ## Research method and infrastructure
 - **Small-model proxies:** Qwen3.5-0.8B on a 12 GB consumer GPU for most screening (anything with gradients or
   output-side statistics; `proxy2b/`, goldens, fake-quant evals through our quantizer), the 2B where width matters
-  (its calibration study `proxy2b/CALIBRATION.md` is paused), the 9B (untied embedding / head, closest shapes) when a
+  (its calibration study `tools/proxy2b/CALIBRATION.md` is paused), the 9B (untied embedding / head, closest shapes) when a
   test needs it (an R9700 slot). Same family and block design as the 27B; nothing transfers as numbers, method
-  rankings should. 27B single-layer tests also run there (`v3/yaqa/hconv/`).
+  rankings should. 27B single-layer tests also run there (`experiments/033-yaqa-output-hessians/yaqa-hconv/`).
 - **0.8B tests (2026-11-05/07):** REAL-Q (#92) failed; self-calibration (#91) did not help on calib; the xcorp H_in
   blend passed on the 0.8B (#101) but shrank to ~1% at 27B and was dropped; GDN joint refits (#108) vanished in the
   full stack. The 0.8B's effect sizes shrink at 27B (H_out −8% → ~−2%, xcorp −2% → < 1%; swj the exception at K2.5,
@@ -213,6 +213,6 @@ sizes and 6.0.
 
 ## Data (after QAD)
 - Clean held-out text runs out once QAD trains on the qad pool. Options: reuse documents by their ledger record
-  (`eval/pools/ledger.jsonl`; measure the bias of reused search-pool docs first), new agentic traces generated in
+  (`corpora/pools/ledger.jsonl`; measure the bias of reused search-pool docs first), new agentic traces generated in
   the corpus's style, openly licensed text matched per category, or asking the challenge author for more held-out
   text.

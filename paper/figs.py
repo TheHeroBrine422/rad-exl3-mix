@@ -14,7 +14,7 @@ def save(f, name):
     f.tight_layout(); f.savefig(f"fig/pdf/{name}.pdf"); f.savefig(f"fig/png/{name}.png", dpi=600); plt.close(f)
 
 # 1. board frontier
-d = json.load(open(f"{R}/search/lb/results-2026-11-04.json")); P = d["params"]
+d = json.load(open(f"{R}/tools/search/lb/results-2026-11-04.json")); P = d["params"]
 ser = collections.defaultdict(list)
 for e in d["entries"]:
     n, g = e["name"], e.get("group", "")
@@ -45,7 +45,7 @@ ax.set_xlabel("bits per weight"); ax.set_ylabel("GEMM ms / layer"); ax.set_ylim(
 ax.legend(loc="center", bbox_to_anchor=(0.5, 0.66), ncol=2, fontsize=6); save(f, "speed")
 
 # 3. fractional / sub-1 error curve (CPU proxy)
-rows = [json.loads(l) for l in open(f"{R}/v3/e3/data/fracsweep.jsonl")]
+rows = [json.loads(l) for l in open(f"{R}/data/e3-sweeps/fracsweep.jsonl")]
 by = collections.defaultdict(dict)
 for r in rows: by[(r["layer"], r["w"])][r["bits"]] = r["rel"]
 f, ax = plt.subplots(figsize=(W1, 2.3))

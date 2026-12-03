@@ -289,7 +289,7 @@ Disk: 230–300 GB each incl. Engram; the 473 GiB unusable official2.rad on box2
 Sources: unsloth.ai/docs/models/deepseek-v4.1-flash, huggingface.co/turboderp/DeepSeek-V4.1-Flash-1017-exl3.
 
 ## Scoring (user 11-21)
-KLD is read only on the rows the golden marks in its own `gen.u8` (from the HF parts, copied byte for byte into every slice; `eval/ds41/w212/score41.py`). Never rebuild the mask; prompt-side rows are diagnostic only (they read high KLD by nature: golden G6 check).
+KLD is read only on the rows the golden marks in its own `gen.u8` (from the HF parts, copied byte for byte into every slice; `experiments/212-ds41-baseline/w212/score41.py`). Never rebuild the mask; prompt-side rows are diagnostic only (they read high KLD by nature: golden G6 check).
 
 ## Encoder
 

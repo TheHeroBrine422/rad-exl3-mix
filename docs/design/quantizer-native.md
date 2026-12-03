@@ -6,7 +6,7 @@ DS4.1-F-1017 routed experts + trunk.
 
 ## Why
 
-Our quantizer today is Python + the exllamav3 fork (`quantize/ourq.py`, `quantize/exl3-patches/`) plus our own CPU tools (`v3/e3/`,
+Our quantizer today is Python + the exllamav3 fork (`tools/quantize/ourq.py`, `tools/quantize/exl3-patches/`) plus our own CPU tools (`tools/e3/`,
 `viterbi3.c`). It is slow (the 27B ladder took days of card time) and lives outside radiance. DS4.1-F has 543.6B routed-expert
 weights (15,360 experts × 3 matrices) plus ~7B trunk weights to quantize, at several K each for the mix search. The CPTC paper's
 fused GPU encoder runs ~60M values/s at L=16 on an L40S → ~40 min of trellis search for one K over all experts on 4 cards.
@@ -42,7 +42,7 @@ fused GPU encoder runs ~60M values/s at L=16 on an L40S → ~40 min of trellis s
    exl3i records as a libquant output, fractional-K patterns, per-expert Hessians from our HF format, out-of-core streaming at
    DS4.1-F size, resumability, error reports for the knapsack.
 2. **[Q] Ladder vs container.** Our pipeline quantizes every tensor at every K level (a "ladder" store), then the knapsack picks a
-   mix and `store/assemble.py` builds the container. rad-convert makes one container per run. Options: (a) a libquant
+   mix and `tools/store/assemble.py` builds the container. rad-convert makes one container per run. Options: (a) a libquant
    "ladder mode" writing per-(tensor, K) records + error stats into a store, assembly stays ours; (b) rad-convert takes a mix
    file and quantizes only what the mix picks (needs the sensitivities from elsewhere); (c) both. Recommendation: (a) first.
 3. **[Q] Upstream or fork-only.** Built as a libquant quantiser plugin on `exl3-v3` (our live branch), upstreamable later, or kept
