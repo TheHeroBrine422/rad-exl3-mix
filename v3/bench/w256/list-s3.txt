@@ -1,0 +1,8 @@
+NSEQ=2 main sp-main-he2-dfoff-C rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 ks sp-ks-he2-dfoff-C rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 a8m sp-a8m-he2-dfoff-C rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 main sp-main-he2-dfoff-C-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 ks sp-ks-he2-dfoff-C-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 a8m sp-a8m-he2-dfoff-C-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 main sp-main-he3-dfoff-C rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5
+NSEQ=2 a8m sp-a8m-he3-dfoff-C rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram off 16448 --pf 200,400 --dec1 '' --batches '' --runs 5

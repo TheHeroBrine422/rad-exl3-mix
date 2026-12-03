@@ -1,0 +1,2 @@
+pre2 pre2-2.00-he rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram
+pre2 pre2-2.00-he-t64 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 64

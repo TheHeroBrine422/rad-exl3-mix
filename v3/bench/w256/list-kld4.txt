@@ -1,0 +1,4 @@
+a8m a8m-2.00-he rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram
+a8m a8m-3.00-he rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram
+a8m a8m-2.00-he-s2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 0 /data/w256/slices2/golden-jc228s4o2
+ks ks-2.00-he-s2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 0 /data/w256/slices2/golden-jc228s4o2

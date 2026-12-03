@@ -1,0 +1,351 @@
+From 322349b35b186d5f6e91895fe09f986eb4591df0 Mon Sep 17 00:00:00 2001
+From: Hero <caleb@calebgj.io>
+Date: Thu, 3 Dec 2026 07:22:52 +0000
+Subject: [PATCH] experiment (w256, not for the branch): the slab form on the
+ A8 path's int8 rows at 17..128 rows
+
+---
+ plugins/exl3i/exl3i_dev.h    |   1 +
+ plugins/exl3i/exl3i_nt.hip.h | 258 ++++++++++++++++++++++++++++++++++-
+ plugins/exl3i/exl3i_pin.h    |   1 +
+ plugins/exl3i/nt.c           |   3 +
+ 4 files changed, 261 insertions(+), 2 deletions(-)
+
+diff --git a/plugins/exl3i/exl3i_dev.h b/plugins/exl3i/exl3i_dev.h
+index 5cefdbc..319788d 100644
+--- a/plugins/exl3i/exl3i_dev.h
++++ b/plugins/exl3i/exl3i_dev.h
+@@ -32,6 +32,7 @@ typedef struct Exl3iGemm {
+     int64_t     xq_ld;
+     int32_t     xq_plane;
+     int32_t     chain; /* ABI 46 kernel chaining (1: emit r4dchain forms at decode/verify heights) */
++    int32_t     i8;    /* w256 experiment: the slab form on the A8 path's int8 rows (a8g128 mad, 17 .. EXL3I_KS_MAX_ROWS rows) */
+ } Exl3iGemm;
+ 
+ /* The dense launch (mad, the one codebook; exl3i_nt_mad.hip). RAD_OK or a negative RAD_E_*; never allocates or
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index b7d9dea..5a6ff36 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -17,6 +17,10 @@
+ #include "exl3i_dev.h"
+ #include "exl3i_pin.h"
+ #include "exl3i_chain.hip.h"
++#include "exl3i_a8q.hip.h"
++#ifndef EXL3I_A8_ROW_BYTES
++#define EXL3I_A8_ROW_BYTES(K) (((int64_t)(K) + 4 * ((int64_t)(K) / 128) + 255) / 256 * 256)   /* exl3i_moe_dev.h's */
++#endif
+ 
+ static_assert(sizeof(Exl3iGemm) <= RAD_CHAIN_KARG_OFF, "Exl3iGemm must fit before RAD_CHAIN_KARG_OFF");
+ static_assert(sizeof(Exl3r4dGemm) <= RAD_CHAIN_KARG_OFF, "Exl3r4dGemm must fit before RAD_CHAIN_KARG_OFF");
+@@ -495,6 +499,243 @@ exl3i_gemm_nt_kernel(Exl3iGemm q) {
+   if constexpr (CH::on) r4d_chain_done();
+ }
+ 
++
++// I8S (w256 experiment): the slab form on the A8 path's int8 rows -- each row quantised once per 128 features as exl3i_a8_actq
++// does (rotate128 with suh / suh.1, absmax, int8; exl3i_nt_prep8_kernel, rows of EXL3I_A8_ROW_BYTES), the weight decoded to
++// its int8 grid indices in registers (decode8 + exl3i_wdec8_frag, keptn's MoE int8 tile's form), iu8 WMMAs, the biased-int
++// fold per 128-feature block with the row's scale, x EXL3I_A8_WS, then nt_pass's KS / epilogue. The A8 path's numerics
++// (int8 activations) in another f32 order -- not the f16 slab form's.
++template <class R, int NPW, int MT, bool KS>
++static __device__ __forceinline__ void nt_pass_i8(const Exl3r4dGemm& p, const Planes& w, int cb, int rc, int r1, float* lds,
++                                                  int m, int ksn, float* kpart, unsigned* kctr, int r16) {
++  static_assert(NPW == 2, "the shipped arm");
++  constexpr int NW = R::NW, RBLK = 16 * MT, P = 136;
++  constexpr int kRbBias = 0x4B400000;
++  constexpr float kRbBiasF = 12582912.0f;
++  typedef int i2v __attribute__((ext_vector_type(2)));
++  typedef int i8v __attribute__((ext_vector_type(8)));
++  const int WORDS = R::words(m);
++  const int tid = (int)threadIdx.x, lane = tid % WAVE32;
++  const int wave = __builtin_amdgcn_readfirstlane(tid / WAVE32);
++  const int h = lane >> 4, nl = lane & 15;
++  const int N = w.rows, K = w.cols, ntiles = N / 16, nkb = K / 128, nrows = r1 - rc;
++  const int mats = w.suh1 != w.suh ? 2 : 1, mat_a = (mats == 2 && cb * 128 >= N / 2) ? 1 : 0;
++  int kb0 = 0, kb1 = nkb;
++  if constexpr (KS) {
++    const int z = (int)blockIdx.z;
++    kb0 = nkb * z / ksn;
++    kb1 = nkb * (z + 1) / ksn;
++  }
++  const size_t RB = (size_t)EXL3I_A8_ROW_BYTES(K), xstride = (size_t)mats * RB;
++  const unsigned char* const reg = (const unsigned char*)exl3i_uniform_ptr(p.xr) + (size_t)mat_a * RB;
++  uint8_t* const s_a = (uint8_t*)lds;
++  float* const s_as = (float*)((uint8_t*)lds + RBLK * P);
++
++  const R plan(lane, m);
++  const int nt0 = cb * 8 + wave * NPW;
++  const __amdgpu_buffer_rsrc_t wrs =
++      __builtin_amdgcn_make_buffer_rsrc((void*)exl3i_uniform_ptr(w.codes), (short)0, 0x7fffffff, 0x31004000);
++  const unsigned bso = (unsigned)((size_t)nt0 * WORDS * 4), kbytes = (unsigned)ntiles * WORDS * 4, jbytes = WORDS * 4;
++  [[maybe_unused]] const unsigned bwm = 4u * (unsigned)plan.woff[0][0];
++  [[maybe_unused]] const unsigned bw0 = 4u * (unsigned)plan.woff[0][1];
++  [[maybe_unused]] const unsigned bwp = 4u * (unsigned)plan.woff[1][NW - 1];
++  constexpr int kAux = EXL3R4D_NT ? 1 : 0;
++  auto loadw = [&](int kstep, int j, unsigned (&W)[2][NW]) {
++    const unsigned so = bso + (unsigned)kstep * kbytes;
++    if constexpr (R::K4) {
++      const unsigned m_ = __builtin_amdgcn_raw_buffer_load_b32(wrs, bwm + j * jbytes, so, kAux);
++      const unsigned z_ = __builtin_amdgcn_raw_buffer_load_b32(wrs, bw0 + j * jbytes, so, kAux);
++      const unsigned q_ = __builtin_amdgcn_raw_buffer_load_b32(wrs, bwp + j * jbytes, so, kAux);
++      W[0][0] = m_; W[0][1] = z_; W[1][0] = z_; W[1][1] = q_;
++    } else {
++#pragma unroll
++      for (int r = 0; r < 2; r++)
++#pragma unroll
++        for (int x = 0; x < NW; x++)
++          W[r][x] = __builtin_amdgcn_raw_buffer_load_b32(wrs, 4u * (unsigned)plan.woff[r][x] + j * jbytes, so, kAux);
++    }
++  };
++
++  v8f out[MT][NPW];
++  float corr[MT];
++#pragma unroll
++  for (int t = 0; t < MT; t++) {
++    corr[t] = 0.0f;
++#pragma unroll
++    for (int j = 0; j < NPW; j++) out[t][j] = (v8f)(0.0f);
++  }
++  const int sr0 = tid / 8, sc = (tid % 8) * 16;   // 4 waves: 16 rows of 128 bytes a pass
++  for (int kb = kb0; kb < kb1; kb++) {
++#pragma unroll
++    for (int rs = 0; rs < RBLK; rs += 16) {
++      const int sr = rs + sr0, rr = sr < nrows ? sr : 0;
++      const v4u v = *(const __attribute__((address_space(1))) v4u*)(reg + (size_t)(rc + rr) * xstride + (size_t)kb * 128 + sc);
++      *(v4u*)(s_a + (size_t)sr * P + sc) = v;
++    }
++    if (tid < RBLK) {
++      const int rr = tid < nrows ? tid : 0;
++      s_as[tid] = ((const float*)(reg + (size_t)(rc + rr) * xstride + K))[kb];
++    }
++    lds_barrier();
++#pragma unroll
++    for (int j = 0; j < NPW; j++) {
++      unsigned wb[2][2][NW];
++      loadw(kb * 8 + 0, j, wb[0]);
++      loadw(kb * 8 + 1, j, wb[1]);
++      i2v wf[8];
++#pragma unroll
++      for (int ks = 0; ks < 8; ks++) {
++        unsigned d[2];
++        plan.decode8(wb[ks & 1], d);
++        if (ks + 2 < 8) loadw(kb * 8 + ks + 2, j, wb[(ks + 2) & 1]);
++        const unsigned send = exl3i_wdec8_send(lane, d[0], d[1]);
++        const unsigned recv = (unsigned)__shfl_xor((int)send, 16, WAVE32);
++        unsigned lo, hi;
++        exl3i_wdec8_frag(lane, d[0], d[1], recv, &lo, &hi);
++        wf[ks][0] = (int)lo;
++        wf[ks][1] = (int)hi;
++      }
++#pragma unroll
++      for (int t = 0; t < MT; t++) {
++        if (t * 16 < nrows) {
++          v8f raw = __builtin_bit_cast(v8f, (i8v)(kRbBias));
++#pragma unroll
++          for (int ks = 0; ks < 8; ks++) {
++            const uint2 av = *(const uint2*)(s_a + (size_t)(t * 16 + nl) * P + ks * 16 + h * 8);
++            const i2v bf = {(int)av.x, (int)av.y};
++            raw = __builtin_bit_cast(v8f, __builtin_amdgcn_wmma_i32_16x16x16_iu8_w32_gfx12(
++                                              true, wf[ks], true, bf, __builtin_bit_cast(i8v, raw), false));
++          }
++          const float as = s_as[t * 16 + nl];
++          if (j == 0) corr[t] += as;
++#pragma unroll
++          for (int e = 0; e < 8; e++) out[t][j][e] = fmaf(raw[e], as, out[t][j][e]);
++        }
++      }
++    }
++    if (((kb - kb0) & 7) == 7) {
++#pragma unroll
++      for (int t = 0; t < MT; t++) {
++#pragma unroll
++        for (int j = 0; j < NPW; j++)
++#pragma unroll
++          for (int e = 0; e < 8; e++) out[t][j][e] = fmaf(-kRbBiasF, corr[t], out[t][j][e]);
++        corr[t] = 0.0f;
++      }
++    }
++    lds_barrier();
++  }
++  if (((kb1 - kb0) & 7) != 0) {
++#pragma unroll
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++)
++#pragma unroll
++        for (int e = 0; e < 8; e++) out[t][j][e] = fmaf(-kRbBiasF, corr[t], out[t][j][e]);
++  }
++  v8f acc[MT][NPW];
++#pragma unroll
++  for (int t = 0; t < MT; t++)
++#pragma unroll
++    for (int j = 0; j < NPW; j++) acc[t][j] = out[t][j] * EXL3I_A8_WS;
++
++  if constexpr (KS) {   // nt_pass's (absolute rows, a counter a column block and workgroup row)
++    const int T = p.T;
++    unsigned* const kc = kctr + cb + (int)blockIdx.y * (N / 128);
++    float* const pz = kpart + ((size_t)blockIdx.z * T + rc) * N;
++#pragma unroll
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++)
++        if (16 * t + nl < nrows) {
++          float* const d = pz + (size_t)(16 * t + nl) * N + cb * 128 + 16 * (wave * NPW + j) + 8 * h;
++          *(v4f*)d = (v4f){acc[t][j][0], acc[t][j][1], acc[t][j][2], acc[t][j][3]};
++          *(v4f*)(d + 4) = (v4f){acc[t][j][4], acc[t][j][5], acc[t][j][6], acc[t][j][7]};
++        }
++    unsigned* const s_arrived = (unsigned*)lds + exl3i_nt_lds_bytes(MT, 1) / 4;
++    __threadfence();
++    __syncthreads();
++    if (tid == 0) *s_arrived = __hip_atomic_fetch_add(kc, 1u, __ATOMIC_ACQ_REL, __HIP_MEMORY_SCOPE_AGENT);
++    __syncthreads();
++    if (*s_arrived != (unsigned)ksn - 1u) return;
++    if (tid == 0) __hip_atomic_store(kc, 0u, __ATOMIC_RELAXED, __HIP_MEMORY_SCOPE_AGENT);
++    __threadfence();
++#pragma unroll
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++) {
++        v8f s = (v8f)(0.f);
++        if (16 * t + nl < nrows)
++          for (int z = 0; z < ksn; z++) {
++            const float* const d = kpart + ((size_t)z * T + rc + 16 * t + nl) * N + cb * 128 + 16 * (wave * NPW + j) + 8 * h;
++            const v4f a = *(const v4f*)d, b = *(const v4f*)(d + 4);
++            s += (v8f){a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]};
++          }
++        acc[t][j] = s;
++      }
++  }
++#pragma unroll
++  for (int t = 0; t < MT; t++) {
++    const int row = rc + 16 * t + nl;
++    epilogue_block<NPW, 1, false, false, EXL3R4D_NT_EPIC>(p, w, acc[t], wave, 0, lane, cb, row, 16 * t + nl < nrows, true, lds,
++                                                        nullptr, r16);
++  }
++}
++
++template <class R, int NPW, int MT, bool KS, class CH = R4dUnchained>
++__global__ void __launch_bounds__(EXL3R4D_NT_LB) __attribute__((amdgpu_waves_per_eu(6, 6)))
++exl3i_gemm_nt_i8_kernel(Exl3iGemm q) {
++  if constexpr (CH::on) r4d_chain_wait();
++  extern __shared__ float lds[];
++  const Exl3r4dGemm& p = q.g;
++  const Planes w = planes_of(p, 0);
++  const int rc = (int)blockIdx.y * EXL3_BLOCK * MT;
++  if (rc < p.T)
++    nt_pass_i8<R, NPW, MT, KS>(p, w, (int)blockIdx.x, rc, min(rc + EXL3_BLOCK * MT, (int)p.T), lds, q.m, q.ksn, q.part, q.kctr,
++                               q.r16);
++  if constexpr (CH::on) r4d_chain_done();
++}
++
++#ifdef EXL3I_NT_SHARED_IMPL
++// I8S's rows: one wave a (row, 128-feature block, matrix) task, exl3i_a8_actq's arithmetic, row t matrix i at
++// xr + (t mats + i) EXL3I_A8_ROW_BYTES(K): int8 [K], then f32 [K / 128].
++static __device__ __forceinline__ void exl3i_nt_prep8_body(const Exl3r4dGemm& p) {
++  const Planes w = planes_of(p, 0);
++  const int lane = (int)threadIdx.x % WAVE32;
++  const int task = (int)blockIdx.x * (256 / WAVE32) + (int)threadIdx.x / WAVE32;
++  const int K = w.cols, blocks = K / 128, mats = w.suh1 != w.suh ? 2 : 1;
++  if (task >= p.T * blocks * mats) return;
++  const int mat = task % mats, rest = task / mats, bk = rest % blocks, row = rest / blocks;
++  typedef const __attribute__((address_space(1))) v2u* gv2;
++  const gu8 xb = (gu8)(const unsigned char*)p.x;
++  const gu8 sx = (gu8)(const unsigned char*)(mat ? w.suh1 : w.suh);
++  const v2u bx = *(gv2)(xb + ((size_t)row * p.x_pitch + bk * 128 + 4 * lane) * 2);
++  const v2u bs = *(gv2)(sx + (size_t)(bk * 128 + 4 * lane) * 2);
++  const v2u v = rotate128_math(bx, bs, p.x_bf16 == 0, lane);
++  const float mx = wave_max(amax4(v));
++  const float inv = exl3i_a8_inv(mx), sc = exl3i_a8_scale(mx);
++  unsigned char* const rb = (unsigned char*)p.xr + ((size_t)row * mats + mat) * (size_t)EXL3I_A8_ROW_BYTES(K);
++  *(unsigned*)(rb + bk * 128 + 4 * lane) = quant4(v, inv);
++  if (lane == 0) ((float*)(rb + K))[bk] = sc;
++}
++
++template <class CH = R4dUnchained>
++__global__ void __launch_bounds__(256) exl3i_nt_prep8_kernel(Exl3r4dGemm p) {
++  if constexpr (CH::on) r4d_chain_wait();
++  exl3i_nt_prep8_body(p);
++  if constexpr (CH::on) r4d_chain_done();
++}
++
++extern "C" int exl3i_nt_prep8_go(const Exl3r4dGemm* p, unsigned blocks, int chain, void* stream) {
++  Exl3r4dGemm arg = *p;
++  void* args[] = {&arg};
++  const void* fn = chain ? (const void*)exl3i_nt_prep8_kernel<r4dchain> : (const void*)exl3i_nt_prep8_kernel<R4dUnchained>;
++  return hipLaunchKernel(fn, dim3(blocks), dim3(256), args, 0, (hipStream_t)stream) == hipSuccess ? RAD_OK : RAD_E_DEVICE;
++}
++#else
++extern "C" int exl3i_nt_prep8_go(const Exl3r4dGemm* p, unsigned blocks, int chain, void* stream);
++#endif
++
+ // The prefill form's input rotation, once a row: one wave a (row, 128-feature block, half) task -- whole waves
+ // (rotate128_math's DPP stages need every lane), the region [T][2K] as the GEMM reads it (half 1 only with suh.1).
+ // Templated on the codebook only so the codebook's kernels are distinct (the body does not read it).
+@@ -754,6 +995,18 @@ static const void* nt_fn_ch(int npw, int mt, bool ks, bool dot, bool pre) {
+   return nullptr;
+ }
+ 
++template <class R, class CH>
++static const void* nt_i8_fn_ch(int mt, bool ks) {
++  if (mt == 2) return ks ? (const void*)exl3i_gemm_nt_i8_kernel<R, 2, 2, true, CH> : (const void*)exl3i_gemm_nt_i8_kernel<R, 2, 2, false, CH>;
++  if (mt == 3) return ks ? (const void*)exl3i_gemm_nt_i8_kernel<R, 2, 3, true, CH> : (const void*)exl3i_gemm_nt_i8_kernel<R, 2, 3, false, CH>;
++  if (mt == 4) return ks ? (const void*)exl3i_gemm_nt_i8_kernel<R, 2, 4, true, CH> : (const void*)exl3i_gemm_nt_i8_kernel<R, 2, 4, false, CH>;
++  return nullptr;
++}
++template <class R>
++static const void* nt_i8_fn(int mt, bool ks, bool chain) {
++  return chain ? nt_i8_fn_ch<R, r4dchain>(mt, ks) : nt_i8_fn_ch<R, R4dUnchained>(mt, ks);
++}
++
+ template <class R>
+ static const void* nt_fn(int npw, int mt, bool ks = false, bool dot = false, bool chain = false, bool pre = false) {
+   return chain ? nt_fn_ch<R, r4dchain>(npw, mt, ks, dot, pre) : nt_fn_ch<R, R4dUnchained>(npw, mt, ks, dot, pre);
+@@ -814,7 +1067,8 @@ static int exl3i_launch_t(const Exl3iGemm* qa, int npw, void* stream) {
+   const int64_t pp = exl3i_pins[EXL3I_PIN_DEC_PREP];
+   const bool pre1 = mt == 1 && npw == 2 &&
+                     (pp == 2 || (pp != 1 && (long long)(a->y_cols / 128) * a->T * K >= EXL3I_DEC_PREP_MIN_WORK));
+-  const void* fn = nt_fn<R>(npw, mt, ks, dot, use_chain, pre1);
++  const bool i8s = qa->i8 && mt > 1 && npw == 2 && rg == 1 && EXL3R4D_NT_MT == 4;
++  const void* fn = i8s ? nt_i8_fn<R>(mt, ks, use_chain) : nt_fn<R>(npw, mt, ks, dot, use_chain, pre1);
+   if (!fn) return RAD_E_SHAPE;
+ #if EXL3R4D_T2
+   // The two-pass form: needs the decoded chunk's scratch past the GSCR region (exl3i_nt_scratch sizes both).
+@@ -853,7 +1107,7 @@ static int exl3i_launch_t(const Exl3iGemm* qa, int npw, void* stream) {
+     const long long tasks = (long long)a->T * (K / 128) * mats;
+     unsigned nb = (unsigned)((tasks + 7) / 8);
+     if (nb >= 253u && nb <= 255u) nb = 256u;
+-    if (exl3i_nt_prep_go(&p, nb, use_chain ? 1 : 0, stream) != RAD_OK)
++    if ((i8s ? exl3i_nt_prep8_go(&p, nb, use_chain ? 1 : 0, stream) : exl3i_nt_prep_go(&p, nb, use_chain ? 1 : 0, stream)) != RAD_OK)
+       return RAD_E_DEVICE;
+   }
+   dim3 grid((unsigned)(a->y_cols / 128), (unsigned)((a->T + rows_wg - 1) / rows_wg), ks ? (unsigned)qa->ksn : 1u);
+diff --git a/plugins/exl3i/exl3i_pin.h b/plugins/exl3i/exl3i_pin.h
+index c2d5569..a539057 100644
+--- a/plugins/exl3i/exl3i_pin.h
++++ b/plugins/exl3i/exl3i_pin.h
+@@ -25,6 +25,7 @@ enum {
+     EXL3I_PIN_AQ_RES_SPLIT_OFF, /* 1: exl3i_actq's residual rmsnorm one workgroup a row (no arrival counters) */
+     EXL3I_PIN_A8_FUSE_OFF,      /* 1: the A8 path's two passes (wdec8, then the GEMM) instead of the fused GEMM */
+     EXL3I_PIN_DEC_PREP,         /* 1: the decode form rotates in each workgroup (GSCR) always, 2: over the rows rotated once always */
++    EXL3I_PIN_SLAB_I8_OFF,      /* 1: no int8 slab form (w256 experiment): the f16 slab form at 17 .. 128 rows */
+     EXL3I_PIN_N
+ };
+ 
+diff --git a/plugins/exl3i/nt.c b/plugins/exl3i/nt.c
+index 8c6ddd8..46872cc 100644
+--- a/plugins/exl3i/nt.c
++++ b/plugins/exl3i/nt.c
+@@ -333,6 +333,9 @@ int exl3i_nt_launch(const RadArgs* a, RadStream s) {
+         }
+     }
+     if (!q.g.xr) return RAD_E_INVAL;
++    /* w256 experiment: a8g128 at 17 .. EXL3I_KS_MAX_ROWS rows takes the slab form on the A8 path's int8 rows */
++    q.i8 = kind == EXL3_ACT_A8G && mad_gemv_on(a) && !exl3i_pins[EXL3I_PIN_SLAB_I8_OFF] && !q.r16 && q.g.T > 16 &&
++           q.g.T <= EXL3I_KS_MAX_ROWS;
+     if (cb == EXL3I_CB_MAD) return exl3i_launch_nt_mad(&q, EXL3I_NPW, s);
+     return RAD_E_UNSUPPORTED;   /* mad is the one codebook (rows.c's constraint refuses the rest at selection) */
+ }
+-- 
+2.56.0
+

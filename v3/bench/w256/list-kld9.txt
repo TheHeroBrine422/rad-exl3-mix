@@ -1,0 +1,2 @@
+fin2 fin2-2.00-he rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram
+fin2 fin2-2.00-he-t128 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram 128

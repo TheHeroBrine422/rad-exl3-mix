@@ -1,0 +1,57 @@
+#!/bin/bash
+# w256 bsrv.sh (w253's; BUILD -> RADIANCE_HOME /data/w256/home-BUILD on the stock 2.4.1 binary) BUILD TAG RAD EMB(ram|vram) DF(on|off) [MAXLEN] [BENCHARGS...] -- one speed row on dad1's 9070 XT (HIP 0 only), under /root/card0.lock for the whole row:
+# radiance server (YAML: tp 1, bf16 KV, max-num-seqs 8, max-num-batched-tokens $MBT (2048), max-num-seqs $NSEQ (8), max-model-len MAXLEN default 16448, DFlash2 on = default drafter,
+# off = num-speculative-tokens 0), bench53.py over the OpenAI API, rocm-smi sampler (power / sclk / temp every 2 s) -> res/TAG.{jsonl,smi.csv,serve.log}.
+# Restartable: skipped when res/TAG.done exists. ours / oot as in score.sh.
+set -u
+W=/data/w256
+if [ -z "${BSRV_LOCKED:-}" ]; then BSRV_LOCKED=1 exec flock /root/card0.lock "$0" "$@"; fi
+BUILD=$1 TAG=$2 RAD=$3 EMB=$4 DF=$5 ML=${6:-16448}; shift; shift; shift; shift; shift; [ $# -gt 0 ] && shift
+R=$W/res; mkdir -p $R; PORT=${PORT:-8256}
+[ -e $R/$TAG.done ] && { echo "$TAG done"; exit 0; }
+RB=$W/sdk/bin/radiance; RH=$W/home-$BUILD; [ -d $RH ] || { echo "no $RH"; exit 2; }
+export PATH=/opt/rocm/bin:/usr/local/bin:/usr/bin:/bin ROCM_PATH=/opt/rocm ROCR_VISIBLE_DEVICES=0 HIP_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/opt/rocm/lib RADIANCE_HOME=$RH
+SPEC=""; [ "$DF" = off ] && SPEC="    num-speculative-tokens: 0"
+[ "${PROF:-0}" = 1 ] && SPEC="$SPEC
+    profile-ops: true"   # per-op device timing table at shutdown (bench with --dec1 0 --runs 1)
+cat > $R/$TAG.yaml <<YEOF
+memory:
+  host-headroom-mib: 4096
+server:
+  host: 127.0.0.1
+  port: $PORT
+models:
+  q:
+    model: $(readlink -f $RAD)
+    tp: 1
+    kv-cache-dtype: bf16
+    max-model-len: $ML
+    max-num-seqs: ${NSEQ:-8}
+    max-num-batched-tokens: ${MBT:-2048}
+    embedding-placement: $EMB
+$SPEC
+YEOF
+rm -f $R/$TAG.jsonl $R/$TAG.smi.csv
+$RB --config $R/$TAG.yaml > $R/$TAG.serve.log 2>&1 &
+SP=$!
+ok=0; for i in $(seq 1 150); do
+  kill -0 $SP 2>/dev/null || break
+  curl -sf http://127.0.0.1:$PORT/health >/dev/null 2>&1 && { ok=1; break; }; sleep 2; done
+if [ $ok = 1 ]; then
+  ( echo "t,$(rocm-smi -d 0 --showpower --showclocks --showtemp --csv | head -1)"; while :; do echo "$(date +%s),$(rocm-smi -d 0 --showpower --showclocks --showtemp --csv | tail -n +2 | head -1)"; sleep 2; done ) > $R/$TAG.smi.csv 2>/dev/null &
+  MP=$!
+  rocm-smi --showmeminfo vram | grep "GPU\[0\].*Used" > $R/$TAG.vram.txt
+  if [ "${CLIENT:-bench}" = regress ]; then
+    python3 -I $W/regress53.py --port $PORT --prompts $W/prompts --out $R/$TAG.regress.json --tag $TAG "$@" > $R/$TAG.bench.log 2>&1
+  else
+    python3 -I $W/bench53.py --port $PORT --prompts $W/prompts --out $R/$TAG.jsonl --tag $TAG --server-log $R/$TAG.serve.log \
+     --meta "{\"build\":\"$BUILD\",\"rad\":\"$(basename $RAD)\",\"emb\":\"$EMB\",\"df\":\"$DF\"}" "$@" > $R/$TAG.bench.log 2>&1
+  fi
+  echo "bench rc=$?" >> $R/$TAG.bench.log
+  rocm-smi --showmeminfo vram | grep "GPU\[0\].*Used" >> $R/$TAG.vram.txt
+  kill $MP 2>/dev/null; touch $R/$TAG.done
+else
+  echo "no health: $(grep -m1 '^E ' $R/$TAG.serve.log | cut -c1-300)" > $R/$TAG.fail
+fi
+kill $SP 2>/dev/null; sleep 8; kill -9 $SP 2>/dev/null; wait $SP 2>/dev/null
+echo "$TAG ok=$ok"
