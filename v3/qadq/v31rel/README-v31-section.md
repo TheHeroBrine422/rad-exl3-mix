@@ -6,37 +6,29 @@ trellis codes as the V3 file of that size, with the per-row / per-column scales 
 documents). Same size, same format, same speed — a drop-in replacement for the V3 file of the same size.
 
 **Which variant:** we recommend the `host-embed/` files. The token table stays in bf16 in host memory instead of a quantized copy on
-the card, so they use 0.25–0.5 GiB less VRAM at these sizes and are slightly more accurate, at no measurable speed cost (prefill and decode
-within ±0.4 % of the `vram/` file on an RX 9070 XT). The
-`vram/` files are what the leaderboard scores.
+the card, so they use 0.25–0.5 GiB less VRAM at these sizes and are slightly more accurate (~3–5 % lower KL), at no measurable speed
+cost (prefill and decode within ±0.4 % of the `vram/` file on an RX 9070 XT). The `vram/` files are what the leaderboard scores.
 
-### Why the leaderboard won't show most of it
+### How much better
 
-The challenge board scores a corpus drawn from the **calibration distribution** (chat / instruction text). V3 was already
-calibrated on that distribution, so QAD's gain there is moderate and shrinks with size. Most of what QAD fixes is on text
-**unlike the calibration set** — long documents, multilingual text and chat, agent / tool traces, code — which the board
-doesn't measure. Two held-out read sets, never used for training or for choosing anything:
+Mean KL divergence from bf16 per scored (model-written) position, V3 → V3.1, with the ratio and a 95 % paired per-document bootstrap
+interval (bold = the interval excludes 1). Two read sets, neither used for training or for choosing anything:
 
-- **JV31** — 422 held-out documents (752k scored positions) from the calibration distribution: what the board measures.
-- **JX31** — 270 held-out documents (402k scored positions, ≤ 64k tokens each) from our "gap" corpus: long documents, multilingual
-  text and chat, agent / tool traces, code — where the V3 quants lose the most relative to bf16.
+- **Public** — the challenge's public corpus (596 documents, ~1.2M scored positions): the same kind of text the leaderboard scores.
+- **New gap text** — 356 documents (~700k scored positions) we never collected before, from public sources not used anywhere in our
+  pipeline: long documents, multilingual text and chat, agent / tool traces, code — the kinds of text where quants lose most.
 
-Mean KL divergence from bf16 per scored position (lower is better); ratio = V3.1 / V3 with a 95 % paired per-document
-bootstrap interval; "better / worse" = documents where V3.1's KL is lower / higher.
+| Size (bpw) | Public V3 | Public V3.1 | Public ratio [95 % CI] | Gap V3 | Gap V3.1 | Gap ratio [95 % CI] |
+|---|---|---|---|---|---|---|
+| 2.00 | 0.0912 | 0.0700 | **0.767** [0.634, 0.859] | 0.1314 | 0.1042 | **0.793** [0.722, 0.850] |
+| 2.50 | 0.0407 | 0.0368 | **0.904** [0.865, 0.930] | 0.0646 | 0.0551 | **0.853** [0.781, 0.906] |
+| 3.00 | 0.0209 | 0.0198 | **0.948** [0.919, 0.965] | 0.0376 | 0.0326 | **0.867** [0.785, 0.940] |
+| 3.50 | 0.0111 | 0.0104 | **0.936** [0.875, 0.980] | 0.0200 | 0.0180 | **0.901** [0.842, 0.969] |
+| 4.00 | 0.00613 | 0.00591 | **0.964** [0.941, 0.988] | 0.0106 | 0.0103 | **0.963** [0.950, 0.974] |
 
-| Size (bpw) | JV31 V3 | JV31 V3.1 | JV31 ratio [95 % CI] | better / worse | JX31 V3 | JX31 V3.1 | JX31 ratio [95 % CI] | better / worse |
-|---|---|---|---|---|---|---|---|---|
-| 2.00 | 0.0938 | 0.0769 | **0.820** [0.735, 0.876] | 413 / 9 | 0.1414 | 0.0999 | **0.707** [0.593, 0.819] | 243 / 27 |
-| 2.50 | 0.0476 | 0.0412 | **0.865** [0.783, 0.930] | 388 / 34 | 0.0828 | 0.0545 | **0.659** [0.506, 0.830] | 248 / 22 |
-| 3.00 | 0.0241 | 0.0224 | **0.929** [0.861, 0.975] | 361 / 61 | 0.0372 | 0.0334 | 0.899 [0.759, 1.036] | 231 / 39 |
-| 3.50 | 0.01328 | 0.01300 | 0.979 [0.954, 1.009] | 306 / 116 | 0.0217 | 0.0177 | **0.815** [0.706, 0.930] | 211 / 59 |
-| 4.00 | 0.00725 | 0.00683 | 0.941 [0.870, 1.015] | 291 / 131 | 0.01084 | 0.01087 | 1.002 [0.929, 1.079] | 201 / 69 |
-
-Bold = the interval excludes 1. Reading it: at 2.0–2.5 bpw V3.1 is clearly better on both sets (−13 to −34 %). From 3.0 up the
-calibration-style gain is small (within noise at 3.5 / 4.0); on text unlike the calibration set V3.1 still helps at 3.5 (−19 %),
-and at 4.0 most documents improve (201 of 270) but the mean doesn't move (a few documents got worse). In short: V3.1 is the
-better choice at 2.0–3.5 bpw, especially for long documents, non-English text or agent work; at 4.0 it's a wash.
+V3.1 is better at every size on both: −23 % / −21 % at 2.00, shrinking to about −4 % at 4.00. On a third set of deliberately unusual
+text (rare scripts, math / LaTeX, legal, structured data, poetry, 137k–196k-token documents) it is also better at every size (−13 % at
+2.00, −1.5 % at 4.00), with no category worse beyond noise.
 
 Scores are our own reads of the `host-embed/` files (KL against bf16 reference distributions recorded on the same documents, whole
-documents); the `vram/` files differ only in the token table and land very slightly higher. The V3 numbers in
-the tables above are on a different corpus and are not comparable to these.
+documents, user input and tool output not scored). The `vram/` files give the same V3.1 / V3 ratios within ~0.03.
