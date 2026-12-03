@@ -23,6 +23,13 @@ install (`home-main`, `build-main.sh`) with exl3i.so (and the arch plugins with 
 | `profsum.py LOG [LOG2]` | `--profile-ops` last table by op kind and exl3i_dense shape |
 | `rpk.py DB` | rocprofv3 kernel-trace durations (bench_twopass only; radiance itself cannot be traced) |
 | `qrun.sh` | the restartable job queue (`queue.txt` / `queue.done`) |
+| `cmpJ.py GOLDEN A.rows B.rows` | w256c: pooled + quarter-slice paired ratios with doc-bootstrap CIs, worst docs, w/o top 3 (the full jc228 reads) |
+| `rrsweep.sh NAME PREFIX "RATES" "MS"` | w256c: bench_twopass of one build, INT8 VERIFY on and off, per rate, all under one card lock |
+| `aqtest.sh NAME` | w256c: test_aq with libr4d.so (the producer stages and the residual form, which ctest skips) |
+| `qins.py PREFIX LINE..` | w256c: insert queue lines after the first line starting with PREFIX |
+| `lsflock.sh` | w256c: list flock / bench.sh processes with their arguments (kill by PID, never by pattern) |
+| `mkfinal.py` | w256c: the final e2e list (keptn's main as `mainz`, the head as `fin3`, INT8 VERIFY on as `i8on`; pass 2 reversed) |
+| `*-experiment.patch` | experiments measured and not adopted (int8 slab v1, slab direct / dq drafts, dec-c2, i8v-x128, zero-pad) |
 | `list-*.txt` | the KLD / speed / bench lists as run |
 
 Rerun one comparison: `./sync.sh X REV; ssh dad1 'cd /data/w256 && ./bvar.sh X && ./gputest.sh X && ./bench.sh T 2 "main X" --rate 2 --modes a8 --m 1,8,64 --cold'`.
