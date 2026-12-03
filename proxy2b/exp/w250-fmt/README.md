@@ -50,3 +50,19 @@ the weights, by count, at K + 1/8 resp. K + 1/2, rest at K) with the same extra 
 (tie: lower), the second tensor = the next layer of that type. Types / tensors: MLP gate (gate_proj) L4, 12, 20; MLP down L4, 5, 12, 13, 20, 21; attention q (q_proj, with its output gate) L3, 11, 19;
 attention o L3, 11, 19; GDN in_proj_qkv L4, 12, 20; GDN out_proj L4, 5, 12, 13, 20, 21 = 24 tensors. P2 / P3 start X from the ORIGINAL bf16 weight (D = 0), so P2 starts at
 "X unquantized" (the phase-0 swap) and trains against the others' real error.
+
+## Rerun (box2)
+```
+./sync.sh                                         # code -> /data/q27/w250/stage/code (exllamav3-frac staged once into stage/exl3; env.sh sets the env)
+python3 mkjobs_h.py; mkjobs_q.py; mkjobs_p0.py; mkjobs_p1.py; mkjobs_2b.py; mkjobs_p2.py p123|p456|p1k   # job lines TAG<TAB>cmd
+python3 sched.py JOBS.txt                         # one job per card (flock /data/q27/locks/card<N>.lock), retries, restartable
+./pull.sh phase1; python3 summ1.py data/w250/phase1 data/w250/g08-search1; python3 rank1.py data/w250/phase1/summary1.json
+./pull.sh phase2; python3 summ2.py data/w250/phase2 data/w250/phase1 data/w250/g08-search1 data/w250/phase0
+python3 analyze0.py data/w250/phase0; python3 summ1b.py data/w250/phase1b data/w250/g2b-search1
+```
+Extra lr runs (rule 3 and the K4 failures) were appended by hand as `run_arm.py ... --lrmult FIELD=MULT` jobs; the P2 lr pilot (`p2.py train --lrmult D=m`, L12 down, m = 1 / 4 / 16) picked D = 16.
+
+## Results (12-03; report `rad-local/workers/out/w250.md`)
+Phase 1 (0.8B, equal-bytes ratios K2.5 / K4): per-output bias 0.974 / 0.994 (does not replicate on the 2B), zero-point 0.988 / 0.998, monotone map 0.996 / 1.001, LUT 0.995 / 1.002, group scales 1.021 / 1.037, low-rank r16 1.32 / 1.30.
+Phase 0: NariQ l_c vs swap-to-bf16 gain Spearman 0.92 / 0.88 / 0.95 (K2.5 / K4 / family mix). Phase 2 (K2.5, one tensor unfrozen): bf16-trainable X gains 3.5 % (MLP down), 2.1 % (gate), 2.2 % (GDN out), ~0 (attention q / o, GDN qkv);
+re-quantized to the same K at equal bytes (student-Hessian ourq) 67 % of that is kept; MXFP4-STE and HEPH-K3 variants are no better than the EXL3 re-quant.

@@ -1,0 +1,1 @@
+{"key": "model.language_model.layers.12.mlp.gate_proj", "K": "3", "codebook": "heph", "hess_tokens": 561412, "target_vs_orig_rel_err": 0.05873650684952736, "requant_rel_err": 0.017726019024848938}

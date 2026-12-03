@@ -1,0 +1,1 @@
+{"tag": "P2-L20-gdn_qkv", "stage": "train", "key": "model.language_model.layers.20.linear_attn.in_proj_qkv", "mode": "bf16", "steps": 512, "held_base": 0.23996856337171565, "held_best": 0.17985315673547894, "train_kl_last": 0.14622661205596726, "gold_kld": 0.16233532044197976, "gold_top1": 0.8198609731876862, "rel_err_base": 0.04237573593854904, "rel_err_start": 0.0}

@@ -31,7 +31,7 @@ elif mode == "p456":
     for tid, key, name, bi, j in T:
         if bi != 1 or j != 0: continue
         A = f"--wq {BASE} --key {key} --mode mxfp4 --x-scales 0"
-        print(f"p4-{tid}\tpython {E}/p2.py train P4-{tid} {A} && python {E}/p2.py requant P5rq-{tid} {A} --from P4-{tid} --K 2.5 && "
+        print(f"p4-{tid}\tpython {E}/p2.py train --lrmult D=16 P4-{tid} {A} && python {E}/p2.py requant P5rq-{tid} {A} --from P4-{tid} --K 2.5 && "
               f"python {E}/p2.py heal P5-{tid} --wq {BASE} --key {key} --from P4-{tid} --wqx /data/q27/w250/phase2/P5rq-{tid}/q/wq --max-steps 128 && "
               f"python {E}/p2.py requant P6rq-{tid} {A} --from P4-{tid} --K 3 --codebook heph && "
               f"python {E}/p2.py heal P6-{tid} --wq {BASE} --key {key} --from P4-{tid} --wqx /data/q27/w250/phase2/P6rq-{tid}/q/wq --max-steps 128")

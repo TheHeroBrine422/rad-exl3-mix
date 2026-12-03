@@ -1,0 +1,1 @@
+{"tag": "P1k4-L12-gdn_out", "stage": "swapk", "key": "model.language_model.layers.12.linear_attn.out_proj", "mode": "bf16", "steps": 512, "held_base": 0.24022619323779523, "held_best": 0.1816140024019311, "train_kl_last": 0.16152716686829788, "gold_kld": 0.16376270801259854, "gold_top1": 0.8184646865878247}

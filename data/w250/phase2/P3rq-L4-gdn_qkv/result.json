@@ -1,0 +1,1 @@
+{"key": "model.language_model.layers.4.linear_attn.in_proj_qkv", "K": "2.5", "codebook": "mad", "hess_tokens": 561412, "target_vs_orig_rel_err": 0.03389313444495201, "requant_rel_err": 0.041776083409786224}

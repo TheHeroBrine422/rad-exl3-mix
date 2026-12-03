@@ -1,0 +1,1 @@
+{"tag": "P4-L12-mlp_down", "stage": "train", "key": "model.language_model.layers.12.mlp.down_proj", "mode": "mxfp4", "steps": 512, "held_base": 0.24085866800555653, "held_best": 0.17651583495735643, "train_kl_last": 0.13845614853112964, "gold_kld": 0.15879150983553295, "gold_top1": 0.8221479943426319, "rel_err_base": 0.04150373488664627, "rel_err_start": 0.013397317379713058}

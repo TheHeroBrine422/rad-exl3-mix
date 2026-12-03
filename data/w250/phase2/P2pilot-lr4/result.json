@@ -1,0 +1,1 @@
+{"tag": "P2pilot-lr4", "stage": "train", "key": "model.language_model.layers.12.mlp.down_proj", "mode": "bf16", "steps": 512, "held_base": 0.24001047379371535, "held_best": 0.1774711827184778, "train_kl_last": 0.15051862793245646, "gold_kld": 0.15956275424164154, "gold_top1": 0.8208058740332822, "rel_err_base": 0.04150373488664627, "rel_err_start": 0.0}

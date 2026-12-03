@@ -1,0 +1,1 @@
+{"tag": "P1k3-L12-mlp_gate", "stage": "swapk", "key": "model.language_model.layers.12.mlp.gate_proj", "mode": "bf16", "steps": 512, "held_base": 0.24101673448762218, "held_best": 0.18177731467527394, "train_kl_last": 0.16168464458907378, "gold_kld": 0.16375292640421427, "gold_top1": 0.8185429267852307}

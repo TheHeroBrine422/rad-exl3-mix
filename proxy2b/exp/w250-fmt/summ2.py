@@ -40,5 +40,17 @@ for tid, key, name, bi, j in M.T:
     v6k3 = pcmp(G, f"{D2}/P1k3-{tid}/score.f32", f"{D2}/P6-{tid}/score.f32") if k3 and c6 else None
     out[tid].update({"P4": c4, "P5": c5, "P6": c6, "P1k4": k4, "P1k3": k3, "P4_vs_P1k4": v4k4, "P6_vs_P1k3": v6k3})
     lines.append(f"| {tid} | {fm(c4)} | {fm(k4)} | {fm(v4k4)} | {fm(c5)} | {fm(c6)} | {fm(k3)} | {fm(v6k3)} |")
+# does phase-0 sensitivity predict the phase-2 gain?  (24 tensors; Spearman, and within-pair spread)
+from scipy.stats import spearmanr
+ks = [t for t in out if out[t]["P2"] and out[t]["P3"] and out[t]["nariq"] is not None]
+if len(ks) > 5:
+    g2 = [1 - out[t]["P2"]["ratio"] for t in ks]; g3 = [1 - out[t]["P3"]["ratio"] for t in ks]
+    for nm, key in (("NariQ l_c", "nariq"), ("swap-to-bf16 gain", "swap_gain")):
+        x = [out[t][key] for t in ks]
+        lines += ["", f"Spearman({nm}, P2 gain) = {spearmanr(x, g2).statistic:+.2f}, Spearman({nm}, P3 gain) = {spearmanr(x, g3).statistic:+.2f} over {len(ks)} tensors"]
+    lines += [f"Spearman(P2 gain, P3 gain) = {spearmanr(g2, g3).statistic:+.2f}; mean P3 / P2 gain share = {sum(g3) / sum(g2):.2f}"]
+    pairs = [(a, b) for a in ks for b in ks if a.split("-", 1)[1] == b.split("-", 1)[1] and out[a]["second"] is False and out[b]["second"] is True and out[a]["band"] == out[b]["band"]]
+    if pairs:
+        lines += ["", "Within-pair spread (first vs second tensor of the same type and depth band), P2 / P3 ratio difference: " + ", ".join(f"{a}/{b}: {out[b]['P2']['ratio'] - out[a]['P2']['ratio']:+.3f} / {out[b]['P3']['ratio'] - out[a]['P3']['ratio']:+.3f}" for a, b in pairs)]
 json.dump(out, open(f"{D2}/summary2.json", "w"), indent=1)
 open(f"{D2}/summary2.md", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))

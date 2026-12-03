@@ -1,0 +1,1 @@
+{"tag": "P2-L20-gdn_out", "stage": "train", "key": "model.language_model.layers.20.linear_attn.out_proj", "mode": "bf16", "steps": 512, "held_base": 0.2400922688501208, "held_best": 0.1770702712809114, "train_kl_last": 0.14410618534801278, "gold_kld": 0.15961497500023666, "gold_top1": 0.8216003129607896, "rel_err_base": 0.047024618834257126, "rel_err_start": 0.0}

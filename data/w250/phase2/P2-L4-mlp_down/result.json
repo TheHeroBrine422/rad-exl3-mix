@@ -1,0 +1,1 @@
+{"tag": "P2-L4-mlp_down", "stage": "train", "key": "model.language_model.layers.4.mlp.down_proj", "mode": "bf16", "steps": 512, "held_base": 0.2383410269837348, "held_best": 0.17734236118973998, "train_kl_last": 0.12910489378214673, "gold_kld": 0.15989748925969693, "gold_top1": 0.8215401281935543, "rel_err_base": 0.04334826022386551, "rel_err_start": 0.0}

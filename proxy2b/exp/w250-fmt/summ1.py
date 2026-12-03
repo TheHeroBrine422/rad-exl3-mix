@@ -14,7 +14,7 @@ def R(tag):
     f = f"{D}/{tag}/result.json"
     return json.load(open(f)) if os.path.exists(f) else None
 
-NAMES = {"c4s1": "ctl4 seed 1", "a0s2": "0 scales only, seed 2 (noise)", "c3s1": "ctl3 seed 1", "c3s2": "ctl3 seed 2", "a0": "0 scales only", "a0s1": "0 scales only, seed 1 (noise)", "a1": "1 + LUT 256", "a2": "2 + monotone map 16", "a3": "3 + group scales (0.0625 bpw)",
+NAMES = {"a6x": "6 bias + zero-point (each at its own best lr)", "c4s1": "ctl4 seed 1", "a0s2": "0 scales only, seed 2 (noise)", "c3s1": "ctl3 seed 1", "c3s2": "ctl3 seed 2", "a0": "0 scales only", "a0s1": "0 scales only, seed 1 (noise)", "a1": "1 + LUT 256", "a2": "2 + monotone map 16", "a3": "3 + group scales (0.0625 bpw)",
          "a4": "4 + low-rank r16", "a5": "5 + zero-point", "a5b": "5b + per-output bias", "c3": "ctl3: scales only, +0.0625 bpw to K", "c4": "ctl4: scales only, + low-rank bpw to K"}
 CTL = {"a3": "c3", "a4": "c4"}
 out = {}; lines = []

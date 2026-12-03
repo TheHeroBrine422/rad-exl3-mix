@@ -1,0 +1,1 @@
+{"tag": "P2-L4-mlp_gate", "stage": "train", "key": "model.language_model.layers.4.mlp.gate_proj", "mode": "bf16", "steps": 512, "held_base": 0.2379713342381796, "held_best": 0.17859821316130847, "train_kl_last": 0.13391537628805028, "gold_kld": 0.16111375174031972, "gold_top1": 0.8200174535824982, "rel_err_base": 0.040685202926397324, "rel_err_start": 0.0}

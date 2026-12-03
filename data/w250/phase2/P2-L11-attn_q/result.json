@@ -1,0 +1,1 @@
+{"tag": "P2-L11-attn_q", "stage": "train", "key": "model.language_model.layers.11.self_attn.q_proj", "mode": "bf16", "steps": 512, "held_base": 0.24006590213907472, "held_best": 0.1811058038071677, "train_kl_last": 0.14898515105053559, "gold_kld": 0.1641650711032837, "gold_top1": 0.818735518040384, "rel_err_base": 0.0461469329893589, "rel_err_start": 0.0}
