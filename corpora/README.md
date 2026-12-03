@@ -1,0 +1,3 @@
+# corpora/
+
+Corpus builders and provenance. `xcorp/` (public + own-session corpus builders, `sessdocs.py`, `pisess*.py`), `xgap/` (xgap-v1 builders), `audit/` (pass-1 audit tools: view builder, runner, classify, dedupe, cards), `pools/` (calib pools `pools.json`, `pools-v3.json`, `ledger.jsonl` = the per-document provenance ledger with `ledger_add.py` / `mkledger.py`, verify split lists), `ds41/` (DS4.1-F pools `pools-ds41.json`, `RULES-pools.md`, ledger, slice builders), `slices/` (`excl.py`, `pickx.py`, `mkslice27.sh`, imported by ~40 files), `pickers/` (`golden_pick.py`, `calib_slice.py`). Data rules: `../docs/design/eval-data.md`, `../docs/CORPORA.md`. Privacy: the ledger holds document ids / roles only; nothing here may carry session text.
