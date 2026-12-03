@@ -1,0 +1,62 @@
+--- a2/plugins/exl3i/exl3i_nt.hip.h	2026-12-03 12:17:38.392497187 +0000
++++ b2/plugins/exl3i/exl3i_nt.hip.h	2026-12-03 12:17:39.208060944 +0000
+@@ -117,6 +117,9 @@
+ #ifndef EXL3R4D_NT_ALDS
+ #define EXL3R4D_NT_ALDS 1
+ #endif
++#ifndef EXL3I_ZERO_PAD
++#define EXL3I_ZERO_PAD 1   // W256 experiment: the slab's rows past the run zero (no load) instead of the run's first row
++#endif
+ #define EXL3R4D_NT_KC 4                       // k steps a slab (64 features)
+ #define EXL3R4D_NT_AP (16 * EXL3R4D_NT_KC + 8)  // the slab's LDS row pitch, halfs (+16 B against bank conflicts)
+ 
+@@ -328,8 +331,12 @@
+ #pragma unroll
+       for (int i = 0; i < NLD; i++) {
+         const int idx = tid + nth * i, r = idx / (2 * KC), q = idx % (2 * KC);
++#if EXL3I_ZERO_PAD
++        stg[i] = idx < ROWS * 2 * KC && rc + r < r1 ? *(const v4u*)(xrow + (size_t)(rc + r) * p.xr_pitch + c * KC * 16 + q * 8) : (v4u)(0u);
++#else
+         const int rr = rc + r < r1 ? rc + r : rc;   // a row past the run reads the run's first (not stored)
+         stg[i] = idx < ROWS * 2 * KC ? *(const v4u*)(xrow + (size_t)rr * p.xr_pitch + c * KC * 16 + q * 8) : (v4u)(0u);
++#endif
+       }
+     };
+     auto slab_store = [&](int b) {
+@@ -599,17 +606,20 @@
+   uint8_t* const s_x = (uint8_t*)lds;
+   [[maybe_unused]] v4u xstg[NXL];
+   [[maybe_unused]] unsigned xso[NXL], xsl[NXL];
++  [[maybe_unused]] bool xsv[NXL];
+   if constexpr (XL) {
+ #pragma unroll
+     for (int i = 0; i < NXL; i++) {
+       const int idx = tid + 128 * i, r = idx / 8, c = idx % 8;
+       xso[i] = (unsigned)(r < nrows ? rc + r : rc) * xstride + (unsigned)kb0 * 128u + 16u * (unsigned)c;
++      xsv[i] = r < nrows;
+       xsl[i] = (unsigned)(r * XP + 16 * c);
+     }
+   }
+   auto stage_load = [&](int g) {
+ #pragma unroll
+-    for (int i = 0; i < NXL; i++) xstg[i] = __builtin_bit_cast(v4u, __builtin_amdgcn_raw_buffer_load_b128(xrs, xso[i], (unsigned)g * 128u, 0));
++    for (int i = 0; i < NXL; i++)
++      xstg[i] = !EXL3I_ZERO_PAD || xsv[i] ? __builtin_bit_cast(v4u, __builtin_amdgcn_raw_buffer_load_b128(xrs, xso[i], (unsigned)g * 128u, 0)) : (v4u)(0u);
+   };
+   auto stage_store = [&](int b) {
+ #pragma unroll
+@@ -622,8 +632,12 @@
+   auto loadx = [&](int ks, i2v (&X)[MT]) {
+ #pragma unroll
+     for (int t = 0; t < MT; t++) {
+-      X[t][0] = (int)__builtin_amdgcn_raw_buffer_load_b32(xrs, xo[t], (unsigned)ks * 16u, 0);
+-      X[t][1] = (int)__builtin_amdgcn_raw_buffer_load_b32(xrs, xo[t] + 8u, (unsigned)ks * 16u, 0);
++      if (!EXL3I_ZERO_PAD || 16 * t + nl < nrows) {
++        X[t][0] = (int)__builtin_amdgcn_raw_buffer_load_b32(xrs, xo[t], (unsigned)ks * 16u, 0);
++        X[t][1] = (int)__builtin_amdgcn_raw_buffer_load_b32(xrs, xo[t] + 8u, (unsigned)ks * 16u, 0);
++      } else {
++        X[t] = (i2v){0, 0};
++      }
+     }
+   };
+   auto ldsx = [&](int b, int u, i2v (&X)[MT]) {

@@ -1,0 +1,72 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon RX 9070 XT gfx1201; rate K2 mad, a / y bf16, 20 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   34816   5120    17  a8           185.9      181.2    32.6  y e652992341716db9
+gate_up   34816   5120    24  a8           191.2      188.5    44.8  y 1534e8cba0cb8fd2
+gate_up   34816   5120    32  a8           220.2      217.0    51.8  y 73c44721d6d71e6e
+gate_up   34816   5120    48  a8           251.3      243.4    68.1  y 4de30f5f568f2dad
+gate_up   34816   5120    64  a8           304.1      290.8    75.0  y 472fd88fe57edd70
+gate_up   34816   5120    96  a8           535.4      531.4    63.9  y 725f8d7276d6a722
+gate_up   34816   5120   128  a8           699.6      691.8    65.2  y a14f1ba4d9632117
+down       5120  17408    17  a8           100.6       99.9    30.1  y 61dc5daa1e74de25
+down       5120  17408    24  a8           101.6      100.6    42.1  y a1bbe7ee342f91bf
+down       5120  17408    32  a8           109.9      108.0    51.9  y 4cb9a91d403ee43a
+down       5120  17408    48  a8           125.5      124.6    68.2  y c35bf6ccd93fa876
+down       5120  17408    64  a8           148.7      146.7    76.7  y 2688f12608ea8dad
+down       5120  17408    96  a8           221.8      218.8    77.2  y 499bf626f0476dd7
+down       5120  17408   128  a8           259.8      256.7    87.8  y 7d0cad3f80d9e755
+gdn_qkv   10240   5120    17  a8            67.6       67.1    26.4  y ed8be0bec48ec76d
+gdn_qkv   10240   5120    24  a8            69.1       68.2    36.4  y 40556ea8109eac7a
+gdn_qkv   10240   5120    32  a8            74.1       73.4    45.3  y f99c78afbc4747dd
+gdn_qkv   10240   5120    48  a8            89.2       88.6    56.4  y 9110d01874379731
+gdn_qkv   10240   5120    64  a8           103.2      101.6    65.0  y 274d53bc60a71ccf
+gdn_qkv   10240   5120    96  a8           159.2      157.4    63.2  y cb32c19be17dffb5
+gdn_qkv   10240   5120   128  a8           190.0      188.2    70.7  y 68009a9a00e3c227
+gdn_z      6144   5120    17  a8            48.0       47.4    22.3  y 00d29b8183f259bf
+gdn_z      6144   5120    24  a8            49.7       49.3    30.4  y 686cef3888435069
+gdn_z      6144   5120    32  a8            51.1       50.6    39.4  y 04a6451b66c7f4f0
+gdn_z      6144   5120    48  a8            61.6       60.9    49.0  y 8bfcfa26c63702c8
+gdn_z      6144   5120    64  a8            73.8       72.8    54.6  y d7520e2330b9c31d
+gdn_z      6144   5120    96  a8           102.4      101.0    59.0  y e7d3a648ba2b0a16
+gdn_z      6144   5120   128  a8           121.2      119.2    66.5  y fb27b9a3d7697dc0
+attn_qg   12288   5120    17  a8            76.5       75.6    28.0  y 2f683bf356643ddf
+attn_qg   12288   5120    24  a8            79.1       78.0    38.2  y 9b8572d5ec53a9fe
+attn_qg   12288   5120    32  a8            84.7       83.9    47.5  y 08bcb73aa46c699b
+attn_qg   12288   5120    48  a8            98.7       97.8    61.2  y f241456c11dd2a4f
+attn_qg   12288   5120    64  a8           118.8      115.9    67.8  y 3216bf07a87a7785
+attn_qg   12288   5120    96  a8           188.8      187.0    64.0  y 2134b7b247f2ab86
+attn_qg   12288   5120   128  a8           226.6      223.6    71.1  y e4cb6d10ae1c293b
+attn_k     1024   5120    17  a8            25.0       24.1     7.1  y 873ed14c62ea7c6c
+attn_k     1024   5120    24  a8            25.0       24.7    10.0  y a3727f77a93749f7
+attn_k     1024   5120    32  a8            25.6       25.2    13.1  y 797ea79a1700e368
+attn_k     1024   5120    48  a8            31.1       30.7    16.2  y f066f6ef3e9b40e1
+attn_k     1024   5120    64  a8            35.5       35.2    18.9  y bd44dbf2df60dd4b
+attn_k     1024   5120    96  a8            38.9       38.4    25.9  y 9ed0830d4fc78351
+attn_k     1024   5120   128  a8            45.6       45.2    29.4  y 673c748e252c4e18
+attn_v     1024   5120    17  a8            25.0       24.2     7.1  y 342711424ec22f02
+attn_v     1024   5120    24  a8            24.4       23.8    10.3  y 36e148b004f9517c
+attn_v     1024   5120    32  a8            24.6       24.1    13.6  y e8303295cf2ef6da
+attn_v     1024   5120    48  a8            29.0       28.1    17.4  y 428653f1d945ef44
+attn_v     1024   5120    64  a8            32.4       31.4    20.7  y b13f84753402340a
+attn_v     1024   5120    96  a8            35.0       34.3    28.8  y b6d42df23908cf79
+attn_v     1024   5120   128  a8            40.0       39.6    33.6  y 753b7ae395b9afe4
+attn_o     5120   6144    17  a8            47.5       46.4    22.5  y 76da57df5bb9a495
+attn_o     5120   6144    24  a8            51.2       50.4    29.5  y 285e13a7d4d7158d
+attn_o     5120   6144    32  a8            54.1       53.6    37.2  y 4d6381aa5527ab5b
+attn_o     5120   6144    48  a8            63.9       63.2    47.2  y 029da21b0d42149b
+attn_o     5120   6144    64  a8            73.2       72.2    55.0  y c2f17f7abe0a2a15
+attn_o     5120   6144    96  a8            95.2       93.8    63.4  y 8a5133159afcc833
+attn_o     5120   6144   128  a8           107.6      105.1    74.8  y 6276a003ccc79340
+ssm_out    5120   6144    17  a8            50.3       48.6    21.3  y e843a77d44d6bc51
+ssm_out    5120   6144    24  a8            52.9       52.3    28.6  y 93ee3586465b6d50
+ssm_out    5120   6144    32  a8            54.6       54.1    36.9  y 245e48172b88f3be
+ssm_out    5120   6144    48  a8            64.4       64.0    46.9  y 2472901575f41e71
+ssm_out    5120   6144    64  a8            75.0       74.1    53.7  y 948fefe29b65dd72
+ssm_out    5120   6144    96  a8           103.5      102.0    58.4  y d303c42a7a091941
+ssm_out    5120   6144   128  a8           121.0      120.0    66.6  y 5a1aa8f38e427e12
+layer M    17 a8  : GDN    452.4 us, attention    460.3 us, mean (48 GDN : 16 attention)    454.4 us
+layer M    24 a8  : GDN    464.4 us, attention    472.5 us, mean (48 GDN : 16 attention)    466.5 us
+layer M    32 a8  : GDN    510.0 us, attention    519.2 us, mean (48 GDN : 16 attention)    512.3 us
+layer M    48 a8  : GDN    592.1 us, attention    599.5 us, mean (48 GDN : 16 attention)    593.9 us
+layer M    64 a8  : GDN    704.8 us, attention    712.7 us, mean (48 GDN : 16 attention)    706.8 us
+layer M    96 a8  : GDN   1122.3 us, attention   1115.1 us, mean (48 GDN : 16 attention)   1120.5 us
+layer M   128 a8  : GDN   1391.5 us, attention   1379.3 us, mean (48 GDN : 16 attention)   1388.4 us

@@ -1,0 +1,84 @@
+--- a/plugins/exl3i/exl3i_nt.hip.h	2026-12-03 10:46:01.546452409 +0000
++++ b/plugins/exl3i/exl3i_nt.hip.h	2026-12-03 10:46:01.547676785 +0000
+@@ -63,6 +63,9 @@
+ #ifndef EXL3I_DEC_Q
+ #define EXL3I_DEC_Q 1
+ #endif
++#ifndef EXL3I_DEC_C2
++#define EXL3I_DEC_C2 1   // W256 experiment
++#endif
+ // The decode form's (MT 1) load stages: k steps of weight words and activation fragments in flight a wave.
+ // 3 (the prefill forms use 2): at T 1 on the R9700 the 48 : 16 layer x0.94-0.996 at every K from 2 to 7 and
+ // the LM head x0.92-0.96 at fractional K from 4.125 (K4.125 531 -> 577 GB/s), x1.05 at K2,
+@@ -239,6 +242,14 @@
+   for (int t = 0; t < MT; t++)
+ #pragma unroll
+     for (int j = 0; j < NPW; j++) acc[t][j] = (v8f)(0.f);
++  // C2 (W256 experiment): the decode form's WMMAs (MT 1, not DOT) in two accumulator chains, even / odd k steps, added
++  // after the K loop (the iu8 WMMA's chain latency cost nt_pass_i8 ~12 % at one tile)
++  constexpr bool C2 = EXL3I_DEC_C2 && MT == 1 && !DOT;
++  [[maybe_unused]] v8f acc2[MT][NPW];
++#pragma unroll
++  for (int t = 0; t < MT; t++)
++#pragma unroll
++    for (int j = 0; j < NPW; j++) acc2[t][j] = (v8f)(0.f);
+   [[maybe_unused]] float dacc[NPW];                     /* DOT: this lane's column (n = lane % 16) over its k half */
+ #pragma unroll
+   for (int j = 0; j < NPW; j++) dacc[j] = 0.f;
+@@ -300,7 +311,7 @@
+     }                                                                                \
+   } while (0)
+ 
+-#define NT_COMPUTE(W_, A_)                                                         \
++#define NT_COMPUTE(W_, A_, C_)                                                     \
+   do {                                                                               \
+     _Pragma("unroll") for (int j = 0; j < NPW; j++) {                                \
+       const v8h wf = plan.template decode<DQ>(W_[j]);                                \
+@@ -311,7 +322,10 @@
+           d_ = __builtin_amdgcn_fdot2((v2h){wf[e], wf[e + 1]}, (v2h){af_[e], af_[e + 1]}, d_, false); \
+         dacc[j] = d_;                                                                \
+       } else {                                                                       \
+-        _Pragma("unroll") for (int t = 0; t < MT; t++) acc[t][j] = mma(wf, A_[t], acc[t][j]); \
++        if (C2 && (C_))                                                              \
++          _Pragma("unroll") for (int t = 0; t < MT; t++) acc2[t][j] = mma(wf, A_[t], acc2[t][j]); \
++        else                                                                         \
++          _Pragma("unroll") for (int t = 0; t < MT; t++) acc[t][j] = mma(wf, A_[t], acc[t][j]); \
+       }                                                                              \
+     }                                                                                \
+   } while (0)
+@@ -399,17 +413,33 @@
+   for (int u = 0; u < PF - 1; u++)
+     NT_LOAD(u < kps ? u : kps - 1, wb[u], ab[u]);
+   int ks = 0;
++  if constexpr (C2) {   // two accumulator chains: k steps alternate (2 PF steps an iteration, so the chain is u's parity)
++    for (; ks + 2 * PF <= kps; ks += 2 * PF) {
++#pragma unroll
++      for (int u = 0; u < 2 * PF; u++) {
++        const int ls = ks + u + PF - 1 < kps ? ks + u + PF - 1 : kps - 1;
++        NT_LOAD(ls, wb[(u + PF - 1) % PF], ab[(u + PF - 1) % PF]);
++        NT_COMPUTE(wb[u % PF], ab[u % PF], u & 1);
++      }
++    }
++  }
+   for (; ks + PF <= kps; ks += PF) {
+ #pragma unroll
+     for (int u = 0; u < PF; u++) {
+       const int ls = ks + u + PF - 1 < kps ? ks + u + PF - 1 : kps - 1;
+       NT_LOAD(ls, wb[(u + PF - 1) % PF], ab[(u + PF - 1) % PF]);
+-      NT_COMPUTE(wb[u], ab[u]);
++      NT_COMPUTE(wb[u], ab[u], u & 1);
+     }
+   }
+ #pragma unroll
+   for (int u = 0; u < PF - 1; u++)
+-    if (ks + u < kps) NT_COMPUTE(wb[u], ab[u]);
++    if (ks + u < kps) NT_COMPUTE(wb[u], ab[u], u & 1);
++  if constexpr (C2) {
++#pragma unroll
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++) acc[t][j] += acc2[t][j];
++  }
+   }
+ #undef NT_LOAD
+ #undef NT_COMPUTE

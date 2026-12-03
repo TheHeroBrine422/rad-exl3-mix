@@ -1,0 +1,29 @@
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index e99b16f..b4d2d09 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -519,6 +519,9 @@ exl3i_gemm_nt_kernel(Exl3iGemm q) {
+ #ifndef EXL3I_I8V_PFX
+ #define EXL3I_I8V_PFX 4  // row fragment stages (a divisor of 8)
+ #endif
++#ifndef EXL3I_I8V_X128
++#define EXL3I_I8V_X128 1   // W256 experiment: the rows' k step by one b128 a tile (the lane's two dwords picked by h)
++#endif
+ #ifndef EXL3I_I8V_XL_MT
+ #define EXL3I_I8V_XL_MT 3   // from this many tiles the rows go through LDS (a block staged a block ahead, double-buffered)
+ #endif
+@@ -620,8 +623,14 @@ static __device__ __forceinline__ void nt_pass_i8(const Exl3iGemm& q, const Plan
+   auto loadx = [&](int ks, i2v (&X)[MT]) {
+ #pragma unroll
+     for (int t = 0; t < MT; t++) {
++#if EXL3I_I8V_X128
++      const v4u q16 = __builtin_bit_cast(v4u, __builtin_amdgcn_raw_buffer_load_b128(xrs, xo[t] - 4u * (unsigned)h, (unsigned)ks * 16u, 0));
++      X[t][0] = (int)(h ? q16[1] : q16[0]);
++      X[t][1] = (int)(h ? q16[3] : q16[2]);
++#else
+       X[t][0] = (int)__builtin_amdgcn_raw_buffer_load_b32(xrs, xo[t], (unsigned)ks * 16u, 0);
+       X[t][1] = (int)__builtin_amdgcn_raw_buffer_load_b32(xrs, xo[t] + 8u, (unsigned)ks * 16u, 0);
++#endif
+     }
+   };
+   auto ldsx = [&](int b, int u, i2v (&X)[MT]) {

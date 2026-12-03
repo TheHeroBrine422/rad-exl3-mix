@@ -1,0 +1,49 @@
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index e99b16f..65271a0 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -58,8 +58,8 @@ static_assert(sizeof(Exl3r4dGemm) <= RAD_CHAIN_KARG_OFF, "Exl3r4dGemm must fit b
+ #ifndef EXL3R4D_NT_PF
+ #define EXL3R4D_NT_PF 2
+ #endif
+-// The decode form's (MT 1) mad decode: 1 the grid indices into the WMMAs and the step after the sums (DQ in nt_pass), 0
+-// the codebook's fp16 values (the prefill forms' decode).
++// The decode form's (MT 1) and the KS slab form's mad decode: 1 the grid indices into the WMMAs and the step after the
++// sums (DQ in nt_pass), 0 the codebook's fp16 values (the prefill forms' decode).
+ #ifndef EXL3I_DEC_Q
+ #define EXL3I_DEC_Q 1
+ #endif
+@@ -242,9 +242,10 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   [[maybe_unused]] float dacc[NPW];                     /* DOT: this lane's column (n = lane % 16) over its k half */
+ #pragma unroll
+   for (int j = 0; j < NPW; j++) dacc[j] = 0.f;
+-  // DQ (the decode form, mad, EXL3I_DEC_Q): the WMMAs take the grid indices q, the sums are scaled by the step once
+-  // after the K loop (exl3i_fin16q).
+-  constexpr bool DQ = EXL3I_DEC_Q && MT == 1 && R::CBV == EXL3I_DEV_CB_MAD;
++  // DQ (mad, EXL3I_DEC_Q): the WMMAs take the grid indices q, the sums are scaled by the step once after the K loop
++  // (exl3i_fin16q) -- the decode form, and the slab form's KS instances (17..128 rows; the 48 : 16 layer x0.96 at 17..48
++  // rows on gfx1201 K2, w256). The prefill forms past 128 rows keep the codebook's fp16 values.
++  constexpr bool DQ = EXL3I_DEC_Q && (MT == 1 || KS) && R::CBV == EXL3I_DEV_CB_MAD;
+ 
+   // The K loop: the buffer form with EXL3R4D_NT_PF stages; K = 4 takes three words a run, every other K four.
+   [[maybe_unused]] const __amdgpu_buffer_rsrc_t wrs =
+@@ -380,7 +381,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+         for (int t = 0; t < MT; t++) af[t] = frag_lds(ab_ + (16 * (MT * rg + t) + nl) * AP + u * 16 + 4 * h);
+ #pragma unroll
+         for (int j = 0; j < NPW; j++) {
+-          const v8h wf = plan.decode(wb[u % PF][j]);
++          const v8h wf = plan.template decode<DQ>(wb[u % PF][j]);
+ #pragma unroll
+           for (int t = 0; t < MT; t++) acc[t][j] = mma(wf, af[t], acc[t][j]);
+         }
+@@ -426,7 +427,9 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   if constexpr (DQ) {
+     const float step = (float)__builtin_bit_cast(_Float16, (unsigned short)EXL3I_I8_STEP);
+ #pragma unroll
+-    for (int j = 0; j < NPW; j++) acc[0][j] *= step;
++    for (int t = 0; t < MT; t++)
++#pragma unroll
++      for (int j = 0; j < NPW; j++) acc[t][j] *= step;
+   }
+   if constexpr (KS) {
+     // this slice's raw sums: lane (row rc + 16 t + nl, columns 16 tile + 8 h + e of the block) of [ksn][T][N], the run's
