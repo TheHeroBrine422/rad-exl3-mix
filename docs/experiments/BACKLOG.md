@@ -67,6 +67,16 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   phase 2 / phase 1; block-wise local-MSE stages are dead on the 27B (qad-ideas D1-D3). Status: → v4.md §C.
 - → v4.md §C (QAD-ready fields; #215 value-remap null, #165 L8 worse), unfreeze-then-requant (old BACKLOG:123-131, 497-512).
 
+- **QAD gain vs saturation (user 12-03).** At low bpw the search's additive cost model (sum of per-tensor KL) over-predicts and a
+  saturating fit is more accurate; QAD also helps most at low bpw (V3.1 / V3: 2.00 0.77 → 4.00 0.96). Hypothesis: saturation = the
+  tensors' errors interact (not independent), and that interaction is what joint QAD training can heal but per-tensor search can't.
+  Predictions: (a) the gap (additive prediction − measured KL) predicts QAD gain; (b) after QAD the model is more additive (less
+  saturation); (c) for B21 (search ⇄ QAD) the cost model must be refit after each QAD round and plans priced on the post-QAD response.
+  Confound: across our 5 sizes both just track bpw. Tests: (1) 27B, CPU, lead: saturation per size from kfit residuals vs the V3.1
+  ratios, and re-fit kfit on V3.1 tensors (straighter?); (2) 0.8B: equal-bpw mixes with spread vs concentrated damage (different
+  saturation), QAD each, correlate gain with the saturation gap (w250-style setup). Also the output-side split: QAD gain on confident
+  vs uncertain teacher positions from existing V3 / V3.1 `.rows` (top-1 stats).
+
 ## MoE
 - **Grouped-GEMM speed at small M per expert** · old BACKLOG:69 (and TODO 10-30). In prefill each expert sees only its routed tokens, so it is
   closer to bandwidth-bound than a dense linear; measure at realistic tokens per expert. Status: open (w208 has an expert bench).
