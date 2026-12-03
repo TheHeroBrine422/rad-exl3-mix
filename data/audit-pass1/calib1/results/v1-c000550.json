@@ -1,0 +1,274 @@
+{
+ "chunk_id": "v1-c000550",
+ "model": "qwen38-27b",
+ "pass": 1,
+ "repo_commit_at_launch": "152bf1e1f708b2369ecd1e0e89d899d1cc79a2e8",
+ "cards": [
+  {
+   "id": "v1-c000550-1",
+   "status": "candidate",
+   "title": "w246 ordinary smoke slice is not trace-occupancy matched",
+   "claim": "The 120-step ordinary smoke A window started at step 0, where plan246 has two deep traces active (one per rank) while w236 had only one, so ordinary step-time and memory comparisons are biased.",
+   "mechanism": "Deep traces carry large state and change per-step cost; comparing from-scratch windows with different trace occupancy mixes the effect of the new scheduling constraint with the effect of starting two traces at step 0.",
+   "missed_why": "The smoke script copied the usual 120-step from-scratch window before checking plan246's actual trace intervals; the mismatch was noticed later but the window was not reselected.",
+   "better_option": "Choose an ordinary window whose per-rank deep-trace occupancy matches w236, or report separate windows for early/two-trace/no-trace/one-trace bands, and compare like-for-like.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L156:ev=062a27a4:field=message.content[1].text:chars=0-222",
+     "kind": "assistant",
+     "quote": "runs 120 ordinary steps + a resume + the two deepest 20-step windows"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L182:ev=5fcd6cd8:field=message.content[0].thinking:chars=0-686",
+     "kind": "thinking",
+     "quote": "w236 had 1 trace at step0 and second at 126, so first 120 steps had 1 trace, new has 2"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 9,
+   "effort": 6,
+   "confidence": 8,
+   "tags": [
+    "benchmark",
+    "smoke",
+    "trace-scheduling",
+    "wrong-slice"
+   ]
+  },
+  {
+   "id": "v1-c000550-2",
+   "status": "candidate",
+   "title": "w246 only swept uniform trace gaps",
+   "claim": "The plan was settled at uniform gap 75 after a one-dimensional gap sweep, even though non-uniform per-gap starts were the natural way to reduce the observed deep-row lr-phase shift while keeping carried state safe.",
+   "mechanism": "Carried peak, source shares, and deep-row phase placement all depend on the gaps between trace starts; a uniform gap is not necessarily the schedule that best preserves w236's flat/decay/end deep-row distribution.",
+   "missed_why": "mkspec246 and the sweep only exposed --gap, and the first candidate satisfying carried/shares/deep-row constraints was promoted without optimizing phase shift.",
+   "better_option": "After finding a safe gap range, search per-gap vectors or place slack earlier/later to match w236's trace depth phase histogram subject to max_deep_per_rank=1, carried <= w236, and all trace ends < 1183.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L45:ev=4086d2b0:field=message.content[0].thinking:chars=0-7813",
+     "kind": "thinking",
+     "quote": "distribute slack evenly across 3 gaps"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L95:ev=6f97d028:field=message.content[1].text:chars=0-234",
+     "kind": "assistant",
+     "quote": "Gap 75 is the best candidate"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L86:ev=acfe0827:call=call_bec7c662737f4995556f5546:field=message.content:chars=0-1226",
+     "kind": "tool_digest",
+     "quote": "sum-75.json last 1174 rows 14800411 car 26.6"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 6,
+   "effort": 6,
+   "confidence": 7,
+   "tags": [
+    "plan",
+    "phase-shift",
+    "optimization"
+   ]
+  },
+  {
+   "id": "v1-c000550-3",
+   "status": "candidate",
+   "title": "w246 plan summary lacks deep concurrency fields",
+   "claim": "plan246.py did not emit max_deep_per_rank/max_deep_total in the plan's own summary, so the real-plan CPU gate had to rely on external sum236 output or recomputation and initially failed with KeyError.",
+   "mechanism": "The plan JSON is the artifact that should certify its scheduling constraint; omitting the constraint fields couples gates to external summarizer paths and weakens self-contained validation.",
+   "missed_why": "The implementation kept the report minimal because sum236.py already computed per-rank stats, but the production check expected the fields in the plan summary.",
+   "better_option": "Add max_deep_per_rank and max_deep_total to plan246.report/summary, computed from steps or during simulate, so checkplan246 and future queue jobs can validate the constraint directly from the plan.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L32:ev=c524b9be:field=message.content[0].thinking:chars=0-601",
+     "kind": "thinking",
+     "quote": "Could add `max_deep_per_rank`/`max_deep_total` computed from steps for convenience"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L112:ev=4e2f066a:call=call_f641c69d253af4d49daa22eb:field=message.content:chars=0-897",
+     "kind": "tool_digest",
+     "quote": "KeyError: 'max_deep_per_rank'"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 4,
+   "effort": 3,
+   "confidence": 9,
+   "tags": [
+    "planner",
+    "gates",
+    "robustness"
+   ]
+  },
+  {
+   "id": "v1-c000550-4",
+   "status": "candidate",
+   "title": "w241 initial vocab-head class detection used name only",
+   "claim": "The first qwen35_exl3 port treated candidate output.kN names as IQR vocab classes without checking the encoding scheme, causing a host-test failure before being fixed to require trellis.",
+   "mechanism": "The fake rad_weight_encoding can return OK for unknown names, so name matching alone is not a safe schema gate; the IQR width-class layout is identified by its trellis encoding/plane structure.",
+   "missed_why": "The port was modeled on qwen35_fp8 and the test fake behavior was not checked before choosing the class predicate.",
+   "better_option": "Gate vocab classes on rad_enc_is(&e, \"trellis\") or the exact IQR plane layout from the start, and add a negative test for plain/exl3i output.kN names.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/46f2a791-e71b-47e5-a27d-062c56bbb594/run-0/session.jsonl:L120:ev=c653053b:call=toolu_01N4DPDUVYjF1rY8r55aaAAv:field=message.content:chars=0-1495",
+     "kind": "tool_digest",
+     "quote": "'output.k7.weight' is not a head class this build reads"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/46f2a791-e71b-47e5-a27d-062c56bbb594/run-0/session.jsonl:L123:ev=02d3b113:field=message.content[0].thinking:chars=0-372",
+     "kind": "thinking",
+     "quote": "switching the check from a substring match on \"output.\" to a proper gate that requires the class's encoding to be the trellis scheme"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 4,
+   "effort": 2,
+   "confidence": 9,
+   "tags": [
+    "plugin",
+    "test",
+    "schema"
+   ]
+  },
+  {
+   "id": "v1-c000550-5",
+   "status": "candidate",
+   "title": "w246 mkspec assumed spec id order equals trace admission order",
+   "claim": "mkspec246 first derived deep-trace durations/order from spec id files instead of the reference plan's actual trace admission order, producing the wrong duration sequence for the per-rank start chain.",
+   "mechanism": "plan231 admits traces in a seeded source/item order, not necessarily the raw spec id order; starts are applied to that admission order, so token lengths must be aligned to the reference plan's trace_starts.",
+   "missed_why": "The first implementation assumed spec source id order equals planned trace order and was not validated against plan236 before the box2 build.",
+   "better_option": "Derive order and token lengths directly from the reference plan summary trace_starts and assert that every (golden, doc) exists in the spec before computing starts.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L71:ev=5b4fafe5:field=message.content[0].thinking:chars=0-2022",
+     "kind": "thinking",
+     "quote": "trace lengths sequence should be taken from plan236 summary \"trace_starts\" in order, not from spec ids order"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 3,
+   "effort": 3,
+   "confidence": 8,
+   "tags": [
+    "mkspec",
+    "planner",
+    "order"
+   ]
+  },
+  {
+   "id": "v1-c000550-6",
+   "status": "needs_raw_rereview",
+   "title": "w246 initial disk-floor check used wrong path before correction",
+   "claim": "The worker initially reported box2 /data as only 37 GB free, below the project's 100 GB guidance, before discovering /data/q27 is a symlink to /hero with 3.4 TB free; the final report needs verification that this false flag was corrected.",
+   "mechanism": "df on a symlink path can report the filesystem containing the symlink rather than the target tree; the disk floor should be checked on /data/q27 or the resolved /hero mount.",
+   "missed_why": "The first environment probe used /data instead of /data/q27, and the preliminary report was written before the corrected probe.",
+   "better_option": "Check df on the resolved target (e.g. /data/q27 or /hero/q27) and ensure the final w246.md reports the correct disk headroom rather than the 37 GB false flag.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L28:ev=7c8fcfe7:field=message.content[1].text:chars=0-288",
+     "kind": "assistant",
+     "quote": "box2 /data filesystem has only 37 GB free"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L57:ev=49fc9746:field=message.content[0].thinking:chars=0-369",
+     "kind": "thinking",
+     "quote": "/data → /hero/q27 mount, 3.4T free"
+    }
+   ],
+   "raw_refs_needed": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L121:ev=b02ca8c0:call=call_33ecf7e4e1f6095c0a13168a:field=message.content[2].arguments:chars=0-2522",
+     "why": "The write to /workspace/rad-local/workers/out/w246.md is collapsed and may contain the final disk statement.",
+     "what_to_check": "Does w246.md report /data/q27 or /hero with ~3.4T free, or does it retain the erroneous 37 GB below-guidance claim?",
+     "priority": "medium"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L194:ev=9303bd46:call=call_8ed5c8af3cf95d437cf2e304:field=message.content[1].arguments:chars=0-2148",
+     "why": "The later evidence-section edit is collapsed and may update or repeat the disk guidance claim.",
+     "what_to_check": "Does the edited w246.md evidence section mention the corrected /data/q27 disk headroom and not the 37 GB false flag?",
+     "priority": "medium"
+    }
+   ],
+   "value": 3,
+   "effort": 2,
+   "confidence": 1,
+   "tags": [
+    "environment",
+    "report",
+    "disk"
+   ]
+  },
+  {
+   "id": "v1-c000550-7",
+   "status": "candidate",
+   "title": "w246 single-epoch gate did not exclude branch history pieces",
+   "claim": "The real-plan CPU gate initially counted branch history pieces as duplicate documents, causing a false single-epoch failure until it was fixed to exclude branch role hist.",
+   "mechanism": "qad220 plans can intentionally reuse session documents in branch history/cut roles outside the single-epoch trainable-document check; the gate must use the same role exclusion as the synthetic plan tests.",
+   "missed_why": "The first check used all plan items without branch role filtering, unlike testplan231's established hist exclusion.",
+   "better_option": "Build the duplicate-document set from non-hist branch roles, or from the trainable item mask, before checking single epoch.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L113:ev=cc2a23cc:field=message.content[0].thinking:chars=0-2211",
+     "kind": "thinking",
+     "quote": "single epoch: no document twice FAIL — real plan has branch history pieces"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 3,
+   "effort": 2,
+   "confidence": 8,
+   "tags": [
+    "cpu-gate",
+    "plan",
+    "single-epoch"
+   ]
+  },
+  {
+   "id": "v1-c000550-8",
+   "status": "candidate",
+   "title": "w246 mkspec assumed ids were integers before reading spec format",
+   "claim": "mkspec246 first called int(i) on spec source ids that were inventory path strings, causing a box2 run failure before the path-resolution fix.",
+   "mechanism": "Spec sources can reference id files by path rather than inline integer lists; a format assumption in the new script breaks the first real build.",
+   "missed_why": "The script was written for the intended trace docs without checking the actual w236 spec source ids shape or testing locally against a fixture.",
+   "better_option": "Add a small local spec fixture or inspect the real spec before pushing; handle s[\"ids\"] as either inline list or path and unit-test both forms.",
+   "evidence": [
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L66:ev=2280d815:call=call_fd9258cc8be03fd0503570e4:field=message.content:chars=0-281",
+     "kind": "tool_digest",
+     "quote": "ValueError: invalid literal for int() with base 10: 'i'"
+    },
+    {
+     "ref": "--workspace--/2026-11-15T11-01-09-827Z_01a1dede-4043-71f8-beea-5bc4425ac9e4/3b75ef33-ac63-4801-9f56-f02a1a96861a/run-0/session.jsonl:L67:ev=9be48c04:field=message.content[0].thinking:chars=0-648",
+     "kind": "thinking",
+     "quote": "Ids for xgdeep/calibdeep in spec are paths"
+    }
+   ],
+   "raw_refs_needed": [],
+   "value": 2,
+   "effort": 2,
+   "confidence": 9,
+   "tags": [
+    "mkspec",
+    "spec-format",
+    "one-try-negative"
+   ]
+  }
+ ],
+ "timing": {
+  "prompt_tokens_est": 118873,
+  "prompt_tokens_api": 211283,
+  "completion_tokens_api": 17335,
+  "completion_tokens_est": 15810,
+  "ttft_ms": 174376.4,
+  "prefill_tok_s": 1211.6,
+  "decode_tok_s": 108.4,
+  "wall_ms": 334346.2,
+  "errors": [],
+  "token_source": "api",
+  "api_model": "qwen38-27b",
+  "thinking_level": "xhigh",
+  "thinking_chars": 41028,
+  "completion_chars": 15888
+ },
+ "review_status": "done"
+}
