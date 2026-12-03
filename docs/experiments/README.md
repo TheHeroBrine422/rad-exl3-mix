@@ -1,12 +1,19 @@
 # Experiments: how this folder works
 
-Every experiment we run, plan or drop is tracked here, whether it worked or not, from 2026-10-29 on. Three files, three jobs (older versions: git history):
+Every experiment we run, plan or drop is tracked here, whether it worked or not, from 2026-10-29 on. Three files and a log folder, four jobs (older versions: git history):
 
 | file | job | how it changes |
 |---|---|---|
 | `INDEX.md` | one row per experiment: number, title, area, runtime cost, status, dates, result | edited in place; **the only place status lives** |
-| `LOG.md` | dated entries, newest first, one template | **append-only**: old entries are never rewritten, only followed by newer ones |
+| `log/2026-MM.md` | dated entries, one file per month (`LOG.md` is a pointer; split 2026-12-03), one template | **append-only**: old entries are never rewritten, only followed by newer ones; new entries go into the file of the current month |
 | `BACKLOG.md` | ideas and plans not yet started | items move to `INDEX.md` (with a number) when they start |
+
+## Where the code of an experiment is
+
+`INDEX.md`'s last column, **folder**, links the experiment's code folder: `experiments/<NNN-slug>/` (NNN = the INDEX number; the old worker
+directories are its sub-folders; several parts share the parent's folder), `tools/...` when the work became a maintained tool, or
+`data/<topic>` when only data exists; `—` = no files (measurement / decision rows). Raw results stay in `data/<topic>/`. Maintained code lives in `tools/`,
+corpus builders in `corpora/`, release scripts in `releases/`. Old paths cited in LOG entries: see `PATHS.md` and `../MOVES-2026-12.tsv`.
 
 ## What gets a number
 
@@ -22,7 +29,7 @@ in TODO and the git log. If a chore turns up something worth knowing, log that f
 - A multi-part experiment (several gates, arms or reads under one question) is a parent `#58` with parts `#58-01`,
   `#58-02`, ... in the order they start. A simple experiment can grow parts later (`#57` → `#57-01`).
 - Events and decisions that are not experiments (a competitor publishes, the user sets a rule) are logged with `#—`.
-- Experiments before 2026-11-02 were numbered in bulk (#1–#73; V2 wins are #63–#73); their entries are in `LOG.md` (rewritten into the template).
+- Experiments before 2026-11-02 were numbered in bulk (#1–#73; V2 wins are #63–#73); their entries are in `log/2026-10.md` and `log/2026-11.md` (rewritten into the template).
   Old names (E1b, D3, B11, gate 2d, ...) are listed as aliases in the index.
 
 ## Status words

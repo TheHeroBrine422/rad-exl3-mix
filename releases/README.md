@@ -1,0 +1,3 @@
+# releases/
+
+What was published, with the scripts that built / verified / uploaded it (paths as run: absolute paths in `v1/` are kept). `v1/` EXL3-V1 (turboderp-ladder port: `scripts/`, `results/`, `hf/`), `v2/` (`mixes/`, `hf/` model card + upload), `v3/` (`hf/` card, `pack207/` = `rel207.sh` build → `vd203.sh` verify → `pub208.sh` public eval), `v3.1/` (`build31.sh`, `pub31.sh`, `up31.sh`, `vram31.sh`, HF README copy, `analysis/`), `datasets/hout-hessians/` (H_out Hessian dataset upload). Uploads need the HF token (`/workspace/.hf_token`, copied only for an approved upload); machine-specific hosts / ports come from `/workspace/rad-local/hosts.env`.

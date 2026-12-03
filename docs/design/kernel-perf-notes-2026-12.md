@@ -10,21 +10,21 @@ where it came from, and what is known. Nothing here is decided; it's the worker'
   **vision + DFlash2 e2e tests** included (user 11-12: "make sure the kernel perf todo includes e2e testing of vision and dflash2").
 - **Read IQR-V4's kernels in full** (user, 11-0x and 11-13: "they do interesting small optimizations"; "read the entirety of the
   IQR-V4 kernels, they should be reasonably similar"): `references/radiance-latest/libr4d/r4d_gemm_iqr.hip`, `r4d_iqr_dec.h`,
-  `r4d_gemm_8a8_prefill.h`, `r4d_gemm_fp8a8.hip`; our read: `rad-local/research/iqr-v4-kernels.md`, `docs/design/kernel-opts.md`.
+  `r4d_gemm_8a8_prefill.h`, `r4d_gemm_fp8a8.hip`; our read: `rad-local/research/iqr-v4-kernels.md`, `docs/design/archive/kernel-opts.md`.
 - **CPU / host overhead counts too** (user 11-1x: "we might have optimized enough that cpu work is a problem").
 - **Smaller K not getting faster at decode** (user 11-1x) — the fractional / low-K decode price (below).
 - **Decode-speed-oriented variants are OK as options** (user: "we may need a variant optimized for decode speed"; knapsack can carry
   speed per option) — but the kernel pass itself must not change stored bytes.
 
-## Measured regressions in keptn's tree (w253, 12-03, dad1 RX 9070 XT; `rad-local/workers/out/w253.md`, `v3/bench/w253/`)
+## Measured regressions in keptn's tree (w253, 12-03, dad1 RX 9070 XT; `rad-local/workers/out/w253.md`, `experiments/242-oot-equivalence/`)
 - `exl3i_mad_gemv_kernel` `amdgpu_waves_per_eu(8,8)` (in `exl3i_mad.hip.h`): batch-1 decode with DFlash2 off **1.33× slower step**
   (23.6 vs 17.7 ms at V3 2.00 host-emb). `exl3i_a8_gemmd_kernel` (5,5) vs ours (6,6): **prefill −3–4 %**. Patch reverting both:
-  `v3/bench/w253/exl3i-waves-per-eu.patch` (byte-identical results; batch 4 / 8 then ~2 % faster than ours).
+  `experiments/242-oot-equivalence/exl3i-waves-per-eu.patch` (byte-identical results; batch 4 / 8 then ~2 % faster than ours).
 - **Unexplained:** DFlash2-on batch 4 / 8 step +2–4 % vs ours, not fixed by the patch (`exl3i_gemm_nt_kernel` attr removal = ~1 % of
   it) — the M = 32…64-row verify path.
 - `qwen35_exl3` declares `chain_pays = RAD_CHAIN_ALWAYS` (chaining on with no drafter): measured not the cause of the GEMV gap.
 
-## Left from the earlier perf passes (`docs/plugins/exl3i/PERF.md` "Left", w124 / w137 / w150)
+## Left from the earlier perf passes (`docs/archive/radiance-plugin-notes/exl3i/PERF.md` "Left", w124 / w137 / w150)
 - **Decode GEMV efficiency at K4:** small weights (gdn_z, attn_o, ssm_out, attn_k / v) at 140–385 GB/s vs gate_up's 540: per-launch fixed
   costs (KS last-arriver reduce, epilogue Hadamard, GSCR rotation) and launch gaps → **a layer-level fused decode** (one launch for a
   layer's GEMVs) or fewer VALU per value.
@@ -37,7 +37,7 @@ where it came from, and what is known. Nothing here is decided; it's the worker'
 - **The mad head at K5** (1,615 vs 1,381 µs on the pre-pass): the one rate where it loses; not examined.
 - **Asm decode in mul1 / mul1i8 / mul1i4** (only if those codebooks still ship): the scheduling loss mad's asm hash had (×1.37 at K2).
 
-## From `docs/design/kernel-opts.md` (IQR-V4 read, 11-05)
+## From `docs/design/archive/kernel-opts.md` (IQR-V4 read, 11-05)
 - P3 one activation-quant pass per sibling group (gate_up, q/k/v, GDN qkv/z) — partly done via AQ; check what's left.
 - P4 fold suh upstream where exact (changes numerics: inside the 0.1 % bar? measure).
 - P5 register-spill check (radiance measured 25–38 % slowdowns when the tile spills) — keptn's 0cde7e9 removed spills; re-check with
@@ -62,4 +62,4 @@ where it came from, and what is known. Nothing here is decided; it's the worker'
 ## Where things are
 - keptn's tree: `/workspace/forks/radiance-exl3-oot` (branch `hero/performance-optimizations` off keptn `main` 6e3f284 = exl3-2.4.1-r3.2).
 - Our old tree (reference for what we had): `/workspace/forks/radiance-exl3v3` (`exl3-v3`), frozen `qc-exl3-v3` 9a20d9be.
-- w253 harness (build scripts, bench53.py, regress53.py, speed tables): `rad-exl3-mix/v3/bench/w253/`, data `data/w253/`.
+- w253 harness (build scripts, bench53.py, regress53.py, speed tables): `rad-exl3-mix/experiments/242-oot-equivalence/`, data `data/w253/`.

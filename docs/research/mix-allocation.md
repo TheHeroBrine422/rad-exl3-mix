@@ -383,7 +383,7 @@ That is 6 evals × 5 tiers = 30 evals/round on the fit pool (rotate among 2–3 
 
 1. **Measure all 16 containers on the fit slice** (8 left). They are free low-rate anchors and sentinels for the curve [Own].
 2. **A sentinel in every batch** (base plus one container). This catches kernel or runtime drift between eval batches. The frozen install-card makes drift unlikely, but checking is cheap [Own].
-3. **Fit contrasts, not levels.** Use log(mix/base) on the same slice, so slice effects cancel exactly [Own].
+3. **Fit contrasts, not levels.** Use log(tools/mix/base) on the same slice, so slice effects cancel exactly [Own].
 4. **SPDY-style decision-focused fitting.** Black-box-optimize ~10–20 model coefficients (band × group multipliers) directly against the measured KLD of the DP solutions they induce. Lit (SPDY: ≈10× fewer evals than direct search).
 5. **Bayesian model averaging over link and depth forms** instead of picking one by CV. This matters only for calibration and cross-size choices [Own].
 6. **A GP residual on top of the parametric model.** Use a kernel on per-band mean-K vectors, so predictions snap to measured values near measured mixes (kriging correction) [Own].

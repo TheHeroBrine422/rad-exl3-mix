@@ -260,7 +260,7 @@
 - RCO paper ([arXiv 2605.00649 v3](https://arxiv.org/abs/2605.00649), [HTML](https://arxiv.org/html/2605.00649v3), [PDF](https://arxiv.org/pdf/2605.00649v3)): method, Tables 2, 3, 4, 12, 14–24.
 - RCO code ([github.com/IST-DASLab/RCO](https://github.com/IST-DASLab/RCO)): STE/interpolation mechanics, defaults, memory layout, shared cost vector.
 - SLQ ([arXiv 2605.02404](https://arxiv.org/html/2605.02404)): EAR, Shapley cost, single-point calibration.
-- Local: `research/mix-allocation.md`, `search/kfit2.py`, `search/auto/auto.sh`.
+- Local: `research/mix-allocation.md`, `tools/search/kfit2.py`, `tools/search/auto/auto.sh`.
 
 **Deprioritized:** EvoESAP and MxMoE details (pruning and MoE settings, not our problem).
 

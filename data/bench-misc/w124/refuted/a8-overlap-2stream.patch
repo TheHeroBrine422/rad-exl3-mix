@@ -1,0 +1,196 @@
+diff --git a/plugin/exl3i/exl3i_a8_dev.h b/plugin/exl3i/exl3i_a8_dev.h
+index ae16a9f..f0e6b7e 100644
+--- a/plugin/exl3i/exl3i_a8_dev.h
++++ b/plugin/exl3i/exl3i_a8_dev.h
+@@ -38,6 +38,10 @@ typedef struct Exl3iA8Args {
+ int exl3i_a8_actq(const Exl3iA8Args* a, void* stream);
+ int exl3i_a8_wdec8(const Exl3iA8Args* a, void* stream);
+ int exl3i_a8_gemm(const Exl3iA8Args* a, void* stream);
++/* The whole A8 sequence at chunk `chunk` (the plan's): actq, then wdec8 + GEMM a column chunk -- with OVL (default) the
++ * chunk cut in sub-chunks whose wdec8 runs on an auxiliary stream beside the previous sub-chunk's GEMM (the plane
++ * region holds two; exl3i_a8_gemm.hip). a->wq: the plane region's start. */
++int exl3i_a8_run(const Exl3iA8Args* a, int64_t chunk, void* stream);
+ 
+ /* The A4 path's: actq4 the rows into aq / sa / ra (group 64 or 128), wdec4 chunk [c0, c0 + nc) into the int4 plane
+  * (mul1i4), gemm the chunk's output columns. exl3i_a4_rbf: the tile's bias flush the build has (EXL3I_A4_RBF). */
+diff --git a/plugin/exl3i/exl3i_a8_gemm.hip b/plugin/exl3i/exl3i_a8_gemm.hip
+index 98fe402..df321c8 100644
+--- a/plugin/exl3i/exl3i_a8_gemm.hip
++++ b/plugin/exl3i/exl3i_a8_gemm.hip
+@@ -3,6 +3,8 @@
+ // and must not meet exl3r4d's of the same names (exl3r4d_common.hip.h).
+ #include <hip/hip_runtime.h>
+ #include <stdint.h>
++#include <cstdlib>
++#include <mutex>
+ 
+ #include "rad_types.h"
+ #include "exl3i_8a8.hip.h"
+@@ -43,3 +45,84 @@ extern "C" int exl3i_a8_gemm(const Exl3iA8Args* a, void* stream) {
+   return hipLaunchKernel((const void*)exl3i_a8_gemm_kernel, grid, dim3(kPWaves * kWave), args, 0, (hipStream_t)stream) ==
+                  hipSuccess ? RAD_OK : RAD_E_DEVICE;
+ }
++
++// ---- the A8 path's launch sequence (nt.c a8_launch): actq, then each column chunk's wdec8 and GEMM.
++// OVL (EXL3I_A8_OVL, default 1; 0 = the serial form): the plane region (one chunk of the plan, chunk K bytes) is cut
++// into two buffers and the chunk into `parts` sub-chunks (a multiple of 128 columns, at most chunk / 2), and sub-chunk
++// c + 1's wdec8 runs on an auxiliary stream while the GEMM multiplies sub-chunk c on the launch's stream: events order
++// it (the auxiliary stream starts after everything already on the launch's stream -- the arena's previous users --,
++// wdec8 c + 1 waits for GEMM c - 1, which read the buffer it overwrites, and GEMM c for wdec8 c). The values are the
++// serial form's, byte for byte (the same kernels on the same data). A stream under graph capture takes the serial form.
++namespace {
++struct Aux { int dev; hipStream_t main, aux; hipEvent_t ev[33]; };
++Aux* aux_for(hipStream_t s) {
++  static std::mutex mu;
++  static Aux tab[16];
++  static int n = 0;
++  int dev = 0;
++  if (hipGetDevice(&dev) != hipSuccess) return nullptr;
++  std::lock_guard<std::mutex> g(mu);
++  for (int i = 0; i < n; i++)
++    if (tab[i].dev == dev && tab[i].main == s) return &tab[i];
++  if (n == 16) return nullptr;
++  Aux& a = tab[n];
++  a.dev = dev; a.main = s;
++  if (hipStreamCreateWithFlags(&a.aux, hipStreamNonBlocking) != hipSuccess) return nullptr;
++  for (hipEvent_t& e : a.ev)
++    if (hipEventCreateWithFlags(&e, hipEventDisableTiming) != hipSuccess) return nullptr;
++  return &tab[n++];
++}
++int env_int(const char* k, int dflt) { const char* v = getenv(k); return v && *v ? atoi(v) : dflt; }
++}  // namespace
++
++extern "C" int exl3i_a8_run(const Exl3iA8Args* a0, int64_t chunk, void* stream) {
++  Exl3iA8Args q = *a0;
++  const hipStream_t s = (hipStream_t)stream;
++  const int ovl = env_int("EXL3I_A8_OVL", 1), parts = env_int("EXL3I_A8_OVL_PARTS", 4);
++  hipStreamCaptureStatus cs = hipStreamCaptureStatusNone;
++  if (hipStreamIsCapturing(s, &cs) != hipSuccess) return RAD_E_DEVICE;
++  int64_t sub = (chunk / parts + 127) / 128 * 128;
++  if (sub > chunk / 2) sub = chunk / 2 / 128 * 128;
++  Aux* x = ovl && cs == hipStreamCaptureStatusNone && sub >= 128 && q.N > sub ? aux_for(s) : nullptr;
++  if (!x) {   // the serial form
++    int rc = exl3i_a8_actq(&q, stream);
++    for (int64_t c0 = 0; rc == RAD_OK && c0 < q.N; c0 += chunk) {
++      q.c0 = (int32_t)c0;
++      q.nc = (int32_t)(q.N - c0 < chunk ? q.N - c0 : chunk);
++      rc = exl3i_a8_wdec8(&q, stream);
++      if (rc == RAD_OK) rc = exl3i_a8_gemm(&q, stream);
++    }
++    return rc;
++  }
++  int8_t* const buf[2] = {q.wq, q.wq + sub * q.K};
++  const int n = (int)((q.N + sub - 1) / sub);
++  if (n > 16) return RAD_E_SHAPE;   // 2 n + 1 events
++  hipEvent_t* const e_start = &x->ev[0];
++  hipEvent_t* const ed = &x->ev[1];        // wdec8 c done (aux)
++  hipEvent_t* const eg = &x->ev[17];       // GEMM c done (main)
++  auto part = [&](Exl3iA8Args& r, int c) {
++    r.c0 = (int32_t)(c * sub);
++    r.nc = (int32_t)(q.N - r.c0 < sub ? q.N - r.c0 : sub);
++    r.wq = buf[c & 1];
++  };
++  if (hipEventRecord(*e_start, s) != hipSuccess || hipStreamWaitEvent(x->aux, *e_start, 0) != hipSuccess) return RAD_E_DEVICE;
++  Exl3iA8Args d = q;
++  part(d, 0);
++  int rc = exl3i_a8_wdec8(&d, (void*)x->aux);
++  if (rc == RAD_OK && hipEventRecord(ed[0], x->aux) != hipSuccess) rc = RAD_E_DEVICE;
++  if (rc == RAD_OK) rc = exl3i_a8_actq(&q, stream);
++  for (int c = 0; rc == RAD_OK && c < n; c++) {
++    Exl3iA8Args g = q;
++    part(g, c);
++    if (hipStreamWaitEvent(s, ed[c], 0) != hipSuccess) return RAD_E_DEVICE;
++    if ((rc = exl3i_a8_gemm(&g, stream)) != RAD_OK) break;
++    if (hipEventRecord(eg[c], s) != hipSuccess) return RAD_E_DEVICE;
++    if (c + 1 < n) {
++      if (c >= 1 && hipStreamWaitEvent(x->aux, eg[c - 1], 0) != hipSuccess) return RAD_E_DEVICE;
++      part(d, c + 1);
++      if ((rc = exl3i_a8_wdec8(&d, (void*)x->aux)) != RAD_OK) break;
++      if (hipEventRecord(ed[c + 1], x->aux) != hipSuccess) return RAD_E_DEVICE;
++    }
++  }
++  return rc;
++}
+diff --git a/plugin/exl3i/nt.c b/plugin/exl3i/nt.c
+index 00a8329..03004d0 100644
+--- a/plugin/exl3i/nt.c
++++ b/plugin/exl3i/nt.c
+@@ -212,14 +212,7 @@ static int a8_launch(const RadArgs* a, RadStream s) {
+     q.x_bf16 = x->dtype == RAD_BF16;
+     q.y_dt = y->dtype == RAD_F32 ? 1 : y->dtype == RAD_F16 ? 2 : 0;
+     q.cb = g.cb;
+-    rc = exl3i_a8_actq(&q, s);
+-    for (int64_t c0 = 0; rc == RAD_OK && c0 < g.N; c0 += pl.chunk) {
+-        q.c0 = (int32_t)c0;
+-        q.nc = (int32_t)(g.N - c0 < pl.chunk ? g.N - c0 : pl.chunk);
+-        rc = exl3i_a8_wdec8(&q, s);
+-        if (rc == RAD_OK) rc = exl3i_a8_gemm(&q, s);
+-    }
+-    return rc;
++    return exl3i_a8_run(&q, pl.chunk, s);   /* actq, then each chunk's wdec8 + GEMM (overlapped: exl3i_a8_gemm.hip) */
+ }
+ 
+ /* The A4 path at a launch's real rows T (as a8_launch): the arena at T, the rows quantised once, then each column chunk
+diff --git a/plugin/exl3i/tests/exl3i_twopass_host_test.c b/plugin/exl3i/tests/exl3i_twopass_host_test.c
+index 5e7537d..81527a6 100644
+--- a/plugin/exl3i/tests/exl3i_twopass_host_test.c
++++ b/plugin/exl3i/tests/exl3i_twopass_host_test.c
+@@ -61,6 +61,18 @@ int exl3i_a4_rbf(void) { return EXL3I_A4_RBF; }
+ int exl3i_a8_actq(const Exl3iA8Args* a, void* s) { (void)s; ++n_actq; last_actq = *a; return RAD_OK; }
+ int exl3i_a8_wdec8(const Exl3iA8Args* a, void* s) { (void)s; if (n_wdec < 64) wdec_log[n_wdec] = *a; ++n_wdec; return RAD_OK; }
+ int exl3i_a8_gemm(const Exl3iA8Args* a, void* s) { (void)s; if (n_gemm < 64) gemm_log[n_gemm] = *a; ++n_gemm; return RAD_OK; }
++/* exl3i_a8_run's serial form (the device side's sequence without the overlap: what it launches per chunk) */
++int exl3i_a8_run(const Exl3iA8Args* a0, int64_t chunk, void* s) {
++    Exl3iA8Args q = *a0;
++    int rc = exl3i_a8_actq(&q, s);
++    for (int64_t c0 = 0; rc == RAD_OK && c0 < q.N; c0 += chunk) {
++        q.c0 = (int32_t)c0;
++        q.nc = (int32_t)(q.N - c0 < chunk ? q.N - c0 : chunk);
++        rc = exl3i_a8_wdec8(&q, s);
++        if (rc == RAD_OK) rc = exl3i_a8_gemm(&q, s);
++    }
++    return rc;
++}
+ 
+ #ifndef EXL3I_NO_LIBR4D
+ void exl3i_test_frag_src(int64_t rt, int64_t ks, int64_t lane, int64_t t, int64_t j, int64_t* row, int64_t* k);
+diff --git a/plugin/exl3i/tests/test_a4.hip b/plugin/exl3i/tests/test_a4.hip
+index 8675fb6..447d9ce 100644
+--- a/plugin/exl3i/tests/test_a4.hip
++++ b/plugin/exl3i/tests/test_a4.hip
+@@ -448,8 +448,14 @@ static void other_rows(Weight& w, const std::string& tag, int* pn, int* pbad, do
+         const Run r{512, RAD_F16, RAD_BF16, 0, false};
+         Xin x;
+         make_x(r, K, &x);
++        setenv("EXL3I_A8_OVL", "0", 1);   // the plane where the plan puts it (the serial form); y of the overlap below
+         Out o = launch(RA, pa, w, da, r, x, true);
++        unsetenv("EXL3I_A8_OVL");
+         bool ok = expect(o.rc == RAD_OK, tag + ": A8 launch");
++        {
++            const Out ov = launch(RA, pa, w, da, r, x, false);
++            ok &= expect(ov.rc == RAD_OK && ov.y == o.y, tag + ": A8 on mul1i4: y of the overlapped form differs from the serial form's");
++        }
+         if (ok) {
+             const int mats = w.stacked ? 2 : 1;
+             const Exl3iA8Plan p = a8_plan(512, w, 128);
+diff --git a/plugin/exl3i/tests/test_twopass.hip b/plugin/exl3i/tests/test_twopass.hip
+index 241e09a..92baf25 100644
+--- a/plugin/exl3i/tests/test_twopass.hip
++++ b/plugin/exl3i/tests/test_twopass.hip
+@@ -303,8 +303,16 @@ static A8Res a8_case(const A8Case& c, const std::string& tag) {
+     if (!expect(store_weight(RA, w, pa, &d) == RAD_OK, tag + ": the layout hooks refused")) return res;
+     Xin x;
+     make_x(c.r, c.K, &x);
++    // planes: the serial form (EXL3I_A8_OVL=0: one chunk's plane where the plan puts it), and y of the overlapped form
++    // (the default: sub-chunks in two buffers, exl3i_a8_gemm.hip) byte for byte the serial form's
++    if (c.planes) setenv("EXL3I_A8_OVL", "0", 1);
+     Out o = launch(RA, pa, w, d, c.r, x, c.planes, c.extra);
++    unsetenv("EXL3I_A8_OVL");
+     if (!expect(o.rc == RAD_OK, tag + ": launch returned " + std::to_string(o.rc))) return res;
++    if (c.planes) {
++        const Out ov = launch(RA, pa, w, d, c.r, x, false, c.extra);
++        expect(ov.rc == RAD_OK && ov.y == o.y, tag + ": y of the overlapped A8 form differs from the serial form's");
++    }
+     res.y = o.y;
+     const int M = c.r.M;
+     const Exl3iA8Plan p = a8_plan(M, w, c.group);

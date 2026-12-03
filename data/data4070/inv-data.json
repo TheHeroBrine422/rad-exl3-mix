@@ -1,19 +1,4 @@
 {
- ".hf_token": {
-  "bytes": 37,
-  "files": 1,
-  "small_bytes": 37,
-  "small_files": 1,
-  "bulk_bytes": 0,
-  "bulk_files": 0,
-  "by_ext": {
-   "(none)": 37
-  },
-  "n_ext": {
-   "(none)": 1
-  },
-  "largest": []
- },
  ".w": {
   "bytes": 0,
   "files": 1,

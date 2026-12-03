@@ -1,6 +1,4 @@
-# machine-specific: ssh helpers, hosts, keys, handoff notes with paths/IPs
-local/
-local
+# machine-specific files live in /workspace/rad-local (outside this repo; the old `local` symlink is gone)
 __pycache__/
 *.so
 *.o
@@ -10,8 +8,8 @@ __pycache__/
 # raw per-job result dirs: committed as one <dir>.tar.gz beside them (tar xzf to rerun the reports)
 data/e3/settle/reval/*/out/
 data/levels/reprice/swj2/out/
-v3/e3/sub1/r100c/results/bench/res/
-v3/e3/settle/data/w64/
+experiments/090-sub1-k-curves/sub1/r100c/results/bench/res/
+data/e3-settle/w64/
 
 # per-position KLD rows: large, re-creatable from the scoring runs; kept on disk, not tracked (reorg 2026-12-03)
 *.rows
