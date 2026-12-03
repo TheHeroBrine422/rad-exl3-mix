@@ -1,0 +1,47 @@
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index dd35cab..55f57b7 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -516,6 +516,9 @@ exl3i_gemm_nt_kernel(Exl3iGemm q) {
+ // order). The A8 path's numerics (int8 activations), not nt_pass's. At one tile (2 .. 16 rows) nt_pass's decode form
+ // stays: this loop ran the 48 : 16 layer x1.14-1.36 slower there (gfx1201 K2; x1.03-1.10 with four accumulator chains a
+ // tile, and e2e no faster with a producer's rows: w256).
++#ifndef EXL3I_I8V_EXACT
++#define EXL3I_I8V_EXACT 1   // W256 experiment: each block's int sums converted exactly (cvt) and folded, no 1.5 2^23 bias
++#endif
+ #ifndef EXL3I_I8V_PF
+ #define EXL3I_I8V_PF 4   // weight load stages (a divisor of 8: a block's k steps)
+ #endif
+@@ -672,7 +675,7 @@ static __device__ __forceinline__ void nt_pass_i8(const Exl3iGemm& q, const Plan
+ #pragma unroll
+     for (int t = 0; t < MT; t++)
+ #pragma unroll
+-      for (int j = 0; j < NPW; j++) raw[t][j] = __builtin_bit_cast(v8f, (i8v)(kRbBias));
++      for (int j = 0; j < NPW; j++) raw[t][j] = __builtin_bit_cast(v8f, (i8v)(EXL3I_I8V_EXACT ? 0 : kRbBias));
+ #pragma unroll
+     for (int u = 0; u < 8; u++) {
+       const int ks = g * 8 + u;
+@@ -704,10 +707,12 @@ static __device__ __forceinline__ void nt_pass_i8(const Exl3iGemm& q, const Plan
+ #pragma unroll
+         for (int j = 0; j < NPW; j++)
+ #pragma unroll
+-          for (int e = 0; e < 8; e++) out[t][j][e] = fmaf(raw[t][j][e], as[t], out[t][j][e]);
++          for (int e = 0; e < 8; e++)
++            out[t][j][e] = EXL3I_I8V_EXACT ? fmaf((float)__builtin_bit_cast(i8v, raw[t][j])[e], as[t], out[t][j][e])
++                                           : fmaf(raw[t][j][e], as[t], out[t][j][e]);
+       }
+     }
+-    if ((g & 7) == 7) {
++    if (!EXL3I_I8V_EXACT && (g & 7) == 7) {
+ #pragma unroll
+       for (int t = 0; t < MT; t++) {
+ #pragma unroll
+@@ -718,7 +723,7 @@ static __device__ __forceinline__ void nt_pass_i8(const Exl3iGemm& q, const Plan
+       }
+     }
+   }
+-  if ((nb & 7) != 0) {
++  if (!EXL3I_I8V_EXACT && (nb & 7) != 0) {
+ #pragma unroll
+     for (int t = 0; t < MT; t++)
+ #pragma unroll

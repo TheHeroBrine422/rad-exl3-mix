@@ -1,0 +1,8 @@
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8g sp-i8g-he2-dfon-B rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8on sp-i8on-he2-dfon-B-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=12,EXL3I_INT8_VERIFY=1 i8on sp-i8on-he2-dfon-F-r3 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12,EXL3I_INT8_VERIFY=1 i8g sp-i8g-he2-dfon-F rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8on sp-i8on-he2-dfon-B-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=8,EXL3I_INT8_VERIFY=1 i8g sp-i8g-he2-dfon-B-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf '' --dec1 '' --batches 4,8
+NSEQ=12,EXL3I_INT8_VERIFY=1 i8g sp-i8g-he2-dfon-F-r2 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
+NSEQ=12,EXL3I_INT8_VERIFY=1 i8on sp-i8on-he2-dfon-F-r4 rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 1024 --pf '' --dec1 '' --batches 12
