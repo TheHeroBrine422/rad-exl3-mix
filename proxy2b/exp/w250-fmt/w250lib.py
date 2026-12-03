@@ -29,7 +29,7 @@ P2B = heal.P2B
 sys.path.insert(0, P2B)
 
 # trust clamps (safety nets on the unit-scale parameters; Adam steps are ~lr, so these rarely bind)
-TRUST = {"u": 2.0, "th": 1.5, "o": 2.0, "s": 0.3, "A": 5.0, "B": 1e9, "z": 2.0, "beta": 3.0}
+TRUST = {"D": 1e9, "u": 2.0, "th": 1.5, "o": 2.0, "s": 0.3, "A": 5.0, "B": 1e9, "z": 2.0, "beta": 3.0}
 LR_MULT = {}                     # per field lr multiplier (default 1)
 ARMS = ("lut", "mono", "gs", "lr", "zp", "bias")
 
@@ -106,12 +106,56 @@ class Fields:
         return b
 
 
+_E2M1 = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
+_E2M1_MID = (0.25, 0.75, 1.25, 1.75, 2.5, 3.5, 5.0)
+
+
+def mxfp4_parts(w):
+    """(atoms [out, in] fp32 on the E2M1 grid, scale exponent e [out, in/32] int such that value = atom * 2^e)"""
+    o, i = w.shape; x = w.reshape(o, i // 32, 32)
+    amax = x.abs().amax(-1, keepdim=True).clamp_min(1e-30)
+    e = torch.floor(torch.log2(amax)) - 2; sc = torch.exp2(e)
+    a = (x.abs() / sc).clamp(max=6.0)
+    grid = torch.tensor(_E2M1, device=w.device); mid = torch.tensor(_E2M1_MID, device=w.device)
+    return (torch.sign(x) * grid[torch.bucketize(a, mid)]).reshape(o, i), e[..., 0].long()
+
+
+def mxfp4_round(w):
+    """w [out, in] fp32 -> nearest MXFP4 values: E2M1 atoms x a power-of-two scale per 32 input weights (OCP MX: shared
+    exponent floor(log2(amax)) - 2, E2M1 max 6); values beyond 6 x scale clamp"""
+    o, i = w.shape; assert i % 32 == 0
+    x = w.reshape(o, i // 32, 32)
+    amax = x.abs().amax(-1, keepdim=True).clamp_min(1e-30)
+    sc = torch.exp2(torch.floor(torch.log2(amax)) - 2)
+    a = (x.abs() / sc).clamp(max=6.0)
+    grid = torch.tensor(_E2M1, device=w.device); mid = torch.tensor(_E2M1_MID, device=w.device)
+    q = grid[torch.bucketize(a, mid)]
+    return (torch.sign(x) * q * sc).reshape(o, i)
+
+
+class Unfrozen:
+    """tensor X unfrozen: W = W0 + sig * D, D fp32 (0 at init), W0 the ORIGINAL bf16 weight. mode 'bf16': bf16-rounded
+    (fp32 master, bf16 forward = trainable bf16 weights); mode 'mxfp4': straight-through onto the MXFP4 grid (value =
+    mxfp4_round(master), gradient = identity)"""
+    def __init__(self, W0, mode, dev):
+        self.W0 = W0.to(dev).float(); self.sig = float(self.W0.std()); self.mode = mode
+        self.D = torch.nn.Parameter(torch.zeros_like(self.W0))
+
+    def master(self): return self.W0 + self.sig * self.D
+
+    def weight(self, dtype):
+        w = self.master()
+        if self.mode == "mxfp4": w = w + (mxfp4_round(w.detach()) - w).detach()
+        return w.to(dtype)
+
+
 def _fwd2(self, x):
     """heal._lin_fwd + the extra fields (see the module doc)"""
     if heal.MODE["bypass"]: return F.linear(x, self.weight)
     ex = self._ex; wd = self.weight.dtype; t = torch.float32
     if self._hr is not None: x = (x.to(t) * self._hr.exp()).to(wd)
-    y = F.linear(x, ex.weight(self.weight) if ex is not None else self.weight)
+    W = self._uf.weight(wd) if getattr(self, "_uf", None) is not None else self.weight
+    y = F.linear(x, ex.weight(W) if ex is not None else W)
     if ex is not None:
         p = ex.params
         if "A" in p: y = y + (F.linear(F.linear(x, p["B"].to(wd)), p["A"].to(wd)).to(t) * (ex.sig / math.sqrt(ex.rank))).to(wd)
@@ -135,6 +179,12 @@ class Student(heal.Student):
             if m._ex is not None:
                 for n, p in m._ex.params.items(): self.X[f"{key}:{n}"] = p; self.P[f"{key}:{n}"] = p
         self.nw = sum(m.weight.numel() for m in self.lin.values())
+
+    def unfreeze(self, key, W0, mode):
+        """X = key trainable (see Unfrozen); its parameter joins P / X under 'key:D'"""
+        m = self.lin[key]; dev = m.weight.device
+        m._uf = Unfrozen(W0, mode, dev); self.X[f"{key}:D"] = self.P[f"{key}:D"] = m._uf.D
+        return m._uf
 
     def extra_bpw(self):
         return sum(f.bytes_bits() for f in self.fields.values()) / self.nw
