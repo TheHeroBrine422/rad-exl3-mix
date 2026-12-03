@@ -1,0 +1,82 @@
+LIVE blocks >= 64 MiB: 130, grouped by (MiB, qad220.py stack):
+    1 x  2426 MiB   qad220 stack: 2190:build_student <- 2856:main <- 3081:<module>
+   16 x   408 MiB   qad220 stack: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+   16 x   400 MiB   qad220 stack: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+    1 x   242 MiB   qad220 stack: (none)
+   96 x    86 MiB   qad220 stack: 2190:build_student <- 2856:main <- 3081:<module>
+
+OOM event full frames (32):
+   libtorch_cpu.so:107848844 torch::unwind::unwind()
+   libtorch_cpu.so:107579961 torch::CapturedTraceback::gather(bool, bool, bool)
+   libtorch_hip.so:55698142 ??
+   libc10_hip.so:352937 ??
+   libc10_hip.so:362251 ??
+   libc10_hip.so:363837 ??
+   libtorch_cpu.so:25737978 at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>)
+   libtorch_hip.so:15401214 at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>)
+   libtorch_hip.so:15401725 at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>)
+   libtorch_hip.so:15402022 at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&)
+   libtorch_hip.so:19168281 ??
+   libtorch_hip.so:20281927 ??
+   libtorch_cpu.so:26467874 at::TensorIteratorBase::allocate_or_resize_outputs()
+   libtorch_cpu.so:26483586 at::TensorIteratorBase::build(at::TensorIteratorConfig&)
+   libtorch_cpu.so:26484555 at::TensorIteratorBase::build_borrowing_binary_op(at::TensorBase const&, at::TensorBase const&, at::TensorBase const&)
+   libtorch_hip.so:20575866 ??
+   libtorch_hip.so:20576046 ??
+   libtorch_cpu.so:40720146 at::_ops::mul_Tensor::redispatch(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&)
+   libtorch_cpu.so:86540156 ??
+   libtorch_cpu.so:86542033 ??
+   libtorch_cpu.so:41244093 at::_ops::mul_Tensor::call(at::Tensor const&, at::Tensor const&)
+   libtorch_cpu.so:109036975 ??
+   libtorch_cpu.so:84085335 ??
+   libtorch_cpu.so:84085634 torch::autograd::generated::LogsumexpBackward0::apply(std::vector<at::Tensor, std::allocator<at::Tensor> >&&)
+   libtorch_cpu.so:98481762 ??
+   libtorch_cpu.so:98458546 torch::autograd::Engine::evaluate_function(std::shared_ptr<torch::autograd::GraphTask>&, torch::autograd::Node*, torch::autograd::InputBuffer&, std::shared_ptr<torch::autograd::ReadyQueue> const&)
+   libtorch_cpu.so:98462427 torch::autograd::Engine::thread_main(std::shared_ptr<torch::autograd::GraphTask> const&)
+   libtorch_cpu.so:98415071 torch::autograd::Engine::thread_init(int, std::shared_ptr<torch::autograd::ReadyQueue> const&, bool)
+   libtorch_python.so:8799377 ??
+   libstdc++.so.6:1007352 ??
+   libc.so.6:671225 ??
+   libc.so.6:1275339 ??
+
+Largest successful allocation events >= 300 MiB (last 40) with qad220 stack:
+  ev  456028    400.0 MiB addr 140442431651840 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456037    400.0 MiB addr 140457036218368 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456038    396.7 MiB addr 140452703502336 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456041    396.7 MiB addr 140452703502336 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456051    400.0 MiB addr 140456614690816 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456053    400.0 MiB addr 140442010124288 qad220: 329:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456054    396.7 MiB addr 140452703502336 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  456057    396.7 MiB addr 140452703502336 qad220: 331:to <- 1475:place <- 1563:state_in <- 1846:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  469700    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  469702    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  472982    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  472983    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  476263    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  476264    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  479544    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  479545    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  482825    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  482826    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  486106    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  486107    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  489387    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  489388    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  492668    398.7 MiB addr 140439573233664 qad220: (none)
+  ev  492669    398.7 MiB addr 140438786801664 qad220: (none)
+  ev  988925    408.0 MiB addr 140458705551360 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  988927    408.0 MiB addr 140458275635200 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  990370    408.0 MiB addr 140457845719040 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  990372    408.0 MiB addr 140439564845056 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  991821    408.0 MiB addr 140470265053184 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  991823    408.0 MiB addr 140464705503232 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  993266    408.0 MiB addr 140438778413056 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  993279    408.0 MiB addr 140459831721984 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  994722    408.0 MiB addr 140445864689664 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  994724    408.0 MiB addr 140438088450048 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  996167    408.0 MiB addr 140437658533888 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  996170    408.0 MiB addr 140437228617728 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  997613    408.0 MiB addr 140436798701568 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  997615    408.0 MiB addr 140436368785408 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  999058    408.0 MiB addr 140435938869248 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>
+  ev  999060    408.0 MiB addr 140435508953088 qad220: 329:to <- 419:update <- 560:<lambda> <- 560:run_half <- 1861:run_stage <- 1581:run_segs_w225 <- 1414:run_group <- 3047:main <- 3081:<module>

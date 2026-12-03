@@ -336,6 +336,9 @@ KV_LADDER = sorted({-(-int(4096 * 2 ** (k / 2)) // 4096) * 4096 for k in range(4
 
 
 KL_KEEP = [False]                # w233 --kl-keep: the head + KL chunks keep their activations (no checkpoint recompute of the head GEMM) in seg_kl
+KL_CHUNK = [int(os.environ.get("W245_KL_CHUNK", "256"))]  # w245: rows per checkpointed KL chunk. 256 is the shipped value;
+                                                           # 128 halves the 242.5 MiB LogsumexpBackward0 temporary at the FIN25 wall
+                                                           # (sum order changes: NEAR-EXACT, never an exact deploy claim)
 KV_FULL = [False]                # w233 --kv-full: a document's KV buffers at its full length from its first segment (no growth copies)
 
 
@@ -348,17 +351,20 @@ def kv_room(need, cap):
 
 
 PLACE_BUCKET = 4096                    # w242: placed-state room granularity = the plan's chunk granularity
-PLACE_CAP_MARGIN = 32768              # w243: once a parked state is within this many positions of its document cap, use the full cap
+PLACE_CAP_MARGIN = 32768              # w243: once a parked state is within this many positions of its document cap, use the full cap.
+                                      # w245: the wider 65536 margin fixes FIN25 but fails FIN30 step 474 (many simultaneous
+                                      # cap-size place() buffers); keep w243's value for the portable policy.
+PLACE_CAP_MARGIN_LAST = 32768         # the last stage uses the same margin by default
 
 
-def place_room(need, cap):
+def place_room(need, cap, margin=PLACE_CAP_MARGIN):
     """w242: room for a parked state copied back for one segment (n positions + Q): the document's cap is the *whole* document, not what this
     stream has consumed, so the sqrt(2) rung/cap rounds a 190k state up to a 212k–245k buffer and the slack of every placed layer is held at
     once. Bucket to 4096 positions instead: slack <= one chunk, while a handful of recurring sizes let the caching allocator reuse freed
     buffers. Only the copy target in place() uses this: proj_bytes() must keep kv_room's estimate so the state budget / eviction decisions
     (and therefore the carried prefix and data order) are exactly those of the original run."""
     room = -(-int(need) // PLACE_BUCKET) * PLACE_BUCKET
-    if cap and need >= cap - PLACE_CAP_MARGIN: room = cap   # w243: one full-size allocation beats a fresh cap-size buffer per layer per segment
+    if cap and need >= cap - margin: room = cap   # one full-size allocation beats a fresh cap-size buffer per layer per segment
     return min(room, cap) if cap else room
 
 
@@ -636,8 +642,9 @@ def use_ram_embed(stu):
     stu.embed = types.MethodType(embed, stu)
 
 
-def seg_kl(stu, gold, i, a, b, h, ch=256):
+def seg_kl(stu, gold, i, a, b, h, ch=None):
     """w225 (--pipeline): seg_loss's KL sum and rows from the final-norm hidden states h [n, H] of tokens a .. b - 1 of document i"""
+    ch = KL_CHUNK[0] if ch is None else ch
     j, r = gold.scored(i, a, b)
     if len(j) == 0: return torch.zeros((), device=h.device), 0
     dev = h.device
@@ -661,9 +668,10 @@ def tap_mse(tp, tt, jj):
     return ts / len(TAPS)
 
 
-def seg_loss(stu, g, it, a, b, prev, ch=256, per_row=False, tap=None):
+def seg_loss(stu, g, it, a, b, prev, ch=None, per_row=False, tap=None):
     """(KL sum over the segment's rows, rows, next state); per_row: the KL vector (no grad); tap (a TapStore): also
     the T term's sum over the same rows (a 4th value)"""
+    ch = KL_CHUNK[0] if ch is None else ch
     gi, i = it
     gold = g[gi]
     if tap is not None: h, nxt, tp = run_segment(stu, gold.ids(i, a, b), a, prev, taps=TAPS)
@@ -1469,10 +1477,11 @@ class Trainer:
         """a stored state on its layers' cards: a KV buffer kept on its card is used in place (SegCacheBuf.update grows it when the segment needs
         room), a parked one is copied into a buffer with room for the next segment (kv_room, at most the document's capacity stu.kv_cap)"""
         cap = self.stu.kv_cap; out = {}
+        margin = PLACE_CAP_MARGIN_LAST if (self.stage_mode and self.d.stage == self.d.stages - 1) else PLACE_CAP_MARGIN   # w245
         for e in getattr(st, "ev", ()): torch.cuda.current_stream(e.dev).wait_event(e)     # w233: an asynchronous park's D2H before the copies back (same card, no host wait)
         for key, v in st.items():
             dev = self.layer_dev(key)
-            if isinstance(v, KVView): out[key] = v if v.device == dev else v.to(dev, place_room(v.n + self.a.Q, cap))
+            if isinstance(v, KVView): out[key] = v if v.device == dev else v.to(dev, place_room(v.n + self.a.Q, cap, margin))
             elif isinstance(v, tuple): out[key] = tuple(t.to(dev, non_blocking=True) for t in v)
             else: out[key] = v.to(dev, non_blocking=True)
         return out

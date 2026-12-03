@@ -1,0 +1,87 @@
+SNAPSHOT /data/q27/w245/snap-FIN25-704/rank3-oom.pickle
+segments 298  total 29.44 GiB  allocated 27.27 GiB  active 27.27 GiB  inactive 0.00 GiB
+allocator_settings {'PYTORCH_CUDA_ALLOC_CONF': 'garbage_collection_threshold:0.9,max_split_size_mb:256', 'max_split_size': 268435456, 'garbage_collection_threshold': 0.9, 'expandable_segments': False, 'roundup_power2_divisions': {'1': 0, '2': 0, '4': 0, '8': 0, '16': 0, '32': 0, '64': 0, '128': 0, '256': 0, '512': 0, '1024': 0, '2048': 0, '4096': 0, '8192': 0, '16384': 0, '32768': 0}}
+
+LIVE blocks 2861  sum 27.27 GiB   FREE/inactive blocks 183  sum 2.16 GiB
+
+LIVE bytes by innermost user frame (top 25):
+   14.626 GiB  n= 2462  python3.14:5782567 ??
+   12.625 GiB  n=   37  python3.14:5732058 ??
+    0.010 GiB  n=    1  qad220.py:644 seg_kl
+    0.004 GiB  n=   64  cfj2ada4q2xndqfmubvjxrflmcon7daphg7wnaihffqdhu3gp3yg.py:165 call
+    0.004 GiB  n=    1  qad220.py:646 seg_kl
+    0.003 GiB  n=  136  ctg3ikatupkmmr5j4lipajvks43ff5henzzhwyaa375csppegh5y.py:159 call
+    0.001 GiB  n=   64  cul3wjqxoz2k2mozek7khmxwjalv6zef7nomccd4gscjn6vgao6f.py:165 call
+    0.001 GiB  n=   24  cibpn2ud76cksbtd3xvmfu3lrv4le6lw5q3ha6d2cml6ftt7es7i.py:165 call
+    0.001 GiB  n=   32  c4ttvrbbm6bzzkbtwfsj6qke3vokp3ithtvfpa7vfmgdr3a27may.py:159 call
+    0.001 GiB  n=   24  c3xw5c5hgd7c7onkhwhkm6mfhpjnnfbqsmvqunewly3nrb4cvkmq.py:165 call
+    0.000 GiB  n=    8  c62zfsdgbynj76xpcb26tpkmqyzmemhhveww2mngfcdbqmmfwen7.py:165 call
+    0.000 GiB  n=    8  cltm2gb74l437jrdh3ldb2cbjekexwrhbxsxj5jrdbqhzcmxo3kr.py:276 call
+
+LARGEST live blocks (top 25):
+     2426.0 MiB  req    2425.0  seg   0 stream 0  python3.14:5782567 ??
+      408.0 MiB  req     408.0  seg 190 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg 140 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg  98 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg  96 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg  95 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg  94 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg  34 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg  12 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   8 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   7 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   6 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   5 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   4 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   3 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   2 stream 0  python3.14:5732058 ??
+      408.0 MiB  req     408.0  seg   1 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  93 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  92 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  70 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  69 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  68 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  38 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  37 stream 0  python3.14:5732058 ??
+      400.0 MiB  req     400.0  seg  36 stream 0  python3.14:5732058 ??
+
+FREE/inactive block sizes (MiB, count), largest 25:
+  244MiB:3  238MiB:1  236MiB:1  162MiB:1  159MiB:1  155MiB:1  137MiB:1  136MiB:1  128MiB:1  62MiB:1  10MiB:1  6MiB:1  4MiB:1  2MiB:12  1MiB:9  0MiB:147
+
+DEVICE trace events 1000000  OOM events 1
+OOM event size 242.5 MiB; user stack (innermost first):
+    libstdc++.so.6:1007352 ??
+    libc.so.6:671225 ??
+    libc.so.6:1275339 ??
+
+Last 30 allocator events before OOM:
+  alloc                  0.5 MiB addr 140476289083392 libstdc++.so.6:1007352 ??
+  free_requested         0.5 MiB addr 140470819351552 python3.14:6127289 ??
+  free_completed         0.5 MiB addr 140470819351552 python3.14:6127289 ??
+  free_requested         0.0 MiB addr 140470863002112 libstdc++.so.6:1007352 ??
+  free_completed         0.0 MiB addr 140470863002112 libstdc++.so.6:1007352 ??
+  alloc                  0.5 MiB addr 140470819351552 libstdc++.so.6:1007352 ??
+  free_requested         0.5 MiB addr 140476289083392 libstdc++.so.6:1007352 ??
+  free_completed         0.5 MiB addr 140476289083392 libstdc++.so.6:1007352 ??
+  alloc                  0.0 MiB addr 140470863002112 libstdc++.so.6:1007352 ??
+  alloc                242.5 MiB addr 140456356741120 libstdc++.so.6:1007352 ??
+  segment_alloc        244.0 MiB addr 140453965987840 libstdc++.so.6:1007352 ??
+  alloc                242.5 MiB addr 140453965987840 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140474643906560 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140470810312704 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140469147271168 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468564262912 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468560068608 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468555874304 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468551680000 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468402782208 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468394393600 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468346159104 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468337770496 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468333576192 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140473205260288 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468046266368 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468042072064 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140468037877760 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140467981254656 libstdc++.so.6:1007352 ??
+  segment_free           2.0 MiB addr 140473469501440 libstdc++.so.6:1007352 ??
