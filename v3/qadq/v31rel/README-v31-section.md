@@ -6,7 +6,8 @@ trellis codes as the V3 file of that size, with the per-row / per-column scales 
 documents). Same size, same format, same speed — a drop-in replacement for the V3 file of the same size.
 
 **Which variant:** we recommend the `host-embed/` files. The token table stays in bf16 in host memory instead of a quantized copy on
-the card, so they use 0.25–0.5 GiB less VRAM at these sizes and are slightly more accurate, for a ~2 % prefill / decode cost. The
+the card, so they use 0.25–0.5 GiB less VRAM at these sizes and are slightly more accurate, at no measurable speed cost (prefill and decode
+within ±0.4 % of the `vram/` file on an RX 9070 XT). The
 `vram/` files are what the leaderboard scores.
 
 ### Why the leaderboard won't show most of it
