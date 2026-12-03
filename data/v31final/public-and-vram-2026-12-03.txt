@@ -1,0 +1,21 @@
+public corpus (596 docs, scored rows), V3.1 / V3 paired per-doc
+host-emb 2.00  V3 0.09122  V3.1 0.06995  ratio 0.7668 [0.6344, 0.8594]  better/worse 584/12
+host-emb 2.50  V3 0.04067  V3.1 0.03676  ratio 0.9038 [0.8654, 0.9295]  better/worse 552/44
+host-emb 3.00  V3 0.02089  V3.1 0.01980  ratio 0.9477 [0.9191, 0.9645]  better/worse 516/80
+host-emb 3.50  V3 0.01112  V3.1 0.01041  ratio 0.9360 [0.8745, 0.9800]  better/worse 444/152
+host-emb 4.00  V3 0.00613  V3.1 0.00591  ratio 0.9635 [0.9406, 0.9880]  better/worse 380/216
+vram 2.00 pending
+vram     2.50  V3 0.04171  V3.1 0.03798  ratio 0.9105 [0.8839, 0.9292]  better/worse 557/39
+vram 3.00 pending
+vram     3.50  V3 0.01146  V3.1 0.01074  ratio 0.9376 [0.8805, 0.9791]  better/worse 464/132
+vram 4.00 pending
+JV31 2.00 host-emb V3 0.09380 V3.1 0.07688 | vram V3 0.09712 V3.1 0.07890 ratio 0.8125 [0.7254, 0.8712] | vram/host V3 1.035 V3.1 1.026
+JV31 2.50 host-emb V3 0.04756 V3.1 0.04115 | vram V3 0.04836 V3.1 0.04252 ratio 0.8793 [0.8119, 0.9283] | vram/host V3 1.017 V3.1 1.033
+JV31 3.00 host-emb V3 0.02407 V3.1 0.02236 | vram V3 0.02509 V3.1 0.02292 ratio 0.9134 [0.8401, 0.9643] | vram/host V3 1.043 V3.1 1.025
+JV31 3.50 host-emb V3 0.01328 V3.1 0.01300 | vram V3 0.01430 V3.1 0.01357 ratio 0.9493 [0.9112, 0.9765] | vram/host V3 1.077 V3.1 1.044
+JV31 4.00 host-emb V3 0.00725 V3.1 0.00683 | vram V3 0.00756 V3.1 0.00714 ratio 0.9445 [0.8776, 1.0160] | vram/host V3 1.042 V3.1 1.046
+JX31 2.00 host-emb V3 0.14138 V3.1 0.09993 | vram V3 0.14695 V3.1 0.10343 ratio 0.7039 [0.5821, 0.8099] | vram/host V3 1.039 V3.1 1.035
+JX31 2.50 host-emb V3 0.08280 V3.1 0.05454 | vram V3 0.08279 V3.1 0.05667 ratio 0.6845 [0.5412, 0.8408] | vram/host V3 1.000 V3.1 1.039
+JX31 3.00 host-emb V3 0.03716 V3.1 0.03342 | vram V3 0.03854 V3.1 0.03443 ratio 0.8933 [0.7425, 1.0371] | vram/host V3 1.037 V3.1 1.030
+JX31 3.50 host-emb V3 0.02174 V3.1 0.01771 | vram V3 0.02276 V3.1 0.01796 ratio 0.7891 [0.6628, 0.9168] | vram/host V3 1.047 V3.1 1.014
+JX31 4.00 host-emb V3 0.01084 V3.1 0.01087 | vram V3 0.01133 V3.1 0.01149 ratio 1.0140 [0.9369, 1.0939] | vram/host V3 1.045 V3.1 1.057
