@@ -1,0 +1,3 @@
+NSEQ=2 oot-pfw sp-oot-pfw-v3-2.00-he-dfoff-A rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 2k,8k --dec1 "" --batches ""
+NSEQ=2 oot-pfu sp-oot-pfu-v3-2.00-he-dfoff-A rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 2k,8k --dec1 "" --batches ""
+NSEQ=2 oot-pfwu sp-oot-pfwu-v3-2.00-he-dfoff-A rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 2k,8k --dec1 "" --batches ""

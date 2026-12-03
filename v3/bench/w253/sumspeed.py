@@ -24,7 +24,7 @@ cells = {}   # (file, df, build) -> dict of metric -> list
 smi = {}
 for jl in sorted(glob.glob(f"{D}/{pre}*.jsonl")):
     tag = os.path.basename(jl)[:-6]
-    m = re.match(rf"{pre}(ours|oot)-(.+)-df(on|off)-([AB])(-r2)?$", tag)
+    m = re.match(rf"{pre}(ours|oot-nc|oot)-(.+)-df(on|off)-([AB])(-r2)?$", tag)
     if not m: continue
     b, f, df, t, r2 = m.groups()
     c = cells.setdefault((f, df, b), {})
@@ -58,10 +58,12 @@ print(f"## {M}\n")
 for f in files:
     for df in ("on", "off"):
         if (f, df, "ours") not in cells and (f, df, "oot") not in cells: continue
-        print(f"### {f}, DFlash2 {df}\n\n| metric | ours | oot | oot / ours |\n|---|---|---|---|")
+        nc = (f, df, "oot-nc") in cells
+        print(f"### {f}, DFlash2 {df}\n\n| metric | ours | oot |{' oot-nochain |' if nc else ''} oot / ours |{' nochain / ours |' if nc else ''}\n|---|---|---|---|" + ("---|---|" if nc else ""))
         for k in keys:
-            a, b = cells.get((f, df, "ours"), {}).get(k), cells.get((f, df, "oot"), {}).get(k)
+            a, b, c3 = (cells.get((f, df, x), {}).get(k) for x in ("ours", "oot", "oot-nc"))
             if not a and not b: continue
             n = 3 if "accept" in k else (2 if "step" in k else 1)
-            print(f"| {k} | {fmt(a, n)} | {fmt(b, n)} | {('%.3f' % (med(b) / med(a))) if a and b and med(a) else '–'} |")
+            rr = lambda x, y: ('%.3f' % (med(x) / med(y))) if x and y and med(y) else '–'
+            print(f"| {k} | {fmt(a, n)} | {fmt(b, n)} |{' ' + fmt(c3, n) + ' |' if nc else ''} {rr(b, a)} |{' ' + rr(c3, a) + ' |' if nc else ''}")
         print()

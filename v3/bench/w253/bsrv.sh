@@ -12,10 +12,19 @@ R=$W/res; mkdir -p $R; PORT=${PORT:-8253}
 case $BUILD in
   ours) RB=$W/ours/w206/install/bin/radiance; RH=$W/ours/w206/install/share/radiance;;
   oot)  RB=$W/sdk/bin/radiance; RH=$W/oot-home;;
+  oot-pfw) RB=$W/sdk/bin/radiance; RH=$W/oot-pfw-home;;   # oot exl3i, woff wrap reverted (build-var.sh)
+  oot-pfu) RB=$W/sdk/bin/radiance; RH=$W/oot-pfu-home;;   # oot exl3i, uniform_ptr reverted (build-var.sh)
+  oot-pfwu) RB=$W/sdk/bin/radiance; RH=$W/oot-pfwu-home;;   # oot exl3i, both reverted (build-var.sh)
+  oot-wvo) RB=$W/sdk/bin/radiance; RH=$W/oot-wvo-home;;   # oot with the GEMV's weight-offset registers hoisted as in ours (build-wvo.sh)
+  oot-both) RB=$W/sdk/bin/radiance; RH=$W/oot-both-home;;   # wvo hoisted and the waves_per_eu attribute removed (BOTH=1 build-wvo.sh)
+  oot-wpe) RB=$W/sdk/bin/radiance; RH=$W/oot-wpe-home;;   # oot with exl3i_mad_gemv_kernel's amdgpu_waves_per_eu attribute removed (build-wpe.sh)
+  oot-nc) RB=$W/sdk/bin/radiance; RH=$W/oot-nc-home;;   # oot with qwen35_exl3 chain_pays = RAD_CHAIN_SPEC (nochain.sh)
   *) echo "build?"; exit 2;;
 esac
 export PATH=/opt/rocm/bin:/usr/local/bin:/usr/bin:/bin ROCM_PATH=/opt/rocm ROCR_VISIBLE_DEVICES=0 HIP_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/opt/rocm/lib RADIANCE_HOME=$RH
 SPEC=""; [ "$DF" = off ] && SPEC="    num-speculative-tokens: 0"
+[ "${PROF:-0}" = 1 ] && SPEC="$SPEC
+    profile-ops: true"   # per-op device timing table at shutdown (bench with --dec1 0 --runs 1)
 cat > $R/$TAG.yaml <<YEOF
 memory:
   host-headroom-mib: 4096
@@ -55,5 +64,5 @@ if [ $ok = 1 ]; then
 else
   echo "no health: $(grep -m1 '^E ' $R/$TAG.serve.log | cut -c1-300)" > $R/$TAG.fail
 fi
-kill $SP 2>/dev/null; sleep 3; kill -9 $SP 2>/dev/null; wait $SP 2>/dev/null
+kill $SP 2>/dev/null; sleep 8; kill -9 $SP 2>/dev/null; wait $SP 2>/dev/null
 echo "$TAG ok=$ok"

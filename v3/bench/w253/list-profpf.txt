@@ -1,0 +1,2 @@
+NSEQ=2 ours profpf-ours-v3-2.00-he-dfoff rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 8k --dec1 "" --batches "" --runs 1
+NSEQ=2 oot profpf-oot-v3-2.00-he-dfoff rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 8k --dec1 "" --batches "" --runs 1
