@@ -28,7 +28,8 @@ for lab, a, b in (("ours vs ours-rebuilt-on-dad1 (v3-2.00-he)", "ours-v3-2.00-he
                   ("ours vs oot-wpe (GEMV waves_per_eu removed) (v3-2.00-he)", "ours-v3-2.00-he-a", "oot-wpe-v3-2.00-he"),
                   ("ours vs oot-pf5 (a8 gemmd waves_per_eu 6) (v3-2.00-he)", "ours-v3-2.00-he-a", "oot-pf5-v3-2.00-he"),
                   ("ours vs oot-fix (both reverted) (v3-2.00-he)", "ours-v3-2.00-he-a", "oot-fix-v3-2.00-he"),
-                  ("ours vs oot-fix (both reverted) (v3-3.00-he)", "ours-v3-3.00-he", "oot-fix-v3-3.00-he")):
+                  ("ours vs oot-fix (both reverted) (v3-3.00-he)", "ours-v3-3.00-he", "oot-fix-v3-3.00-he"),
+                  ("ours vs oot-fix2 (three reverted) (v3-2.00-he)", "ours-v3-2.00-he-a", "oot-fix2-v3-2.00-he")):
     r = pair(a, b, lab)
     if r: out.append(r)
 open(f"{D}/equiv.jsonl", "w").write("\n".join(json.dumps(r) for r in out) + "\n")

@@ -13,6 +13,7 @@ case $BUILD in
   ours) RB=$W/ours/w206/install/bin/radiance; RH=$W/ours/w206/install/share/radiance;;
   oot)  RB=$W/sdk/bin/radiance; RH=$W/oot-home;;
   ours-rb) RB=$W/ours-rb/bin/radiance; RH=$W/ours-rb-home;;   # ours (9a20d9be) rebuilt on dad1 with dad1's ROCm 10.1 clang (build-ours.sh)
+  oot-fix2) RB=$W/sdk/bin/radiance; RH=$W/oot-fix2-home;;   # fix + exl3i_gemm_nt_kernel's waves_per_eu attribute removed (build-fix2.sh)
   oot-fix) RB=$W/sdk/bin/radiance; RH=$W/oot-fix-home;;   # oot exl3i with both waves_per_eu findings reverted to ours' values (build-fix.sh)
   oot-pf5) RB=$W/sdk/bin/radiance; RH=$W/oot-pf5-home;;   # oot exl3i with the fused A8 prefill GEMM at waves_per_eu(6,6) (build-pf5.sh)
   oot-pfw) RB=$W/sdk/bin/radiance; RH=$W/oot-pfw-home;;   # oot exl3i, woff wrap reverted (build-var.sh)

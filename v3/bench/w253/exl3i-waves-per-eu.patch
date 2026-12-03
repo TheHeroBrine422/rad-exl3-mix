@@ -1,0 +1,21 @@
+--- a/plugins/exl3i/exl3i_mad.hip.h	2026-12-03 01:41:24.978432398 +0000
++++ b/plugins/exl3i/exl3i_mad.hip.h	2026-12-03 01:41:24.990930314 +0000
+@@ -218,7 +218,6 @@
+ 
+ template <class R, int NPW, int TT, bool KS, class CH = R4dUnchained>
+ __global__ void __launch_bounds__(256)
+-__attribute__((amdgpu_waves_per_eu((TT >= 4 || R::NW == 3) ? 6 : 8, (TT >= 4 || R::NW == 3) ? 6 : 8)))
+ exl3i_mad_gemv_kernel(Exl3iGemm q) {
+   if constexpr (CH::on) r4d_chain_wait();
+   extern __shared__ float lds[];
+--- a/plugins/exl3i/exl3i_a8_prep.hip	2026-12-03 01:41:24.979494760 +0000
++++ b/plugins/exl3i/exl3i_a8_prep.hip	2026-12-03 01:41:24.991904191 +0000
+@@ -511,7 +511,7 @@
+ // while the block's other threads looped through the barriers on the same stale s_v, and the launch hung; uniform
+ // branches leave the compiler no thread-0 path to split off.
+ template <class R>
+-__global__ __launch_bounds__(exl3i_8a8::kPWaves * exl3i_8a8::kWave) __attribute__((amdgpu_waves_per_eu(5, 5)))
++__global__ __launch_bounds__(exl3i_8a8::kPWaves * exl3i_8a8::kWave) __attribute__((amdgpu_waves_per_eu(6, 6)))
+ void exl3i_a8_gemmd_kernel(exl3i_8a8::Tile p, Exl3iA8Args a, unsigned* ctl) {
+   uint32_t bm, bn;
+   exl3i_8a8::raster(bm, bn);

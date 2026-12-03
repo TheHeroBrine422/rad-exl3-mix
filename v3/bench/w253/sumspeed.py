@@ -24,7 +24,7 @@ cells = {}   # (file, df, build) -> dict of metric -> list
 smi = {}
 for jl in sorted(glob.glob(f"{D}/{pre}*.jsonl")):
     tag = os.path.basename(jl)[:-6]
-    m = re.match(rf"{pre}(ours-rb|ours|oot-nc|oot-wpe|oot-wvo|oot-both|oot-pfwu|oot-pfw|oot-pfu|oot)-(.+)-df(on|off)-([AB])(-r2|-s)?$", tag)
+    m = re.match(rf"{pre}(ours-rb|ours|oot-nc|oot-wpe|oot-wvo|oot-both|oot-pfwu|oot-pfw|oot-pfu|oot-pf5|oot-fix2|oot-fix|oot)-(.+)-df(on|off)-([AB])(-r2|-s)?$", tag)
     if not m: continue
     b, f, df, t, r2 = m.groups()
     c = cells.setdefault((f, df, b), {})
@@ -52,7 +52,7 @@ for jl in sorted(glob.glob(f"{D}/{pre}*.jsonl")):
                     pw.append(float(x[pi[0]])); sc.append(float(re.search(r"\((\d+)", x[si[0]]).group(1)))
                 except Exception: pass
             c.setdefault("power W (mean of 2 s samples)", []).append(st.mean(pw) if pw else 0); c.setdefault("sclk MHz (mean)", []).append(st.mean(sc) if sc else 0)
-BUILDS = ["ours", "oot", "ours-rb", "oot-nc", "oot-wpe", "oot-wvo", "oot-both", "oot-pfw", "oot-pfu", "oot-pfwu"]
+BUILDS = ["ours", "oot", "oot-fix", "oot-fix2", "ours-rb", "oot-nc", "oot-wpe", "oot-pf5", "oot-wvo", "oot-both", "oot-pfw", "oot-pfu", "oot-pfwu"]
 keys = [k for k in dict.fromkeys(k for c in cells.values() for k in c)]
 files = sorted(set(f for f, _, _ in cells))
 print(f"## {M}\n")

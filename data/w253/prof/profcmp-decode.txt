@@ -1,0 +1,34 @@
+by op kind (calls, total ms, us/call):  ours | oot | oot-ours us/call
+  exl3i_dense                         203280     9326.3     45.9 |  203280    12914.8     63.5 |    +17.7
+  exl3i_actq                          109200      797.7      7.3 |  109200      853.8      7.8 |     +0.5
+  gdn_conv_recurrent_update            25200      382.4     15.2 |   25200      394.7     15.7 |     +0.5
+  attn_paged                            8448      117.4     13.9 |    8448      111.8     13.2 |     -0.7
+  qk_norm_rope_gate_kv_store            8400       47.4      5.6 |    8400       50.8      6.1 |     +0.4
+  sigmoid                               8400       41.2      4.9 |    8400       44.8      5.3 |     +0.4
+  add_rmsnorm                            909        8.0      8.8 |     909        8.2      9.0 |     +0.1
+  embed_lookup                           528        5.8     11.0 |     528        5.6     10.5 |     -0.5
+  gdn_conv_prep                          144        5.4     37.5 |     144        5.2     36.2 |     -1.3
+  gdn_chunk_scan                         144        5.3     36.9 |     144        5.2     36.4 |     -0.4
+  rope_table                             525        3.5      6.6 |     525        3.9      7.4 |     +0.7
+  gather_rows                            528        2.9      5.6 |     528        3.2      6.1 |     +0.5
+  silu_mul                               192        2.6     13.8 |     192        3.1     16.4 |     +2.6
+  gdn_kkt_solve                          144        2.3     15.8 |     144        2.2     15.5 |     -0.2
+  gdn_gated_rmsnorm                      144        1.3      9.3 |     144        1.3      9.1 |     -0.2
+  rmsnorm                                 99        0.9      9.3 |      99        0.9      9.3 |     -0.1
+  act_mul                                 48        0.5      9.9 |      48        1.0     21.2 |    +11.3
+  rope                                    96        0.7      7.4 |      96        0.7      7.0 |     -0.4
+  kv_store                                48        0.3      6.2 |      48        0.3      6.2 |     -0.0
+
+exl3i_dense by shape (us/call ours | oot | ratio), the largest oot-ours total first:
+   33792 N=34816 K=5120 codebook=mad act=a8g128 aq_plane=0 aq_planes=2                                      101.9 |   156.0  x1.53
+   33792 N=5120 K=17408 codebook=mad act=a8g128 aq_plane=0 aq_planes=1                                       59.6 |    86.7  x1.45
+   25344 N=10240 K=5120 codebook=mad act=a8g128 aq_plane=0 aq_planes=3                                       37.2 |    51.3  x1.38
+   25344 N=6144 K=5120 codebook=mad act=a8g128 aq_plane=1 aq_planes=3                                        27.1 |    35.3  x1.30
+    8448 N=12288 K=5120 codebook=mad act=a8g128 aq_plane=0 aq_planes=3                                       41.3 |    58.2  x1.41
+    8448 N=5120 K=6144 codebook=mad act=a8g128 aq_plane=0 aq_planes=1                                        29.6 |    39.2  x1.32
+   25344 N=5120 K=6144 codebook=mad act=a8g128                                                               29.8 |    30.8  x1.03
+    8448 N=1024 K=5120 codebook=mad act=a8g128 aq_plane=2 aq_planes=3                                        13.5 |    15.2  x1.12
+    8448 N=1024 K=5120 codebook=mad act=a8g128 aq_plane=1 aq_planes=3                                        13.4 |    14.6  x1.09
+   25344 N=128 K=5120 codebook=mad act=a8g128 aq_plane=2 aq_planes=3                                         11.0 |    11.3  x1.03
+     528 N=248320 K=5120 codebook=mad act=f16                                                               719.2 |   715.0  x0.99
+total ms ours 10752.0 oot 14411.6
