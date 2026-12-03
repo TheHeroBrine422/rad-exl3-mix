@@ -36,6 +36,15 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
 - → v4.md B6 (GF2 codebook), B11 (wider trellis; **correction: decode is free for mad at L ≤ 24, cost is encoder time**, see w251 §1B), B18
   (codebook by K; add madpop4 / w4a4 frontier).
 
+- **FITQ comparison (Morrowmake, 12-01; github.com/Morrowmake/fitq, spec CC BY 4.0, C99 decoder Apache-2.0; converter not released).**
+  Same direction as our mad + A8 (computed LUT-free code, Hadamard + int8 activations, int8 MMA). Differences worth testing:
+  (1) **V = 4 per step**: one 32-bit multiply-hash yields 4 packed uint8 weights (t2–t3: 3 instr / 4 weights), vs mad's one hash per
+  weight — matters for the tile decode of the A8 prefill / 17..128-row verify GEMMs, not for batch-1 decode (mad folds into sudot4);
+  (2) **L = 32** state windows (encoder must be approximate: "effort" beam); (3) **split trellis for 3.5–6 bits** = coarse trellis +
+  uncoded fine bit planes (= our B19 salt plane); (4) fractional 2.5 via step width kS = 10. Tests: K_eff of t2–t6 with our CPU
+  screen (CPTC method) vs mad at equal bits; tile-decode cost in the exl3i A8 / slab kernels. Their −15.8 % KL vs EXL3 claim is vs
+  turboderp's fp16 EXL3 (5.26 ops / weight), unverified, and their quantizer is unreleased. No AMD kernels exist yet.
+
 ## Quantizer & calibration
 - **Statistics collection for a new model** [V4 cand. N10] · old BACKLOG:573-585, 381-388 (user 11-08). One combined H_in + Σdy² run, two-card
   pipelined micro-batches (~1.5–1.7×), real `causal_conv1d`, stop Σdy² at convergence; est. ~10–12 h for a dense 27B on two cards vs ~24 h.
