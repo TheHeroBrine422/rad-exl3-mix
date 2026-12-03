@@ -1,6 +1,6 @@
 # w250-fmt: QAD-ready format fields (which extra trainable freedom helps QAD most), Qwen3.5-0.8B screen
 
-Brief: `rad-local/workers/instr3/w250.md`. Report: `rad-local/workers/out/w250.md`. Built on `proxy2b/exp/w06-heal/` (heal.py: data, loss, student
+Brief: `rad-local/workers/instr3/w250.md`. Report: `rad-local/workers/out/w250.md`. Built on `experiments/089-frozen-code-healing/w06-heal/` (heal.py: data, loss, student
 wrapper, early stop; imported, not modified). All code here is new files; branch `exp/w250`.
 
 ## Files

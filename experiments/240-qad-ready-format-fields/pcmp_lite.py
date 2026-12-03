@@ -1,4 +1,4 @@
-"""pcmp_lite.py -- paired per-document bootstrap of two evalq-format score files (numpy only; the numbers of proxy2b/pcmp.py plus the CI of the ratio)."""
+"""pcmp_lite.py -- paired per-document bootstrap of two evalq-format score files (numpy only; the numbers of tools/proxy2b/pcmp.py plus the CI of the ratio)."""
 import json
 import numpy as np
 

@@ -9,7 +9,7 @@ stages
   requant  from the train stage: (1) input Hessian of X over 512 qad windows through the STUDENT (all other tensors quantized,
            scales as trained, X as trained): the asymmetric target of #87; (2) target T = c * X* * r (P3, scales folded) or the
            MXFP4-grid values (P5 / P6, --x-scales 0); (3) ourq.py (mad, K = --K) on that one tensor with the student Hessian
-           (--codebook heph: v3/heph235, see heph.sh). Output $OUT/TAG/q/wq/X.safetensors.
+           (--codebook heph: experiments/226-heph-vs-mad, see heph.sh). Output $OUT/TAG/q/wq/X.safetensors.
   heal     base wq with X replaced by the requantized tensor (--wqx), scales initialised from the train stage (--from; X's own r / c = 0),
            a short scales-only heal (give --max-steps 128); scored on the golden. Output as train.
   swapk    P1 control: base wq with X replaced by DIR's X (a uniform quant of another K), a full arm-0 heal (--max-steps 0), scored.
@@ -128,10 +128,10 @@ elif a.stage == "requant":
     tgt_err = float(((W - uf.W0) ** 2).sum() / (uf.W0 ** 2).sum())
     here = os.path.dirname(os.path.abspath(__file__)); card = os.environ.get("CARD", "0")
     if a.codebook == "heph":
-        # P6: the trained MXFP4 tensor re-encoded by HEPH's grid-aligned trellis (v3/heph235): the atoms z and e8m0 exponents are
+        # P6: the trained MXFP4 tensor re-encoded by HEPH's grid-aligned trellis (experiments/226-heph-vs-mad): the atoms z and e8m0 exponents are
         # the MXFP4 tensor's, K bits per weight replace the 4 atom bits; branch weight diag(H_student) / mean (paper eq. 4, 'std')
         assert a.mode == "mxfp4" and not a.x_scales
-        sys.path.insert(0, os.path.join(here, "..", "..", "..", "v3", "heph235")); import heph
+        sys.path.insert(0, os.path.join(here, "..", "226-heph-vs-mad")); import heph
         with torch.no_grad(): z_at, e_ex = L.mxfp4_parts(uf.master())
         assert torch.equal(z_at * torch.exp2(e_ex.float()).repeat_interleave(32, 1), W), "mxfp4 parts != the student's X"
         hn = (H.diagonal() / H.diagonal().mean()).cpu().numpy().astype(np.float32)

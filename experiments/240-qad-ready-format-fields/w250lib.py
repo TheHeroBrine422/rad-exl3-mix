@@ -21,7 +21,7 @@ import numpy as np, torch
 import torch.nn.functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "w06-heal"))
+sys.path.insert(0, os.path.join(HERE, "..", "089-frozen-code-healing", "w06-heal"))
 import heal                      # noqa: E402  (data, loss, Student, eval_kl, lr schedule: unchanged)
 from torch.utils.checkpoint import checkpoint  # noqa: E402,F401
 
