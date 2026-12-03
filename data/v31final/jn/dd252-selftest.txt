@@ -1,0 +1,4 @@
+indexed docs of calib.jsonl: hit fraction min 0.42 median 1.00
+indexed docs of gutenberg.jsonl: hit fraction min 1.00 median 1.00
+300-token paste in 1500 tokens: sampled 393 hits 57 (expected about 70 of ~370)
+random token ids: sampled 750 hits 0

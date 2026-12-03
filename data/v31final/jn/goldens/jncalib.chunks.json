@@ -1,0 +1,20 @@
+[
+ {
+  "k": 0,
+  "file": "xg-fin.c0.jsonl",
+  "docs": 1,
+  "tokens": 103789,
+  "max_tokens": 103789,
+  "rows": 103788,
+  "gen_rows": 103788
+ },
+ {
+  "k": 1,
+  "file": "xg-fin.c1.jsonl",
+  "docs": 348,
+  "tokens": 717515,
+  "max_tokens": 68821,
+  "rows": 717167,
+  "gen_rows": 557043
+ }
+]

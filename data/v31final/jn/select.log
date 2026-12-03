@@ -1,0 +1,188 @@
+34758 candidates from 190 sources
+ood lowres: 50/50 docs ([('hplt', 50)]); pool 576
+ood math-latex: 50/50 docs ([('arxiv_abs', 13), ('numina', 13), ('commit_file_tex', 12), ('owm', 12)]); pool 1340
+ood legal-patent: 50/50 docs ([('uk_hansard', 11), ('uspto', 11), ('usgpo', 10), ('regulations', 9), ('eurlex', 9)]); pool 1773
+ood structured: 50/50 docs ([('commit_file_svg', 3), ('commit_file_xml', 3), ('commit_file_toml', 3), ('ubuntu_irc', 3), ('commit_file_hcl', 3), ('commit_file_cmake', 3)]); pool 678
+ood rare-code: 50/50 docs ([('commit_file_haxe', 2), ('commit_file_pascal', 2), ('commit_file_racket', 2), ('commit_file_emacs-lisp', 2), ('commit_file_vhdl', 2), ('commit_file_awk', 2)]); pool 302
+ood literary: 50/50 docs ([('wikisource_ta', 4), ('wikisource_fr', 4), ('wikisource_en', 4), ('wikisource_de', 4), ('wikisource_pt', 4), ('wikisource_zh', 4)]); pool 447
+ood verylong: 5/5 docs tokens [137353, 160916, 176790, 196438, 176804] pool 52
+gap long-docs: target 207000 rows, got 213296 in 8 docs (pool left 1237)
+gap multilingual-text: target 138000 rows, got 139092 in 135 docs (pool left 2519)
+gap agent-sessions: target 103500 rows, got 105838 in 34 docs (pool left 798)
+gap multilingual-chat: target 82800 rows, got 83308 in 109 docs (pool left 1288)
+gap code-langs: target 69000 rows, got 70417 in 37 docs (pool left 523)
+gap long-chat: target 55200 rows, got 56135 in 9 docs (pool left 1582)
+gap tools-other: target 34500 rows, got 35915 in 24 docs (pool left 928)
+calib slots 350 {'web': 56, 'code': 70, 'qa': 34, 'encyclopedic': 25, 'tools': 41, 'legal': 5, 'reasoning': 11, 'agentic': 4, 'math': 20, 'long': 1, 'multilingual': 35, 'chat': 29, 'science': 7, 'books': 12}
+calib docs 349 unfilled slots {'tools': 1}
+{
+ "set": "JN-ood",
+ "docs": 305,
+ "tokens": 1322741,
+ "gen_rows": 1322436,
+ "max_tokens": 196438,
+ "categories": {
+  "legal-patent": {
+   "docs": 50,
+   "tokens": 210339,
+   "gen_rows": 210289
+  },
+  "literary": {
+   "docs": 50,
+   "tokens": 91416,
+   "gen_rows": 91366
+  },
+  "lowres": {
+   "docs": 50,
+   "tokens": 79104,
+   "gen_rows": 79054
+  },
+  "math-latex": {
+   "docs": 50,
+   "tokens": 40683,
+   "gen_rows": 40633
+  },
+  "rare-code": {
+   "docs": 50,
+   "tokens": 19371,
+   "gen_rows": 19321
+  },
+  "structured": {
+   "docs": 50,
+   "tokens": 33527,
+   "gen_rows": 33477
+  },
+  "verylong": {
+   "docs": 5,
+   "tokens": 848301,
+   "gen_rows": 848296
+  }
+ }
+}
+chunks: [(0, 5, 848301, 196438), (1, 300, 474440, 18964)]
+{
+ "set": "JN-gap",
+ "docs": 356,
+ "tokens": 1050424,
+ "gen_rows": 704001,
+ "max_tokens": 46671,
+ "categories": {
+  "agent-sessions": {
+   "docs": 34,
+   "tokens": 411292,
+   "gen_rows": 105838
+  },
+  "code-langs": {
+   "docs": 37,
+   "tokens": 70454,
+   "gen_rows": 70417
+  },
+  "long-chat": {
+   "docs": 9,
+   "tokens": 57692,
+   "gen_rows": 56135
+  },
+  "long-docs": {
+   "docs": 8,
+   "tokens": 213304,
+   "gen_rows": 213296
+  },
+  "multilingual-chat": {
+   "docs": 109,
+   "tokens": 96941,
+   "gen_rows": 83308
+  },
+  "multilingual-text": {
+   "docs": 135,
+   "tokens": 139227,
+   "gen_rows": 139092
+  },
+  "tools-other": {
+   "docs": 24,
+   "tokens": 61514,
+   "gen_rows": 35915
+  }
+ }
+}
+chunks: [(0, 356, 1050424, 46671)]
+{
+ "set": "JN-calib",
+ "docs": 349,
+ "tokens": 821304,
+ "gen_rows": 660831,
+ "max_tokens": 103789,
+ "categories": {
+  "agentic": {
+   "docs": 4,
+   "tokens": 174628,
+   "gen_rows": 52931
+  },
+  "books": {
+   "docs": 12,
+   "tokens": 35015,
+   "gen_rows": 35003
+  },
+  "chat": {
+   "docs": 29,
+   "tokens": 53850,
+   "gen_rows": 41472
+  },
+  "code": {
+   "docs": 70,
+   "tokens": 68112,
+   "gen_rows": 68042
+  },
+  "encyclopedic": {
+   "docs": 25,
+   "tokens": 22654,
+   "gen_rows": 22629
+  },
+  "legal": {
+   "docs": 5,
+   "tokens": 15388,
+   "gen_rows": 15383
+  },
+  "long": {
+   "docs": 1,
+   "tokens": 103789,
+   "gen_rows": 103788
+  },
+  "math": {
+   "docs": 20,
+   "tokens": 29623,
+   "gen_rows": 29603
+  },
+  "multilingual": {
+   "docs": 35,
+   "tokens": 36245,
+   "gen_rows": 36210
+  },
+  "qa": {
+   "docs": 34,
+   "tokens": 22030,
+   "gen_rows": 21996
+  },
+  "reasoning": {
+   "docs": 11,
+   "tokens": 76372,
+   "gen_rows": 75020
+  },
+  "science": {
+   "docs": 7,
+   "tokens": 61877,
+   "gen_rows": 61870
+  },
+  "tools": {
+   "docs": 40,
+   "tokens": 44376,
+   "gen_rows": 19595
+  },
+  "web": {
+   "docs": 56,
+   "tokens": 77345,
+   "gen_rows": 77289
+  }
+ }
+}
+chunks: [(0, 1, 103789, 103789), (1, 348, 717515, 68821)]
+rejections: {'dup-commit': 15, 'dup-regulations': 2, 'dup-eurlex': 1, 'dup-wikisource': 1, 'dup-loc': 1, 'dup-nemo': 2, 'dup-aya': 3, 'dup-ghcode': 3, 'dup-wikiteam': 2} (99s)

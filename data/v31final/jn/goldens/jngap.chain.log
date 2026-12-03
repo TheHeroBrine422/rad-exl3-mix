@@ -1,0 +1,7 @@
+12-02 5:46 PM CST chain232 start (pid 2034096); chunks [(0, 356, 1050424, 46671)]
+12-02 5:46 PM CST lane A TP2: card locks [0, 1] held
+12-02 5:46 PM CST lane A TP2: recording chunk 0 (356 docs, 1050424 tokens, max 46671, TP2, max-model-len 46848, seqs 1)
+12-02 6:03 PM CST lane A TP2: record chunk 0 rc 0 ok True in 16.1 min (1085 tok/s)
+12-02 6:03 PM CST merge232 rc 0: merged xg-fin: 356 docs, 1050068 rows, 1050424 tokens from 1 chunks -> /data/q27/queue/slices/golden-jngap
+12-02 6:03 PM CST check232 rc 0: check232: docs 356 rows 1050068 gen rows 704001 tokens 1050424 top-512 mass mean 0.9964 nll mean 3.4155: OK
+12-02 6:03 PM CST chain232 done
