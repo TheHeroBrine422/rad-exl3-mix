@@ -1,0 +1,109 @@
+diff --git a/plugin/exl3i/exl3i_rate.hip.h b/plugin/exl3i/exl3i_rate.hip.h
+index fb5527d..7ffaef2 100644
+--- a/plugin/exl3i/exl3i_rate.hip.h
++++ b/plugin/exl3i/exl3i_rate.hip.h
+@@ -188,6 +188,17 @@ static __device__ __forceinline__ unsigned exl3i_iqrh_hash(unsigned s) {
+   return h & 0x3F3F3F3Fu;
+ }
+ 
++// One state's hash from a word whose LOW 16 bits are the state (the bits above are ignored): hash_pair's two ops for one
++// state -- v_pk_mul_lo_u16 with op_sel_hi [0, 1] puts lo16(x 0x83DC) in the high half from x's low half alone, and
++// v_mad_u32_u16 reads x's low half -- so a state needs no 16-bit extraction or pair packing: a shift of the stream
++// word down to it. The same hash as hash_pair's, bit for bit.
++static __device__ __forceinline__ unsigned exl3i_hash1(unsigned x) {
++  unsigned pa, h;
++  asm("v_pk_mul_lo_u16 %0, %1, %2 op_sel_hi:[0,1]" : "=v"(pa) : "v"(x), "s"(0x83DC0000u));
++  asm("v_mad_u32_u16 %0, %1, %2, %3" : "=v"(h) : "v"(x), "s"(0xD12Du), "v"(pa));
++  return h;
++}
++
+ // Four states -> their hashes (mul1's packed pairs, or IQR's one a state).
+ static __device__ __forceinline__ void exl3i_hash4(const unsigned (&st)[4], unsigned (&h)[4]) {
+   if constexpr (EXL3I_BENCH_IQRH) {
+@@ -217,13 +228,21 @@ static __device__ __forceinline__ void exl3i_hash_run(const unsigned (&w)[NW], u
+     const unsigned hi = NW == 3 ? __builtin_amdgcn_alignbit(w[0], w[1], s) : (w[0] >> s);
+     mid = __builtin_amdgcn_alignbit(hi, lo, 16);   // bits 16..47 above e3 - 48
+   }
+-  unsigned st[4];
++  if constexpr (EXL3I_BENCH_IQRH) {
++    unsigned st[4];
++#pragma unroll
++    for (int i = 0; i < 4; i++) {
++      const int off = (3 - i) * BITS;   // state i ends off bits below e3
++      st[i] = off + 16 <= 32 ? __builtin_amdgcn_ubfe(lo, off, 16) : __builtin_amdgcn_ubfe(mid, off - 16, 16);
++    }
++    exl3i_hash4(st, h);
++  } else {
+ #pragma unroll
+-  for (int i = 0; i < 4; i++) {
+-    const int off = (3 - i) * BITS;   // state i ends off bits below e3
+-    st[i] = off + 16 <= 32 ? __builtin_amdgcn_ubfe(lo, off, 16) : __builtin_amdgcn_ubfe(mid, off - 16, 16);
++    for (int i = 0; i < 4; i++) {   // exl3i_hash1 on the stream shifted down to state i (no extraction)
++      const int off = (3 - i) * BITS;
++      h[i] = exl3i_hash1(off + 16 <= 32 ? lo >> off : mid >> (off - 16));
++    }
+   }
+-  exl3i_hash4(st, h);
+ }
+ 
+ // Two states (s0 low, s1 high) -> their fp16 pair (the fractional rates' per-state form).
+@@ -378,10 +397,31 @@ struct RateFrac {
+   }
+   template <bool Q = false>
+   __device__ __forceinline__ void run(const unsigned (&w)[NW], int r, unsigned& p01, unsigned& p23) const {
+-    unsigned st[4];
+-    states(w, r, st);
+-    p01 = exl3i_value_pair<CB, Q>(st[0], st[1]);
+-    p23 = exl3i_value_pair<CB, Q>(st[2], st[3]);
++    unsigned h[4];
++    hashes(w, r, h);
++    p01 = exl3i_fin16x<CB, Q>(h[0], h[1]);
++    p23 = exl3i_fin16x<CB, Q>(h[2], h[3]);
++  }
++  // The run's four hashes: exl3i_hash1 on the stream word shifted down to each state (the salt XORed in at sub-1), no
++  // 16-bit extraction or packing; the same hashes as states() + exl3i_hash4.
++  __device__ __forceinline__ void hashes(const unsigned (&w)[NW], int r, unsigned (&h)[4]) const {
++    if constexpr (EXL3I_BENCH_IQRH) {
++      unsigned st[4];
++      states(w, r, st);
++      exl3i_hash4(st, h);
++      return;
++    }
++    const unsigned lo = __builtin_amdgcn_alignbit(w[NW - 2], w[NW - 1], shift[r]);
++    [[maybe_unused]] unsigned mid = 0;
++    if constexpr (MODE == 2) mid = __builtin_amdgcn_alignbit(__builtin_amdgcn_alignbit(w[0], w[1], shift[r]), lo, 16);
++#pragma unroll
++    for (int i = 0; i < 4; i++) {
++      unsigned x;
++      if constexpr (MODE == 2) x = off[r][i] <= 16u ? lo >> off[r][i] : mid >> (off[r][i] - 16u);
++      else x = lo >> off[r][i];
++      if constexpr (MODE == 1) x ^= xr[r][i];
++      h[i] = exl3i_hash1(x);
++    }
+   }
+   // The run's four states.
+   __device__ __forceinline__ void states(const unsigned (&w)[NW], int r, unsigned (&st)[4]) const {
+@@ -416,9 +456,8 @@ struct RateFrac {
+       unsigned p[4];
+ #pragma unroll
+       for (int r = 0; r < 2; r++) {
+-        unsigned st[4], h[4];
+-        states(w[r], r, st);
+-        exl3i_hash4(st, h);
++        unsigned h[4];
++        hashes(w[r], r, h);
+         p[r] = exl3i_fin8<CB>(h[0], h[1]);
+         p[2 + r] = exl3i_fin8<CB>(h[2], h[3]);
+       }
+@@ -433,9 +472,8 @@ struct RateFrac {
+       unsigned p[4];
+ #pragma unroll
+       for (int r = 0; r < 2; r++) {
+-        unsigned st[4], h[4];
+-        states(w[r], r, st);
+-        exl3i_hash4(st, h);
++        unsigned h[4];
++        hashes(w[r], r, h);
+         p[r] = exl3i_i4n(h[0], h[1]);
+         p[2 + r] = exl3i_i4n(h[2], h[3]);
+       }
