@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **255**.
+Next free number: **256**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -360,3 +360,4 @@ Next free number: **255**.
 | 252 | bench375 data (data/bench375) | kernels | none | running / open | 11-2x | — | data/bench375/ | [data/bench375](../../data/bench375/) |
 | 253 | w259 free-then-requant additivity on the 0.8B, fresh golden + early-stop slice (box2 cards 0–1) | QAD / format | none | running / open | 12-03 | — | branch exp/w259; brief instr3/w259.md | — |
 | 254 | w260 K_eff of FITQ V = 4 codes vs L (exact Viterbi + beam) vs mad, CPU colo | format | none | running / open | 12-03 | — | branch exp/w260, cptc/fitq/ | — |
+| 255 | Repo + /workspace reorganization (w257 map, w258 branch, lead merge 12-03 evening) | infra | none | done 12-03: path-only (rxq stamp 635bac026792784c unchanged, compileall clean); snapshot data kept out of git; 60+ dead worktrees / clones removed (branches kept) | 12-03 | 12-03 | docs/MOVES-2026-12.tsv, docs/experiments/PATHS.md | — |
