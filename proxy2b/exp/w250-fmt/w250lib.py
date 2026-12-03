@@ -158,7 +158,7 @@ def _fwd2(self, x):
     y = F.linear(x, ex.weight(W) if ex is not None else W)
     if ex is not None:
         p = ex.params
-        if "A" in p: y = y + (F.linear(F.linear(x, p["B"].to(wd)), p["A"].to(wd)).to(t) * (ex.sig / math.sqrt(ex.rank))).to(wd)
+        if "A" in p: y = y + (F.linear(F.linear(x.to(t), p["B"]), p["A"]) * (ex.sig / math.sqrt(ex.rank))).to(wd)   # fp32: the bf16 N = 16 GEMM faulted the GPU once
         if "z" in p: y = y + (x.to(t).sum(-1, keepdim=True) * (ex.sig * p["z"])).to(wd)
     if self._hc is not None: y = (y.to(t) * self._hc.exp()).to(wd)
     if ex is not None and "beta" in ex.params: y = y + (ex.ystd * ex.params["beta"]).to(wd)
