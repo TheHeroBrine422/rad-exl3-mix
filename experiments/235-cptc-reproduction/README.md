@@ -1,7 +1,7 @@
 # experiments/235-cptc-reproduction/ — CPTC CPU reference (arXiv 2611.22019)
 
 Reference implementation + verification of Computed Permutation Trellis Coding (Balın, Amazon
-Annapurna Labs, 2026-11-17) for the CPTC workstream (local/TODO.md, C1–C4). Workstream decision:
+Annapurna Labs, 2026-11-17) for the CPTC workstream (/workspace/rad-local/TODO.md, C1–C4). Workstream decision:
 user 2026-11-19 — "get this working if it's real before working on dsv4.1f" (sequential, not
 parallel with DS4.1).
 

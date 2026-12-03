@@ -1,6 +1,6 @@
 # w108 · #142 · qtf2 sub-1 speed: fuse the 0-bit steps (KA = 0)
 
-Worker w108, task `local/workers/instr3/w108.md` (user go 11-11). **Rule written 2026-11-11 ~8:55 AM CST (14:55 UTC),
+Worker w108, task `/workspace/rad-local/workers/instr3/w108.md` (user go 11-11). **Rule written 2026-11-11 ~8:55 AM CST (14:55 UTC),
 committed alone before any measurement of this experiment** (nothing built or timed yet). Not edited after data;
 amendments get a date and go below the rule they change. Nothing here edits shared code in place: the kernel change is
 delivered as a patch to `tools/e3/exl3frac2/qtf2.cuh` (+ checks) under `tools/e3/exl3frac2/sub1fuse/`, the lead merges.

@@ -1,7 +1,7 @@
 #!/bin/bash
 # headrun2.sh -- the row-slab LM head test, redone (headrun.sh's whole-model scores were invalid: the qwen35_exl3
 # plugin's bf16-head fallback wrote bf16 bytes into the f32 logits buffer; and its design had in-sample and floor
-# issues, local/mine/merged-2026-10-31.md A2). After gate2c.sh (card 0):
+# issues, /workspace/rad-local/mine/merged-2026-10-31.md A2). After gate2c.sh (card 0):
 #  1. vocab permutation from the qad pool's Fisher only (HS_TRAIN=qad): the judging data (calib-A head dump, golden-ml)
 #     come from the fit pool and are out of sample
 #  2. lm_head quantized at K2..K7 in that row order (card 0, ram.lock exclusive, ~5 min each)

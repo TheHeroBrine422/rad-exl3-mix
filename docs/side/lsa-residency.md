@@ -158,7 +158,7 @@ there either; our `qwen35_exl3` plugin likewise (V3). TP > 1 is refused under `-
 
 ## What only a card can tell (device plan, for the lead to schedule)
 
-`local/workers/w65/device-run.sh` (not run): build libr4d + the server into `/root/dev-home` from
+`/workspace/rad-local/workers/w65/device-run.sh` (not run): build libr4d + the server into `/root/dev-home` from
 `/data/lsa/res`, then on card 0 under `/root/card0.lock` (+ `/root/ram.lock` shared), ≤ 10 min a hold:
 
 1. `r4d_selftest --case qsa_page_u8` and the existing `lsa_device_test` on the merged tree.

@@ -1,6 +1,6 @@
 # w90-a4heal · healing-pilot prerequisites (merge 11-08 A4 items 2–3): top-512 teacher loss, data starvation (0.8B, 4070)
 
-Worker w90, 2026-11-08 (lead note `local/workers/notes/w90.md`: "4070 after #89-06c, rules written before data").
+Worker w90, 2026-11-08 (lead note `/workspace/rad-local/workers/notes/w90.md`: "4070 after #89-06c, rules written before data").
 Runs after #89-06c (`../w79-heal45/`) on the 4070 and is reported with it. Code `heal90.py`, `run90.sh`, `readout90.py`;
 outputs `/data/yb/w90/` on the 4070.
 

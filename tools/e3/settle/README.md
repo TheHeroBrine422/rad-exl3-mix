@@ -122,7 +122,7 @@ Runtime cost: none (codes only; 2–3× quant time on the card).
   simulation + 15%, ffn_down runs ~20% over the model): item 1 ~6:00 AM CST, item 2 ~7:10 AM, item 3 ~7:45 AM,
   1b ~9:30 AM, 1c ~11:15 AM. Items finish in that order on both boxes (each box runs its list in priority order;
   ffn_down jobs set the tail of each item).
-- Watchdog rules: `local/watch.conf` (`settle1` / `settle2`).
+- Watchdog rules: `/workspace/rad-local/watch.conf` (`settle1` / `settle2`).
 
 ## Results
 

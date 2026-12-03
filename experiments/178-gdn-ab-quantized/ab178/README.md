@@ -1,6 +1,6 @@
 # #178 — GDN in_proj_a / in_proj_b quantized (A2) + container census before scoring (B2) — w142, 2026-11-13
 
-Source: `local/mine/merged-q-20261113-0740.md` items A2 and B2; lead notes 11-13 (IQ8R form first, radiance 2.0's stock
+Source: `/workspace/rad-local/mine/merged-q-20261113-0740.md` items A2 and B2; lead notes 11-13 (IQ8R form first, radiance 2.0's stock
 INT8 G128 FWHT128 tensor, trellis arm required). Rule: `RULES-178.md` (committed 9d59b5a before any arm ran).
 Results: `data/ab178/` (README there).
 

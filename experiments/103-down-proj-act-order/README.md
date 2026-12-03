@@ -1,6 +1,6 @@
 # #103 · down_proj block act order through a folded gate/up permutation (review 2026-11-05 idea 8), CPU proxy
 
-Worker w38, colo. Source: `local/mine/review-2026-11-05-ideas.md` idea 8. Changes down's codes, so it must be decided
+Worker w38, colo. Source: `/workspace/rad-local/mine/review-2026-11-05-ideas.md` idea 8. Changes down's codes, so it must be decided
 before the 27B ladder. **Runtime cost: none** (the permutation is folded into gate/up's stored row order and down's
 column order; same format and kernels).
 

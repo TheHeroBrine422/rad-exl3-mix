@@ -82,7 +82,7 @@ r_i = KLD(arm_i) / KLD(control_i) for i = base, s1, and g = √(r_base · r_s1).
 **Stage** the code (from the VM; recopy if any of these files change):
 
 ```
-cd /workspace/rad-exl3-mix; I=local/bin/ssh-gpubox.sh R=/workspace/rad-exl3-mix
+cd /workspace/rad-exl3-mix; I=/workspace/rad-local/bin/ssh-gpubox.sh R=/workspace/rad-exl3-mix
 $I 'mkdir -p /data/asym27/code' < /dev/null
 tar -cf - -C $R/experiments/105-writers-asym-27b/yaqa-asym27 deq.py sibmom27.py asym27.sh verdict.py -C $R/experiments/087-sibling-sequential-hessians/sib27 levelargs.py assemble.py cmpmom.py \
   -C $R/experiments/088-activation-denoising mkdenoise.py | $I 'tar -C /data/asym27/code -xf -'

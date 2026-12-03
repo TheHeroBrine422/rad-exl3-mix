@@ -19,7 +19,7 @@ frozen candidates `candidates173.json`, 50554a8, before any T / P / S run). Resu
 Data: `data/refit/w133/` (ds-S0 / ds-P datasets, fits and predictions per split, reports, picks/).
 
 ```
-R=local/workers/w131/run
+R=/workspace/rad-local/workers/w131/run
 python3 ds133.py OUT.json.gz --state $R/drv/state.jsonl --assign $R/drv/assign --registry $R/registry.json --menu $R/menu129h.json \
     --prior $R/fit129h2.obs.jsonl --w129 data/refit/w129 [--until 'MM-DD HH:MM:SS'] [--a8-slices s171c,..]
 python3 ev133.py fit DS candidates173.json M1 CUT OUTDIR                 # (colo; MENU=... for the menu path there)
@@ -29,7 +29,7 @@ python3 sol133.py OUT.json DS candidates173.json FITDIR CUT M0,M1 --state .. --a
 ```
 Final re-solve (colo; MENU = the ds's own menu129h for decoding its option indices):
 ```
-python3 fin133.py menu menu133e.json menu133full.json --emb-menu local/workers/w135/menu174.json
+python3 fin133.py menu menu133e.json menu133full.json --emb-menu /workspace/rad-local/workers/w135/menu174.json
 python3 fin133.py fit fit-M1-full.json menu133e.json candidates173.json M1 --ds ds-P.json.gz --obs cal174.obs.jsonl
 python3 fin133.py solve OUT.json menu133e.json candidates173.json M1 fit-M1-full.json --ds ds-P.json.gz --obs cal174.obs.jsonl \
     --sizes 1.5,1.75,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7 --state drv/state.jsonl --assign drv/assign --init run/init --min-k 1.25 --save-dir picksT --tag pickT133

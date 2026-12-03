@@ -67,7 +67,7 @@ Let r_i = KLD(arm_i) / KLD(control_i) for i = bn4, bn4s1, and g = √(r_bn4 · r
 **Stage** the code from the VM: a private tree under `/data/cdhout27/code`. Nothing live is touched.
 
 ```
-cd /workspace/rad-exl3-mix; I=local/bin/ssh-gpubox.sh; D=$(mktemp -d); mkdir -p $D/v3/e3 $D/store
+cd /workspace/rad-exl3-mix; I=/workspace/rad-local/bin/ssh-gpubox.sh; D=$(mktemp -d); mkdir -p $D/v3/e3 $D/store
 cp -r pipeline $D/ && cp -r tools/e3/exl3frac2 tools/e3/exl3frac tools/e3/exl3cb $D/v3/e3/ && cp tools/store/census.py $D/store/
 find $D -name __pycache__ -prune -exec rm -rf {} +
 tar -C $D -cf - . | $I 'mkdir -p /data/cdhout27/code && tar -C /data/cdhout27/code -xf -' && rm -rf $D

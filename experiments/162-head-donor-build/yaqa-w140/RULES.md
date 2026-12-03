@@ -1,7 +1,7 @@
 # w140 rules: extra R16 head donors at the top (mul1 K6 / 6.5 / 7.5 / 8), price-table rows, i8 vs mul1, plugin + decode
 
 Written 2026-11-13 ~10:35 AM CST, before any quant, score, pack or timing of this work. Committed alone before launch.
-Task: `local/workers/instr3/w140.md` (#162-02). Parent: `experiments/162-head-donor-build/yaqa-w122/RULES.md` (#162); nothing there is changed.
+Task: `/workspace/rad-local/workers/instr3/w140.md` (#162-02). Parent: `experiments/162-head-donor-build/yaqa-w122/RULES.md` (#162); nothing there is changed.
 Machine: ds8 only (`/data/q27/heads/`, locks `/data/q27/locks/card<N>.lock`, `ram.lock`, `conv.lock`).
 
 ## Build (no decision; w122's recipe, scripts unchanged)
@@ -42,7 +42,7 @@ rate=K rows=r16`), `home-pack`, `--no-error`; packs `i6, m6, i6.5, m6.5, m7.5, m
 **Runtime class:** price rows: none (same format). mul1 vs i8 head: **decode** (codebook ALU in the head GEMV; prefill
 head GEMM measured only if the decode result is mixed); measured above.
 
-## Amendment 1 (2026-11-13 12:15 PM CST, lead note 11:00 AM in `local/workers/notes/w140.md`; before any of its data)
+## Amendment 1 (2026-11-13 12:15 PM CST, lead note 11:00 AM in `/workspace/rad-local/workers/notes/w140.md`; before any of its data)
 
 Extends the build, no decision changes. Results above are final (dc7b222).
 - **More donors**, same recipe and scripts (`run122.sh worker` on a shared queue, every ds8 card, card locks), in this

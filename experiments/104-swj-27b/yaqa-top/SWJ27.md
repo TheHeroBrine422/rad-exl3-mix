@@ -70,7 +70,7 @@ From the VM, copy the code (repo layout) to the scratch path the driver expects:
 ```
 cd /workspace/rad-exl3-mix
 tar -cf - experiments/104-swj-27b/yaqa-swj27/*.py experiments/104-swj-27b/yaqa-swj27/*.sh tools/proxy2b/common.py experiments/085-fixed-code-scale-refits/fsutil.py \
-  volunteer/checker/exl3dec.py corpora/pickers/calib_slice.py | local/bin/ssh-gpubox.sh 'mkdir -p /data/q27/w36/code && tar -C /data/q27/w36/code -xf -'
+  volunteer/checker/exl3dec.py corpora/pickers/calib_slice.py | /workspace/rad-local/bin/ssh-gpubox.sh 'mkdir -p /data/q27/w36/code && tar -C /data/q27/w36/code -xf -'
 ```
 
 On gpubox:

@@ -1,6 +1,6 @@
 # blockx · review ideas 7 and 5: per-block A8 exceptions for A4, and the decode-plane arithmetic (w42, 2026-11-06)
 
-Source: `local/mine/review-2026-11-05-ideas.md` ideas 5 and 7; feeds #46-03 (`README.md`). CPU only: colo, 6
+Source: `/workspace/rad-local/mine/review-2026-11-05-ideas.md` ideas 5 and 7; feeds #46-03 (`README.md`). CPU only: colo, 6
 single-thread jobs at nice 10, 12:50–12:58 AM CST (~0.8 CPU-h). Scripts in `blockx/`, data in `blockx/data/`.
 **Runtime:** both are about **prefill** (`gemm_us`) only. Idea 7 would add A8 work inside A4 GEMMs; idea 5 changes the
 decode plane's format. Neither changes decode (GEMV).
@@ -79,7 +79,7 @@ exceptions buy 9% for 1.5–4.5%: no better per unit time than the knapsack's ex
 ## 2 · Idea 5: decode-plane bandwidth (`blockx/planes.py`, output `blockx/data/planes.out`)
 
 **Inputs.** w34's card runs (mul1i4 K2 / K3, M 2048 with each pass timed alone; the M 16–4096 sweep for M 512),
-`local/workers/instr3/w34-results/`.
+`/workspace/rad-local/workers/instr3/w34-results/`.
 
 **Plane bytes per step** (MB; independent of M). The trellis read is W·K/8 on top.
 

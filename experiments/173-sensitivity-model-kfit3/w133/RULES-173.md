@@ -1,7 +1,7 @@
 # #173 rules (w133): does a better sensitivity model on the existing measurements beat kfit3?
 
 Written 2026-11-13 ~08:55 AM CST, before any candidate model is fitted or scored, and committed alone. Data: the
-live V3 search (#171, `local/workers/w131/run/drv/state.jsonl` + `assign/`, registry, menu129h) and w129's
+live V3 search (#171, `/workspace/rad-local/workers/w131/run/drv/state.jsonl` + `assign/`, registry, menu129h) and w129's
 calibration rows (fit129 = the driver's prior_obs, s129 held-out swaps). The ver3 monitor reads are **verify data**:
 not a fit row, and not used for any selection here. They appear at most as a report-only column. CPU only, colo.
 

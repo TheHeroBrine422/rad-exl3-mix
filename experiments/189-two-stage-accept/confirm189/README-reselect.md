@@ -13,14 +13,14 @@ The design choices the rule leaves open are listed in the header of `driver-rese
 | `step_events.py` | runs `Driver.step()` of a tree on a copy of a live run (no results, no fits, queue to a temp file): the step-path identity check and the dry run (`--conf-set`, `--role`) |
 | `tests-reselect.txt` | the run on a fresh `git archive HEAD` + patch: 12/12, test_confirm189 15/15, pool188 13/13, test_picks 18/18; plus the mutation check |
 
-Candidate config: `local/workers/w168/driver-189-02.candidate.json` (= the live `driver.json` of 11-14 9:47 PM CST with
-`confirm.pairs` = a/b, c/d, `reselect` added, `about` extended). Dry run: `local/workers/w168/dry/`.
+Candidate config: `/workspace/rad-local/workers/w168/driver-189-02.candidate.json` (= the live `driver.json` of 11-14 9:47 PM CST with
+`confirm.pairs` = a/b, c/d, `reselect` added, `about` extended). Dry run: `/workspace/rad-local/workers/w168/dry/`.
 
 ## Run the tests
 
 ```
 cd /workspace/rad-exl3-mix            # after git apply -p1 experiments/189-two-stage-accept/confirm189/driver-reselect.patch
-python3 -I experiments/189-two-stage-accept/confirm189/test_reselect189.py     # 12 / 12, ~35 s (identity: RXM_RS_SNAP, default local/workers/w168/snap2)
+python3 -I experiments/189-two-stage-accept/confirm189/test_reselect189.py     # 12 / 12, ~35 s (identity: RXM_RS_SNAP, default /workspace/rad-local/workers/w168/snap2)
 python3 -I experiments/189-two-stage-accept/confirm189/test_confirm189.py      # 15 / 15
 python3 -I experiments/188-elite-pool/pool188/test_pool188.py            # 13 / 13
 python3 -I tools/search/v3/test_picks.py                      # 18 / 18
@@ -32,13 +32,13 @@ The identity tests compare `git archive HEAD` (or `RXM_POOL_BASE`) with the work
 
 1. **Code** (VM): `git apply --check -p1 experiments/189-two-stage-accept/confirm189/driver-reselect.patch && git apply -p1 experiments/189-two-stage-accept/confirm189/driver-reselect.patch`,
    the four test files above, then commit `tools/search/v3/driver.py tools/search/v3/slices.py tools/search/convplot4.py` (+ the confirm189 files).
-   The plot loop (`local/plots/convplot183-loop.sh`) runs the repo's convplot4, so it picks up the level reset by itself.
+   The plot loop (`/workspace/rad-local/plots/convplot183-loop.sh`) runs the repo's convplot4, so it picks up the level reset by itself.
 2. **Stop the driver** (`touch run/drv/STOP`) and **wait until its PID is gone** (`pgrep -f 'tools/search/v3/driver.py'`; kill it if a fit
    blocks it for > 60 s, the 9:30 PM lesson), then `rm run/drv/STOP`.
    Back up: `mkdir -p run/pre189-02 && cp -a run/driver.json run/registry.json run/pre189-02/`.
 3. **Registry** (driver stopped): `python3 -I tools/search/v3/slices.py role run/registry.json s186e reselect`; check with
    `slices.py show run/registry.json`: `s186e staged reselect`, `s186f staged confirm`, s186e decisions `{}`.
-4. **Config**: `cp local/workers/w168/driver-189-02.candidate.json run/driver.json`. It differs from `run/pre189-02/driver.json` only
+4. **Config**: `cp /workspace/rad-local/workers/w168/driver-189-02.candidate.json run/driver.json`. It differs from `run/pre189-02/driver.json` only
    in `about`, `confirm.pairs` (e/f dropped) and `reselect`; if the live config changed since 9:47 PM, make those three edits by hand.
 5. **Start** with the same command. It refuses (`CONF reselect: registry not ready`) if step 3 was missed.
 6. **Check** `drv/driver.log`:

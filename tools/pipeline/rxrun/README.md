@@ -87,6 +87,6 @@ counts as ours since 11-12), the V2 reference containers; (4) copy the host conf
 (5) on the VM: `setsid nohup python -m rxrun.multi local/.../multi-coord.json --follow > multi.out 2>&1 &`
 (`--status`, `touch ROOT/HOLD`). If box2's ssh is refused on its forwarded port the forward is down: the coordinator keeps
 gpubox going and retries box2 every `reconnect_s`; the user restores the forward (AGENTS.md "box2").
-ds8 (w121, 11-12): staged at a84ed23 with `/data/q27/multi/{run,host}.json` (rollout steps 1, 2, 4 done there; tree stamp 8557ed25d9bdc6a6; step 3: `tools/radmix` + V2 3.00 only, no search-slice goldens yet); `local/notes/ds8.md`.
+ds8 (w121, 11-12): staged at a84ed23 with `/data/q27/multi/{run,host}.json` (rollout steps 1, 2, 4 done there; tree stamp 8557ed25d9bdc6a6; step 3: `tools/radmix` + V2 3.00 only, no search-slice goldens yet); `/workspace/rad-local/notes/ds8.md`.
 Not built: moving level dirs between hosts (an eval whose levels are split stays BLOCKED until someone copies them);
 a 9070 XT host (needs its own `max_job_vram` limits; the unit-level split works as is).

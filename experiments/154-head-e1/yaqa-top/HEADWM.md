@@ -17,7 +17,7 @@ golden-search27 (search pool, 103 docs), paired per document.
 State at the time: v4 and h4-u5 scored on golden-search27 (11-08 11:14 / 11:33 UTC). The h4-s5-3 score was stopped at
 18:37 UTC before it wrote rows. Nothing has been scored on golden-search27b for any head arm.
 - **Plans:** `ourq --save-wq`'s head `rowerr.npz` was broken (err ≈ ref, LOG 11-08 12:50 PM CST #34-02), so headwm's
-  plans were not error-driven. The plans are rebuilt from the corrected rowerr (`local/workers/w90/rowerr90.py`:
+  plans were not error-driven. The plans are rebuilt from the corrected rowerr (`/workspace/rad-local/workers/w90/rowerr90.py`:
   saved wq + bf16 head + calib H; sum err / ref = the logged proxy within 0.13%). The broken files and the old
   s5-3 mix move to `/data/headslab3/broken-rowerr-1108/`.
 - **Slice:** golden-search27 was retired for decisions (overfit audit, 11-08 6:35 AM CST). **Every arm is scored on

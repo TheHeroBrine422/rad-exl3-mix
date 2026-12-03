@@ -1,6 +1,6 @@
 # #102 · Chained tail-biting: one trellis ring per n row tiles (review 2026-11-05 idea 1), CPU proxy
 
-Worker w38, colo. Source: `local/mine/review-2026-11-05-ideas.md` idea 1. Changes the codes, so it must be decided
+Worker w38, colo. Source: `/workspace/rad-local/mine/review-2026-11-05-ideas.md` idea 1. Changes the codes, so it must be decided
 before the 27B ladder. **Runtime cost:** decode / prefill only if adopted (one extra neighbour-word read per tile,
 see "Format and kernels"); the proxy itself is quantizer-side.
 

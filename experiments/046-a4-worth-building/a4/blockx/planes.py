@@ -3,7 +3,7 @@
 
 Inputs (w34's card runs, gfx1201 card 0, 250 W, plugin flags; mul1i4 weights): W34DIR/full-k2-2048.txt and
 full-k3-2048.txt (every path and pass alone at M 2048), full-k2-sweep.csv (f16 / a8x / a4x totals per M).
-Default W34DIR: local/workers/instr3/w34-results.
+Default W34DIR: /workspace/rad-local/workers/instr3/w34-results.
 
 Model (estimates; what is measured is said so):
 - Bytes a step: trellis read W*K/8, plane write W*{2, 1, 0.5} (f16 / int8 / packed int4), the GEMM's plane read >= once.

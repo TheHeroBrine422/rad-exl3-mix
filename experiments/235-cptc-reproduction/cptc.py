@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cptc.py -- CPTC (Computed Permutation Trellis Coding, arXiv 2611.22019) CPU reference.
 
-Reference implementation for the C1/C2 verification workstream (local/TODO.md). The tail-biting
+Reference implementation for the C1/C2 verification workstream (/workspace/rad-local/TODO.md). The tail-biting
 bitshift-trellis Viterbi is the workspace's EXL3 encoder (tools/e3/viterbi.c, `viterbi_tiles_tb*`):
 CPTC's forward 16-bit window q_t = [low K: code_t | high 16-K: first 16-K stream bits AFTER code_t]
 is bit-identical to the EXL3 state-after-shift of the REVERSED value sequence (low K: code | high

@@ -12,7 +12,7 @@ Experiment: `docs/experiments/LOG.md` #189. **Nothing is applied to the live run
 | `test_confirm189.py` | 15 tests: tentative → confirm → accept / reject (K=3 and K=1), pool join confirmed as `join`, incumbent changed mid-confirmation (rule 3, cached), rotation mid-confirmation (retag = same model, K=3 waits for the rescore), restart mid-confirmation, failed confirm eval, paused size untouched, go-live keep / revert / same + one-shot, go-live restart, rotation skips confirm slices (+ refusal without roles, `slices.py role`, draw), convplot4 chains the stage-2 log r, and identity with CONF confirm absent on the #183 replay and on a copy of the live K=3 state |
 | `tests.txt` | the run on a fresh `git archive HEAD` + patch: 15/15, pool188 13/13, test_picks 18/18 |
 
-Candidate config: `local/workers/w167/driver-189.candidate.json` (= the live `driver.json` of 11-14 9:20 PM CST + `confirm` + `about`).
+Candidate config: `/workspace/rad-local/workers/w167/driver-189.candidate.json` (= the live `driver.json` of 11-14 9:20 PM CST + `confirm` + `about`).
 
 ## Run the tests
 
@@ -36,7 +36,7 @@ Run them before the commit, or set `RXM_POOL_BASE` to an archive of `5f4225e7`.
    (status stays `staged`; only `role` is added). The next search slice is s186c: set `"status": "ready"` on **s186c only**
    when you want the next rotation (s186a was at 187 of 200 decisions at 9:23 PM CST; without a ready slice the driver logs
    "rotation due but no ready slice" and stays on s186a). Tentatives from s186a confirm on s186b even after the rotation.
-4. **Config**: `cp local/workers/w167/driver-189.candidate.json run/driver.json`. Re-check: differs from `run/pre189/driver.json`
+4. **Config**: `cp /workspace/rad-local/workers/w167/driver-189.candidate.json run/driver.json`. Re-check: differs from `run/pre189/driver.json`
    in `confirm` and `about` only (if you edited the live config since 9:20 PM CST, add the `confirm` key to your file instead).
 5. **Start** with the same command (`python3 tools/search/v3/driver.py <run>/driver.json` from the repo). It refuses to start
    (`CONF confirm: registry not ready`) if step 3 was missed.

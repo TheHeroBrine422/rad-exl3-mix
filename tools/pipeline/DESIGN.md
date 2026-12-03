@@ -201,7 +201,7 @@ keys; `--planes svh` restricts what may differ inside it) or whose arm is identi
 **Contract with rad-quant-at-home** (coordinate by files; w47 owns that repo): its `quant_layer` job type runs
 `ourq.py --layers L-L` and requires `rowerr.npz`; an `rxq.quant` job type would run `python -m rxq job SPEC -o OUT`
 (per tensor, `--save-wq` for the rowerr claim) and accept `t-<key>.safetensors` + `log.jsonl` + `job.json`. Proposed
-in `local/workers/w52/rqah-jobtype.md` (rad-exl3-mix), not edited into that repo.
+in `/workspace/rad-local/workers/w52/rqah-jobtype.md` (rad-exl3-mix), not edited into that repo.
 
 ## 4. The settings file (`config/v3.toml`)
 
@@ -252,7 +252,7 @@ refused until implemented. `[knap]` (pricing switches for S7) is outside the sta
   codes are stored in natural order with the natural signs (w84 G2: route A == route B bit for bit). `rxq levelargs`
   turns it off for ourq levels (ourq never reorders). `tools/blkorder27.sh` re-makes w84's p0perm readers on card 0.
 - **CPU stand-in** (`rxq/cpukern.py`, test only): dry runs of the whole job path without a card (tests above; colo dry run
-  on real 27B tensors: rad-exl3-mix `local/workers/w86/`).
+  on real 27B tensors: rad-exl3-mix `/workspace/rad-local/workers/w86/`).
 
 ## 5. Open items for the lead
 1. **Run the prepared GPU checks** (w76 had no GPU): `tools/gpucheck27.sh cd` (tile CD on the real quantizer: rxq ==

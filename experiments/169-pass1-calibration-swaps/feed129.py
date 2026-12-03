@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Hero422. Licensed under the Apache License, Version 2.0 (see LICENSE).
 """feed129.py SPECS.jsonl EVALS.jsonl RESULTS.jsonl [--once] -- #169's queue feeder (VM, light; RULES-prior.md).
-Every POLL s: asks ds8 (ssh line in $SSH_DS8, default local/bin/ssh-ds8.sh) which ladder levels are final
+Every POLL s: asks ds8 (ssh line in $SSH_DS8, default /workspace/rad-local/bin/ssh-ds8.sh) which ladder levels are final
 (tools/curlevels.py) and packed (packs/<level>[-s<scales8>].rad, hostd's name); starts w129/pack129.sh 3 there for the
 final levels the specs use that have no pack, when no packall / pack129 runs; appends a spec to the coordinator's EVALS only once every level its mix
 uses is final and packed (the coordinator then hands it to ds8); deletes a finished w129 mix container

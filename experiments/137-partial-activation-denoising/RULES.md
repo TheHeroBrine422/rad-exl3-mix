@@ -1,7 +1,7 @@
 # #137 · A-15 partial activation denoising, ρ sweep on the 0.8B (w103) — rule
 
 Written 2026-11-09 (CST), **before any data** of this experiment; committed alone before the queue is registered.
-Task: `local/workers/instr3/w103.md` (user go 11-09). Idea: `local/papers/runs/2026-11-08r2/ideas/ranked.md` §4 A-15;
+Task: `/workspace/rad-local/workers/instr3/w103.md` (user go 11-09). Idea: `/workspace/rad-local/papers/runs/2026-11-08r2/ideas/ranked.md` §4 A-15;
 prior: #88 (w07-denoise: level-matched full denoising with target transform F, K3 1.031 / K2 1.10, FAIL).
 
 ## Question

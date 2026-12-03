@@ -1,7 +1,7 @@
 # w122 rules: head donor build on ds8 (w119's adopted recipe), E3 (d) whole-model check, E5 guards, head price table
 
 Written 2026-11-12 ~12:30 PM CST, before any quant, dump copy, slice, mix or score of this work. Committed alone before
-launch. Task: `local/workers/instr3/w122.md`. Parent rule: `experiments/154-head-e1/yaqa-w119/RULES.md` (#155–#157); nothing there is
+launch. Task: `/workspace/rad-local/workers/instr3/w122.md`. Parent rule: `experiments/154-head-e1/yaqa-w119/RULES.md` (#155–#157); nothing there is
 changed. Machine: ds8 (`/data/q27/heads/`, locks `/data/q27/locks/card<N>.lock` + `ram.lock` shared); box2 only to copy
 w119's files; Thor (xcorp golden backup) and colo (xcorp chunk text) only to copy inputs. No gpubox, 4070 or dad1.
 

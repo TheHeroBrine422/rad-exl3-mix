@@ -214,7 +214,7 @@ reads `lm_head.rowerr.npz` for per-row costs).
   5:10 PM CST: colo's ffn_down work was done, so Thor's 22 pending #90 sub-1 ffn_down jobs (layers 3, 43) moved
   there. Colo also got block `i4k`: o_proj's head order at K1.5 / 5 / 6, reported only (57 jobs).
   `revalplan.py OUT jobs-v1-dir` reproduces the boxes' final job sets (4,703 jobs; checked).
-- Watchdog: `local/watch.conf` rules `reval1` / `reval2` (proc + fresh + grepinc).
+- Watchdog: `/workspace/rad-local/watch.conf` rules `reval1` / `reval2` (proc + fresh + grepinc).
 - Data: `data/e3/settle/reval/{cpu1,cpu2}/` (out/, queue.log, job lists), `report.md` (revalreport output),
   `sub1ratios-settle.json` / `sub1ratios-old.json`, `r90knap.md` / `.jsonl`, `i8real/`.
 - Report: copy `out/` from both boxes into `data/e3/settle/reval/<box>/`, then

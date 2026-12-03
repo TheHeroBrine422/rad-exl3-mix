@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """bench105.py ARM --level 2.5-i8 --layers 8-12 --mode proc|persist -n N [--seed S] [--no-prefetch] [--warm]
--- w105 throughput arms on gpubox card 0 (task local/workers/instr3/w105.md, INDEX #143).
+-- w105 throughput arms on gpubox card 0 (task /workspace/rad-local/workers/instr3/w105.md, INDEX #143).
 
 One arm = one level's jobs of the given layers (rxq.ladder.level_jobs, group split, specs exactly as w92's mkjobs92.py
 writes them; gpubox inputs) run by rxrun.pool on card 0 under /root/card0.lock (+ ram.lock shared) for the whole

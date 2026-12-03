@@ -18,7 +18,7 @@ main competitor: GPTQ on a rotated int8 grid, a computed trellis code since V3, 
 
 **Speed:** trunk GEMM at 2048 tokens 3,800–4,000 µs a layer (1.02–1.08× FP8's 3,712). EXL3-V1/V2 ~8,030; our V3
 target ≤ ~5,200 (1.4× FP8). They lead on prefill by a wide margin, and their decode beats MXFP4 at one stream.
-Our projected V3 quality (−20…−33% vs V2 at 2–4 bpw, `local/TODO.md` estimate) would put us ahead again on KL if
+Our projected V3 quality (−20…−33% vs V2 at 2–4 bpw, `/workspace/rad-local/TODO.md` estimate) would put us ahead again on KL if
 the 0.8B gains transfer; speed stays behind unless A8 lands near their numbers.
 
 ## Their measured wins (candidates for us)

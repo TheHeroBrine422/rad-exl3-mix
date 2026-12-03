@@ -21,7 +21,7 @@
 #        per-writer in-job C9 time (log.jsonl rxq.c9_s)                                                     (~5 min)
 #   all  cd, i4, then c9 (one hold of the card each)
 # Stage (from the VM; a private tree, nothing live is touched):
-#   cd /workspace/rad-exl3-mix; I=local/bin/ssh-gpubox.sh; D=$(mktemp -d); mkdir -p $D/tools/e3 $D/tools/quantize $D/tools/store
+#   cd /workspace/rad-exl3-mix; I=/workspace/rad-local/bin/ssh-gpubox.sh; D=$(mktemp -d); mkdir -p $D/tools/e3 $D/tools/quantize $D/tools/store
 #   cp -r tools/pipeline $D/tools/ && cp -r tools/e3/exl3frac2 tools/e3/exl3frac tools/e3/exl3cb tools/e3/tilecd $D/tools/e3/ && cp tools/quantize/ourq.py $D/tools/quantize/ && cp tools/store/*.py $D/tools/store/
 #   find $D -name __pycache__ -prune -exec rm -rf {} +
 #   tar -C $D -cf - . | $I 'mkdir -p /data/w76chk/code && tar -C /data/w76chk/code -xf -' && rm -rf $D

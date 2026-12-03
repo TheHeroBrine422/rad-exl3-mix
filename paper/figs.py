@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""figs.py -- figures for exl3-v2v3.tex from the repo's data files (run from local/paper/)."""
+"""figs.py -- figures for exl3-v2v3.tex from the repo's data files (run from /workspace/rad-local/paper/)."""
 import json, collections, re
 import numpy as np
 import matplotlib

@@ -1,6 +1,6 @@
 # w79-heal45 · #89-06c · settle healing at K4 / K5 on the 0.8B stacks (4070; ON HOLD)
 
-Worker w79, 2026-11-08. Task `local/workers/instr3/w79.md` item 1. Follows d1105 (`../d1105/README.md`: rule
+Worker w79, 2026-11-08. Task `/workspace/rad-local/workers/instr3/w79.md` item 1. Follows d1105 (`../d1105/README.md`: rule
 #89-06 "heal a size on the 27B if its K's healing ratio vs its stack ≤ 0.95 on both seeds", amendment k45lr: lr
 screen on seed 0, the best by held-out gets seed 1).
 **Status: not run.** The 4070 went off limits again at 11-08 1:20 AM CST (lead note) before any healing started.

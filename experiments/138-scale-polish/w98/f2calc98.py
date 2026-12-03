@@ -1,4 +1,4 @@
-"""w98: w81's f2calc.py (local/workers/w81/f2calc.py, 11-08) for #138-01's refit arms; the arithmetic is unchanged.
+"""w98: w81's f2calc.py (/workspace/rad-local/workers/w81/f2calc.py, 11-08) for #138-01's refit arms; the arithmetic is unchanged.
 
   python f2calc98.py ARMDIR CKPT HESS HOUT PIPELINE     (gpubox CPU, niced; caches ARMDIR/<arm>/f2.json, skips keys done)
 

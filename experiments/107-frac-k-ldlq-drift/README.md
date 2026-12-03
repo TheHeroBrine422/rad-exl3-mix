@@ -96,7 +96,7 @@ ourq shards (~0.2 GB), logs, score files. Footprint ≲ 25 GB (limit 70).
   snapshot `/data/yb/d1112/snap/`. Output `/data/yb/d1112/`: `result.txt` (eval and pair lines), `report.md`.
   `D1112_STEPS` (default `prep i1a i2a i3 i1b i2b i1c report`) selects steps.
 - `report.py O` applies the rules above → markdown (also written to `O/report.md` at the end of each item).
-- Registry: `/data/queue.d/30-d1112.sh`; watchdog rules: `local/watch.conf` (`d1112`, `d1112out`, `d1112fail`).
+- Registry: `/data/queue.d/30-d1112.sh`; watchdog rules: `/workspace/rad-local/watch.conf` (`d1112`, `d1112out`, `d1112fail`).
 
 ## Status
 

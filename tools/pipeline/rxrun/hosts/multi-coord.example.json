@@ -12,7 +12,7 @@
   {
    "name": "gpubox",
    "cmd": [
-    "<ssh argv of local/bin/ssh-gpubox.sh (ssh -p ... root@HOST), no remote command>",
+    "<ssh argv of /workspace/rad-local/bin/ssh-gpubox.sh (ssh -p ... root@HOST), no remote command>",
     "env",
     "PYTHONPATH=/data/v3run/code/pipeline"
    ],

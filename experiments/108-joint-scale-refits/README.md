@@ -156,7 +156,7 @@ Footprint ≲ 20 GB (limit 40).
   - Stop: `touch /data/yb/d1113/STOP` (or `/data/yb/night.stop`).
   - `D1113_STEPS` selects steps.
 - `report.py O`: applies the rules → markdown.
-- Registry: `/data/queue.d/40-d1113.sh`. Watchdog: `local/watch.conf` (`d1113`, `d1113out`, `d1113fail`).
+- Registry: `/data/queue.d/40-d1113.sh`. Watchdog: `/workspace/rad-local/watch.conf` (`d1113`, `d1113out`, `d1113fail`).
 
 ## Status
 

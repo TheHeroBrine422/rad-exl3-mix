@@ -1,7 +1,7 @@
 # w146 rules: qtf2 eighth steps K5.125–K7.875 (w140's patch) and the 14 blocked R16 head donors (#162-03)
 
 Written 2026-11-13 ~4:35 PM CST, before the patch is applied anywhere and before any quant or score of this work.
-Committed alone before launch. Task: `local/workers/instr3/w146.md`. Parents: `experiments/162-head-donor-build/yaqa-w140/RULES.md` (amendment 1: the
+Committed alone before launch. Task: `/workspace/rad-local/workers/instr3/w146.md`. Parents: `experiments/162-head-donor-build/yaqa-w140/RULES.md` (amendment 1: the
 donor list, recipe, scores, price table) and `experiments/162-head-donor-build/yaqa-w122/RULES.md` (#162); nothing there is changed.
 Machine: ds8 only (`/data/q27/heads/`, locks `/data/q27/locks/card<N>.lock`, `ram.lock`).
 

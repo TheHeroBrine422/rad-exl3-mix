@@ -109,7 +109,7 @@ change to prefill or decode. The cost is at quant time: ~4–5 card-hours per (l
 From the VM:
 
 ```
-cd /workspace/rad-exl3-mix; I=local/bin/ssh-gpubox.sh
+cd /workspace/rad-exl3-mix; I=/workspace/rad-local/bin/ssh-gpubox.sh
 tar -C experiments/087-sibling-sequential-hessians/sib27 -cf - sibmom27.py deq.py assemble.py levelargs.py cmpmom.py sib27.sh lean/mkdenoise.py \
   | $I 'mkdir -p /root/sib27 && tar -C /root/sib27 -xf - && cp /root/sib27/lean/mkdenoise.py /root/sib27/mkdenoise.py'
 $I 'grep -c -- "\"--wpre\"" /root/ourq/ourq.py'   # 0: copy tools/quantize/ourq.py over (diff first; the noop step proves it unchanged otherwise)

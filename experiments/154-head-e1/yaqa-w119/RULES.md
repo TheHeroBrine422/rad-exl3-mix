@@ -1,7 +1,7 @@
 # w119 rules: head research E1 (#154), E2 (#155), E3 (#156), E9 precision arm (#157)
 
 Written 2026-11-12 ~4:15 AM CST, before any E1 statistic, dump, quant or score of this work. Committed alone before
-launch. Plan: `local/research/head-emb-plan-2026-11-12.md` (w118) §1 E1 / E2 / E3 / E9; w118's drafted rules are kept
+launch. Plan: `/workspace/rad-local/research/head-emb-plan-2026-11-12.md` (w118) §1 E1 / E2 / E3 / E9; w118's drafted rules are kept
 or tightened, never loosened. User decisions 11-12: the 17 head donors are held until E2 / E3 decide row order and
 layout; the head is not bound by int8-only (precision arms below); several head options at the top sizes are fine.
 

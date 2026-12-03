@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """check_i4lut.py OUTDIR [RXM] -- rxq.deq's i4 codebook (the int4 grid every i4 level decodes with) against w53's C oracle:
-experiments/059-exl3i-encoding-and-serving/ref/exl3i_ref.c with local/workers/instr3/w53-results/exl3i_ref-i4.patch applied in OUTDIR (the repo copy is
+experiments/059-exl3i-encoding-and-serving/ref/exl3i_ref.c with /workspace/rad-local/workers/instr3/w53-results/exl3i_ref-i4.patch applied in OUTDIR (the repo copy is
 not touched), built with gcc -O2 -ffp-contract=off; exl3i_codebook(state, cb) for cb 0 / 1 / 2 (mul1 / i8 / i4) over
 all 65,536 states, fp16 bits equal. Last line "I4LUT CHECK PASS|FAIL"."""
 import ctypes, os, shutil, subprocess, sys

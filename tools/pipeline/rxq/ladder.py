@@ -68,7 +68,7 @@ def levels(cfg, which=None):
 
 
 # ------------------------------------------------------------------------- resources (R9700 seconds, VRAM, RAM)
-# Measured 2026-11-08 on gpubox's R9700 (card 0) by w81's #115 gate (local/workers/w81/gate-report.txt): rxq per-tensor
+# Measured 2026-11-08 on gpubox's R9700 (card 0) by w81's #115 gate (/workspace/rad-local/workers/w81/gate-report.txt): rxq per-tensor
 # jobs, 27B layer 10 (GDN + MLP) and layer 39 (attention + MLP), ladder settings, bn H_out; per tensor the wall seconds
 # and the peak allocated VRAM (GiB), at K4 i8 without H_out (N), with the dense two-sided LDLQ (D) and with w81's
 # block-diagonal path (G, group schedule); the i4 series K0.125 / 0.5 / 1 / 2 / 3 on layer 10 (N and G).
