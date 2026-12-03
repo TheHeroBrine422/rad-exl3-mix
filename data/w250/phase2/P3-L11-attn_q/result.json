@@ -1,0 +1,1 @@
+{"tag": "P3-L11-attn_q", "stage": "heal", "key": "model.language_model.layers.11.self_attn.q_proj", "mode": "bf16", "steps": 128, "held_base": 0.1816783861568974, "held_best": 0.18163106532327578, "train_kl_last": 0.12232848644377056, "gold_kld": 0.1653760345339572, "gold_top1": 0.8181156149378592}

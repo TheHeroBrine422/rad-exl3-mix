@@ -1,0 +1,1 @@
+{"tag": "P3-L12-gdn_out", "stage": "heal", "key": "model.language_model.layers.12.linear_attn.out_proj", "mode": "bf16", "steps": 128, "held_base": 0.17949385063534398, "held_best": 0.17949385063534398, "train_kl_last": 0.12235557625112066, "gold_kld": 0.16168124591276142, "gold_top1": 0.8200535644428395}

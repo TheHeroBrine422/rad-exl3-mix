@@ -1,0 +1,1 @@
+{"key": "model.language_model.layers.12.mlp.down_proj", "K": "2.5", "codebook": "mad", "hess_tokens": 561412, "target_vs_orig_rel_err": 0.051560334861278534, "requant_rel_err": 0.042198892682790756}

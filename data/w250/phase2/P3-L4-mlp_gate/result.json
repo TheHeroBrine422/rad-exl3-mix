@@ -1,0 +1,1 @@
+{"tag": "P3-L4-mlp_gate", "stage": "heal", "key": "model.language_model.layers.4.mlp.gate_proj", "mode": "bf16", "steps": 128, "held_base": 0.17945159514834502, "held_best": 0.17945159514834502, "train_kl_last": 0.11096779946971093, "gold_kld": 0.16213705233567188, "gold_top1": 0.8195781047816798}

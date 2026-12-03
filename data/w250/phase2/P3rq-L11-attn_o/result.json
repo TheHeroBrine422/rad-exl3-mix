@@ -1,0 +1,1 @@
+{"key": "model.language_model.layers.11.self_attn.o_proj", "K": "2.5", "codebook": "mad", "hess_tokens": 561412, "target_vs_orig_rel_err": 0.020624231547117233, "requant_rel_err": 0.052815552800893784}

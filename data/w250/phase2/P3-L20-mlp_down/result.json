@@ -1,0 +1,1 @@
+{"tag": "P3-L20-mlp_down", "stage": "heal", "key": "model.language_model.layers.20.mlp.down_proj", "mode": "bf16", "steps": 128, "held_base": 0.17686334111609656, "held_best": 0.17666937628851656, "train_kl_last": 0.1161032439568157, "gold_kld": 0.15949909988292035, "gold_top1": 0.822027624808161}
