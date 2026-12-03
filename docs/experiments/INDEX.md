@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **253**.
+Next free number: **255**.
 
 | # | title | area | runtime | status | started | updated | result |
 |---|---|---|---|---|---|---|---|
@@ -358,3 +358,5 @@ Next free number: **253**.
 | 250 | V4 planning inputs: keptn hy4 / Gemma recipes + expert usage (data/keptn-hy4), Ernie grid check (data/ernie-grid) | V4 | none | done | 12-02 | 12-02 | design/v4.md B16 / B17, §3b |
 | 251 | pin250: KV-prefix park pin() per-block copy (data/pin250) | QAD | none | done | 12-01 | 12-01 | qad220.py fix, LOG 12-01 |
 | 252 | bench375 data (data/bench375) | kernels | none | running / open | 11-2x | — | data/bench375/ |
+| 253 | w259 free-then-requant additivity on the 0.8B, fresh golden + early-stop slice (box2 cards 0–1) | QAD / format | none | running / open | 12-03 | — | branch exp/w259; brief instr3/w259.md |
+| 254 | w260 K_eff of FITQ V = 4 codes vs L (exact Viterbi + beam) vs mad, CPU colo | format | none | running / open | 12-03 | — | branch exp/w260, cptc/fitq/ |
