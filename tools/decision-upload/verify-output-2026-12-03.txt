@@ -1,0 +1,54 @@
+NOLFS   README.md 9406 (git blob only)
+NOLFS   adjudex/adjudex-27b-v5/LICENSE 11544 (git blob only)
+NOLFS   adjudex/adjudex-27b-v5/NOTICE 559 (git blob only)
+OK      adjudex/adjudex-27b-v5/adjudex-27b-v5-iq8r.rad 27959234560 843fb6f3647b58b9 843fb6f3647b58b9
+NOLFS   adjudex/adjudex-4b-v7/LICENSE 11544 (git blob only)
+NOLFS   adjudex/adjudex-4b-v7/NOTICE 556 (git blob only)
+OK      adjudex/adjudex-4b-v7/adjudex-4b-v7-iq8r.rad 5540282368 42fcccaf7b8eca1c 42fcccaf7b8eca1c
+NOLFS   adjudex/adjudex-9b-v5/LICENSE 11544 (git blob only)
+NOLFS   adjudex/adjudex-9b-v5/NOTICE 556 (git blob only)
+OK      adjudex/adjudex-9b-v5/adjudex-9b-v5-iq8r.rad 9914314752 9f1a67cabb7d3328 9f1a67cabb7d3328
+OK      glide/GLiDE-0.8B/GLiDE-0.8B-iq8r.rad 1019881472 1a96e6c4b19de234 1a96e6c4b19de234
+NOLFS   glide/GLiDE-0.8B/LICENSE 5180 (git blob only)
+NOLFS   glide/GLiDE-0.8B/NOTICE 508 (git blob only)
+NOLFS   glide/GLiDE-0.8B/licenses/Qwen3.5-0.8B-LICENSE 11343 (git blob only)
+OK      glide/GLiDE-27B/GLiDE-27B-iq8r.rad 27959234560 046dc6cf242a3d75 046dc6cf242a3d75
+NOLFS   glide/GLiDE-27B/LICENSE 5177 (git blob only)
+NOLFS   glide/GLiDE-27B/NOTICE 495 (git blob only)
+NOLFS   glide/GLiDE-27B/licenses/Qwen3.8-27B-LICENSE 11544 (git blob only)
+OK      glide/GLiDE-2B/GLiDE-2B-iq8r.rad 2408341504 9262ca109bec6f75 9262ca109bec6f75
+NOLFS   glide/GLiDE-2B/LICENSE 5174 (git blob only)
+NOLFS   glide/GLiDE-2B/NOTICE 498 (git blob only)
+NOLFS   glide/GLiDE-2B/licenses/Qwen3.5-2B-LICENSE 11343 (git blob only)
+OK      glide/GLiDE-9B/GLiDE-9B-iq8r.rad 9001861120 470b7404283f6c8e 470b7404283f6c8e
+NOLFS   glide/GLiDE-9B/LICENSE 5174 (git blob only)
+NOLFS   glide/GLiDE-9B/NOTICE 498 (git blob only)
+NOLFS   glide/GLiDE-9B/licenses/Qwen3.5-9B-LICENSE 11343 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-0.8B/LICENSE 19347 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-0.8B/LICENSE-CODE 11358 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-0.8B/LICENSE-QWEN 11544 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-0.8B/NOTICE 789 (git blob only)
+OK      meteor/PKU-KCL-Meteor-v1.5-0.8B/PKU-KCL-Meteor-v1.5-0.8B-iq8r.rad 1221853184 e1bb544caa565ff1 e1bb544caa565ff1
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-2B/LICENSE 19347 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-2B/LICENSE-CODE 11358 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-2B/LICENSE-QWEN 11544 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-2B/NOTICE 783 (git blob only)
+OK      meteor/PKU-KCL-Meteor-v1.5-2B/PKU-KCL-Meteor-v1.5-2B-iq8r.rad 3072569344 228981db6e265071 228981db6e265071
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-4B/LICENSE 19347 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-4B/LICENSE-CODE 11358 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-4B/LICENSE-QWEN 11544 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-4B/NOTICE 783 (git blob only)
+OK      meteor/PKU-KCL-Meteor-v1.5-4B/PKU-KCL-Meteor-v1.5-4B-iq8r.rad 5541588992 ed1fb1c960510f45 ed1fb1c960510f45
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-9B/LICENSE 19347 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-9B/LICENSE-CODE 11358 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-9B/LICENSE-QWEN 11544 (git blob only)
+NOLFS   meteor/PKU-KCL-Meteor-v1.5-9B/NOTICE 783 (git blob only)
+OK      meteor/PKU-KCL-Meteor-v1.5-9B/PKU-KCL-Meteor-v1.5-9B-iq8r.rad 9916403712 4c5209489f42f669 4c5209489f42f669
+NOLFS   pplx/pplx-decider-flash-v1.3/LICENSE 11544 (git blob only)
+NOLFS   pplx/pplx-decider-flash-v1.3/NOTICE 132 (git blob only)
+OK      pplx/pplx-decider-flash-v1.3/pplx-decider-flash-v1.3-iq8r.rad 5540282368 e63929df46be152f e63929df46be152f
+NOLFS   pplx/pplx-decider-v1.3/LICENSE 11544 (git blob only)
+NOLFS   pplx/pplx-decider-v1.3/NOTICE 127 (git blob only)
+OK      pplx/pplx-decider-v1.3/pplx-decider-v1.3-iq8r.rad 27959234560 0f61af39f1ccb74c 0f61af39f1ccb74c
+remote files not in manifest: ['.gitattributes']
+summary: 52 manifest files, 13 LFS-verified, 0 problems

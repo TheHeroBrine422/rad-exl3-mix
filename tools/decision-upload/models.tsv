@@ -1,0 +1,14 @@
+# folder	file	hf_repo	template	ref	testsets (comma list, first with covered requests)	licence-files (comma list)
+glide	GLiDE-0.8B-iq8r.rad	fastino/GLiDE-0.8B	-	ref-glide-0.8b.json	testset.json	LICENSE,NOTICE,licenses
+glide	GLiDE-2B-iq8r.rad	fastino/GLiDE-2B	-	ref-glide-2b.json	testset.json	LICENSE,NOTICE,licenses
+glide	GLiDE-9B-iq8r.rad	fastino/GLiDE-9B	-	ref-glide-9b-s.json	testset-27b.json,testset.json	LICENSE,NOTICE,licenses
+glide	GLiDE-27B-iq8r.rad	fastino/GLiDE-27B	-	ref-glide-27b.json	testset-27b.json	LICENSE,NOTICE,licenses
+meteor	PKU-KCL-Meteor-v1.5-0.8B-iq8r.rad	chiranko/PKU-KCL-Meteor-v1.5-0.8B	meteor	ref-meteor-0.8b.json	testset-list.json	LICENSE,LICENSE-CODE,LICENSE-QWEN,NOTICE
+meteor	PKU-KCL-Meteor-v1.5-2B-iq8r.rad	chiranko/PKU-KCL-Meteor-v1.5-2B	meteor	ref-meteor-2b.json	testset-list.json	LICENSE,LICENSE-CODE,LICENSE-QWEN,NOTICE
+meteor	PKU-KCL-Meteor-v1.5-4B-iq8r.rad	chiranko/PKU-KCL-Meteor-v1.5-4B	meteor	ref-meteor-4b.json	testset-27b-list.json,testset-list.json	LICENSE,LICENSE-CODE,LICENSE-QWEN,NOTICE
+meteor	PKU-KCL-Meteor-v1.5-9B-iq8r.rad	chiranko/PKU-KCL-Meteor-v1.5-9B	meteor	ref-meteor-9b.json	testset-27b-list.json,testset-list.json	LICENSE,LICENSE-CODE,LICENSE-QWEN,NOTICE
+adjudex	adjudex-4b-v7-iq8r.rad	newsbang/adjudex-4b-v7	adjudex	ref-adjudex-4b.json	testset-27b-list.json,testset-list.json	LICENSE,NOTICE
+adjudex	adjudex-9b-v5-iq8r.rad	newsbang/adjudex-9b-v5	adjudex	ref-adjudex-9b.json	testset-27b-list.json,testset-list.json	LICENSE,NOTICE
+adjudex	adjudex-27b-v5-iq8r.rad	newsbang/adjudex-27b-v5	adjudex	ref-adjudex-27b.json	testset-27b-list.json	LICENSE,NOTICE
+pplx	pplx-decider-flash-v1.3-iq8r.rad	perplexity-ai/pplx-decider-flash-v1.3	pplx	ref-pplx-1.3.json	testset-27b-list.json,testset-list.json	LICENSE,NOTICE
+pplx	pplx-decider-v1.3-iq8r.rad	perplexity-ai/pplx-decider-v1.3	pplx	ref-pplx-27b-1.3.json	testset-27b-list.json	LICENSE,NOTICE
