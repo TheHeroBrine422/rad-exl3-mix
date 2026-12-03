@@ -2,7 +2,7 @@
 # vd203.sh base | SIZE... (box2; w203, 11-18) -- the V3 release containers with the bf16 vision tower and the z-lab DFlash2
 # drafter in them, as IQR-V4's files carry them. Restartable: finished units are skipped; logs in vramvd/logs/, vramvd/work/.
 #
-#  base    base-T4vd.rad, the BASE of every container from here on (v3/df2 #180 rule: the base carries the drafter lines and
+#  base    base-T4vd.rad, the BASE of every container from here on (experiments/180-dflash2-and-vision/df2 #180 rule: the base carries the drafter lines and
 #          --draft-model, so every radmix over it inherits the tower, the drafter and their metadata):
 #          (1) rad-convert of the bf16 checkpoint with the drafter lines (dflash-lines.recipe, no rerank_head line: the drafter
 #              is rescored against the trunk's own exl3i head, #180-02) and --draft-model, every trunk / head / embedding /

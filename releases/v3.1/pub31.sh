@@ -9,7 +9,7 @@
 # Restartable (skips finished reads). Stop: touch /data/q27/v31rel/STOP-pub.
 set -u
 Q=/data/q27; R=$Q/v31rel; G=$Q/challenge/golden/public; C=$1; shift; mkdir -p $R/public
-source $Q/queue/code/v3/qadq/qenv.sh box2
+source $Q/queue/code/tools/qad/qadq/qenv.sh box2
 file() {  # file VER VARIANT SIZE
   case $1:$2 in v3:vram) echo $Q/rel-v3-vram/vram/qwen3.8-27b-exl3-v3-${3}bpw.rad;; v3:*) echo $Q/queue/rel/$2/qwen3.8-27b-exl3-v3-${3}bpw.rad;;
     v31:*) echo $R/$2/qwen3.8-27b-exl3-v3.1-${3}bpw.rad;; esac; }  # V3 vram: downloaded from HF (12-02)

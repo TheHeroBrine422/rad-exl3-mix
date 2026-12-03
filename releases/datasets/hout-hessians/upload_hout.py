@@ -7,7 +7,7 @@ stage:  build STAGE (default /data/hfstage/hout-diag) from the collector's outpu
             sketchb = diag of Sketch B's output factor (hdiag-snapN), dy = Σ dy² (hdiag-snapN-dy),
             xw = Σ ||x||² dy² (hdiag-snapN-xw); "hout_diag" = per-sequence mean, ourq.py --hout layout
           block-normalized.safetensors + block-normalized-mkbn.json  (mkbn.py over the 1,920 snapshot: the V3 estimator)
-          README.md (from README_SRC, default v3/yaqa/hf/README.md next to this script; must contain no "TODO")
+          README.md (from README_SRC, default releases/datasets/hout-hessians/README.md next to this script; must contain no "TODO")
         and lists file counts and sizes. Nothing leaves the machine.
 upload: stage first, then (only with --yes) upload STAGE in one commit (upload_folder; retried). Token from HF_TOKEN (env only; never written to disk by this script).
 Env: HOUT_SRC (default /data/yaqa/hdiag), HOUT_BN (default /data/swap27/hout-bn), STAGE, HF_REPO, README_SRC.

@@ -1,5 +1,5 @@
 import sys, os, json
-sys.path.insert(0, "/data/q27/queue/code/v3/qad214"); import cmp214
+sys.path.insert(0, "/data/q27/queue/code/tools/qad/qad214"); import cmp214
 G="/data/q27/challenge/golden/public"; P="/data/q27/v31rel/public"; S="/data/q27/queue/scores"
 print("public corpus (596 docs, scored rows), V3.1 / V3 paired per-doc")
 for var in ("host-emb","vram"):

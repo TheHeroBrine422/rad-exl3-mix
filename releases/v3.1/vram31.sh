@@ -6,7 +6,7 @@
 # /data/q27/v31rel/STOP-pub.
 set -u
 Q=/data/q27; R=$Q/v31rel; C=$1; shift; O=$Q/queue/scores
-source $Q/queue/code/v3/qadq/qenv.sh box2
+source $Q/queue/code/tools/qad/qadq/qenv.sh box2
 for S in "$@"; do
   for V in 3 31; do
     if [ $V = 3 ]; then RAD=$Q/rel-v3-vram/vram/qwen3.8-27b-exl3-v3-${S}bpw.rad; else RAD=$R/vram/qwen3.8-27b-exl3-v3.1-${S}bpw.rad; fi

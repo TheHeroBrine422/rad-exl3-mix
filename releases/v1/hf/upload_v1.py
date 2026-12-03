@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """upload_v1.py DIR [REPO] -- the EXL3-V1 release (turboderp's ladder as radiance containers) into ONE HF repo (default
 Hero422/qwen3.8-27b-exl3-turboderp-ladder), in one commit: DIR/*.rad, DIR/recipes/*.recipe, DIR/LICENSE (Qwen3.8's) and
-this folder's README.md. Recipes: v1/results/*.recipe with src= pointed at turboderp/Qwen3.8-27B-exl3@<branch>. Retries
+this folder's README.md. Recipes: releases/v1/results/*.recipe with src= pointed at turboderp/Qwen3.8-27B-exl3@<branch>. Retries
 the whole commit on failure (chunks already on the Hub are not re-sent). Token from HF_TOKEN (env only).
-The 2026-10-31 upload copied each .rad from the first, superseded per-size repos instead (git history: v1/hf before
+The 2026-10-31 upload copied each .rad from the first, superseded per-size repos instead (git history: releases/v1/hf before
 2026-11-01); the files are the same."""
 import os, shutil, sys, time
 from huggingface_hub import HfApi

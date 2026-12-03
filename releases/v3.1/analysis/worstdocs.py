@@ -1,5 +1,5 @@
 import sys, json, numpy as np
-sys.path.insert(0, "/data/q27/queue/code/v3/qad214"); import cmp214
+sys.path.insert(0, "/data/q27/queue/code/tools/qad/qad214"); import cmp214
 Q="/data/q27/queue"; S=f"{Q}/scores"
 sets={"j217":(f"{Q}/../w217/slices/golden-j217", f"{S}/UN4.00.json.rows", f"{S}/FIN40-ckpt-raw-1.45e+07.json.rows"),
       "JX31":(f"{Q}/slices/golden-v31x", f"{S}/JX31-UN4.00.json.rows", f"{S}/JX31-FIN40-ckpt-1e+07.json.rows"),

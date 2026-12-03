@@ -5,9 +5,9 @@ head / embedding donors, act lines, census). IQR-V4's release files also carry t
 DFlash2 drafter, so the release containers must too. `vd203.sh` (w203, 2026-11-18) makes them from the text-only ones:
 
 1. **Base** (`vd203.sh base` → `/data/q27/release-v3/base-T4vd.rad`). The BASE of every container from here on, built by the
-   v3/df2 rule: a base with the drafter lines and `--draft-model z-lab/Qwen3.8-27B-DFlash2` makes every radmix over it inherit
+   experiments/180-dflash2-and-vision/df2 rule: a base with the drafter lines and `--draft-model z-lab/Qwen3.8-27B-DFlash2` makes every radmix over it inherit
    the tower, the drafter and their metadata (`add` from a donor alone would miss the `draft.*` / vision metadata).
-   - `rad-convert` of the bf16 checkpoint with `dflash-lines.recipe` (the eight `dflash.*` lines of v3/df2's P3-mx: MXFP4
+   - `rad-convert` of the bf16 checkpoint with `dflash-lines.recipe` (the eight `dflash.*` lines of experiments/180-dflash2-and-vision/df2's P3-mx: MXFP4
      linears, u2 draft head; no `dflash.rerank_head` line: the drafter's candidates are rescored against the trunk's own exl3i
      head by `exl3i_rerank`, #180-02, when the line is absent), `--draft-model`, and `--defer` on every block / output /
      embedding / output-norm weight, with the 48 `exl3.act.blk.N.ssm_ab.weight` keys of base-T4 as `--set`.

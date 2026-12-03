@@ -31,10 +31,10 @@ by its mean).
 
 ## How it was collected
 
-- **Code:** [`v3/yaqa/collect.py`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/collect.py)
+- **Code:** [`experiments/033-yaqa-output-hessians/yaqa/collect.py`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/collect.py)
   (`YAQA_DIAG=1 YAQA_DIAG_EXTRA=1 YAQA_FP32=1 YAQA_GENMASK=1 YAQA_SEED=0`), launched by
-  [`v3/yaqa/hdiag27.sh`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/hdiag27.sh);
-  block normalization by [`v3/yaqa/mkbn.py`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/mkbn.py).
+  [`experiments/033-yaqa-output-hessians/yaqa/hdiag27.sh`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/hdiag27.sh);
+  block normalization by [`experiments/033-yaqa-output-hessians/yaqa/mkbn.py`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/mkbn.py).
 - **Model:** Qwen3.8-27B bf16 weights; activations and gradients in **fp32** end to end (bf16 backward rows were wrong
   for a minority of positions, increasingly in early layers).
 - **Data:** 2,048-token windows of the **qad pool** of the
@@ -46,7 +46,7 @@ by its mean).
 
 ## Result (provisional, 2026-11-05)
 
-Swap test at K2.5 (rule written before the data: [`v3/yaqa/H27.md`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/H27.md)): the
+Swap test at K2.5 (rule written before the data: [`experiments/033-yaqa-output-hessians/yaqa-top/H27.md`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/H27.md)): the
 whole trunk quantized at K2.5 with each estimator (our tuned EXL3 settings, int8-rounded codebook), swapped into our
 EXL3-V2 3.00 bpw model, scored on 103 search-pool documents of the calib corpus (123k scored positions, bf16 KV),
 paired per document with a bootstrap over documents:
@@ -78,7 +78,7 @@ Hessian. In exllamav3 / EXL3 the output channels are rotated (sign flips, channe
 in the quantizer's basis the diagonal becomes a dense 128-block coupling between rows, and LDLQ runs with error
 feedback on both sides (`ldlq_2hess`, `prepare_H_out`: H_out normalized to mean 1, + 0.01 on the diagonal). With
 our quantizer: split a file into its per-tensor layout with
-[`v3/yaqa/hf/unpack.py`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/hf/unpack.py), then
+[`releases/datasets/hout-hessians/unpack.py`](https://github.com/TheHeroBrine422/rad-exl3-mix/blob/main/v3/yaqa/hf/unpack.py), then
 `ourq.py ... --hout <dir> --sigma-reg-out 0.01`.
 
 **In a row-independent quantizer** (plain GPTQ / LDLQ with no output-side rotation), scaling one output row's
