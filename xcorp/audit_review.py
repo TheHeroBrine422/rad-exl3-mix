@@ -18,7 +18,18 @@ model is used. Run with `python3 -P`.
 """
 import argparse, concurrent.futures, json, math, os, signal, subprocess, sys, threading, time, urllib.request
 
-DEFAULT_API = "http://192.168.1.7:8001/v1/chat/completions"
+def hosts_env():
+    """KEY=VALUE lines of the machine-local hosts file (not in git); environment variables win."""
+    d = {}
+    try:
+        for l in open(os.environ.get("RAD_HOSTS_ENV", "/workspace/rad-local/hosts.env")):
+            if "=" in l and not l.lstrip().startswith("#"): k, v = l.split("=", 1); d[k.strip()] = v.strip().strip("'\"")
+    except OSError: pass
+    d.update({k: v for k, v in os.environ.items() if k in d or k.startswith(("BOX2_", "ICEMAN_", "LOCAL_LLM", "SSH_KEY", "DBOX_"))})
+    return d
+
+
+DEFAULT_API = hosts_env().get("LOCAL_LLM_API", "http://localhost:8001/v1") + "/chat/completions"
 
 SYSTEM_PROMPT = """You are the pass-1 audit reviewer. Your ONLY job is to find MISSED IMPROVEMENTS in past work.
 Do NOT make claims about intent, sabotage, or character. Discuss technical decisions and outcomes only.

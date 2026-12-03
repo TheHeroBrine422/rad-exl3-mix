@@ -1,6 +1,7 @@
 #!/bin/bash
+[ -f "${RAD_HOSTS_ENV:-/workspace/rad-local/hosts.env}" ] && . "${RAD_HOSTS_ENV:-/workspace/rad-local/hosts.env}"   # BOX2_HOST/PORT, ICEMAN_*, THOR_LAN_*, SSH_KEY (machine-local, not in git)
 # w253: resume-copy golden-j217/top.bin box2 -> dad1 through the VM (the tunnel is slow: ~1 MB/s). Restartable by offset.
-SSHB="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=20 -i /workspace/card_session_ed25519 -p 2241 root@127.0.0.1"
+SSHB="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=20 -i $SSH_KEY -p $BOX2_PORT root@$BOX2_HOST"
 TOTAL=733159424
 while :; do
   have=$(/workspace/rad-local/bin/ssh-dad1.sh 'stat -c %s /data/w253/slices/golden-j217/top.bin' 2>/dev/null)

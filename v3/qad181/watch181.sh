@@ -6,7 +6,7 @@
 set -u
 cd /data/q27/w154 && source env.sh
 CARDS=${CARDS:-7}
-B="ssh -i /root/.ssh/dbox -o StrictHostKeyChecking=no root@10.29.6.6"
+B="ssh -i ${DBOX_KEY:?set DBOX_KEY} -o StrictHostKeyChecking=no root@${BOX2_LAN_HOST:?set BOX2_LAN_HOST}"
 log() { echo "$(TZ=America/Chicago date '+%m-%d %-I:%M %p CST') $*" | tee -a $W/watch181.log; }
 for spec in "$@"; do
   IFS=: read mix tag ck <<< "$spec"
@@ -17,9 +17,9 @@ for spec in "$@"; do
     $B "cd /data/q27/w154 && source env.sh && nice -n 10 \$PY \$CODE/v3/qad181/eval181.py $tag vl/$mix eval/$mix --host /data/q27/multi/host.json --served served/$mix.json --scales runs/$ck >> eval/$mix/$tag.out 2>&1 && rm -rf eval/$mix/$tag/level" \
       || { log "$mix $tag: build FAILED"; continue; }
     mkdir -p eval/$mix/$tag
-    rsync -a -e "ssh -i /root/.ssh/dbox -o StrictHostKeyChecking=no" root@10.29.6.6:/data/q27/w154/eval/$mix/$tag/{mix.rad,final.recipe,census.txt,mix.txt} eval/$mix/$tag/ \
+    rsync -a -e "ssh -i ${DBOX_KEY:?set DBOX_KEY} -o StrictHostKeyChecking=no" root@${BOX2_LAN_HOST:?set BOX2_LAN_HOST}:/data/q27/w154/eval/$mix/$tag/{mix.rad,final.recipe,census.txt,mix.txt} eval/$mix/$tag/ \
       || { log "$mix $tag: pull FAILED"; continue; }
-    mkdir -p runs/$ck && rsync -a -e "ssh -i /root/.ssh/dbox -o StrictHostKeyChecking=no" root@10.29.6.6:/data/q27/w154/runs/$ck/ runs/$ck/
+    mkdir -p runs/$ck && rsync -a -e "ssh -i ${DBOX_KEY:?set DBOX_KEY} -o StrictHostKeyChecking=no" root@${BOX2_LAN_HOST:?set BOX2_LAN_HOST}:/data/q27/w154/runs/$ck/ runs/$ck/
   fi
   while :; do
     for c in ${CARDS//,/ }; do

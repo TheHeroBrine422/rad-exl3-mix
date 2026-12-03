@@ -1,4 +1,4 @@
-# 4070 container /data (= thanos /mnt/kobold/radiance-data) — keep / delete plan (lead, 12-02; awaiting the user's OK)
+# 4070 container /data (the 4070 sandbox's data volume) — keep / delete plan (lead, 12-02; awaiting the user's OK)
 
 Inventory (`inv-data.json`, `inv-yb.json`, `rad-local/bin/yb_inventory.py`): 1,079 GB total; `yb/` 1,002 GB of which 981 GB is
 `.safetensors` (quantized Qwen3.5-0.8B weight levels for experiment arms + Hessian snapshots); everything outside `yb/` 77 GB.
@@ -19,7 +19,7 @@ Every large `yb/` group is a logged experiment with its code in the repo (d1103�
 - `.safetensors` under `yb/` outside the keep list: ≈ 882 GB (d1109 182 GB, d1108 91, d1111 87, d1103 80, d1105 77, w64 70, snap* 32
   (YAQA Sketch B), q-k* experiment arms (eB, dy, bdiag, yb, edycub, dymix, dylong, edy, exh, exw, pis, pmix, bhout, …) ~120, w103 25,
   d1107 24, d1112 16, d1106 14, w79 10, sib27test 9, w07 7, d1104 7, w10 6, w75 3, d1113 3, small rest).
-- `/data/.hf_token` (a copy of the user's HF token) — remove or move somewhere safer (user's call).
+- a stray credentials file in `/data` — remove or move somewhere safer (user's call; details in `rad-local`).
 
 ## Then
 Copy the kept ≈ 196 GB into the workspace (`/workspace/data-ext/radiance-data-4070/`, 450 GB free) or box2 `/hero` (3.2 TB) — the

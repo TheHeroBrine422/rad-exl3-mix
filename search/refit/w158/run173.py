@@ -19,8 +19,19 @@ Per spec (ROOT/mix, ROOT/census, ROOT/scores):
   the container is deleted once every slice of its spec is scored (the .mix and census stay)."""
 import json, os, queue, re, shutil, subprocess, sys, threading, time
 
+def hosts_env():
+    """KEY=VALUE lines of the machine-local hosts file (not in git); environment variables win."""
+    d = {}
+    try:
+        for l in open(os.environ.get("RAD_HOSTS_ENV", "/workspace/rad-local/hosts.env")):
+            if "=" in l and not l.lstrip().startswith("#"): k, v = l.split("=", 1); d[k.strip()] = v.strip().strip("'\"")
+    except OSError: pass
+    d.update({k: v for k, v in os.environ.items() if k in d or k.startswith(("BOX2_", "ICEMAN_", "LOCAL_LLM", "SSH_KEY", "DBOX_"))})
+    return d
+
+
 Q = "/data/q27"; W = f"{Q}/w158"; E = f"{Q}/rad10-e157b"; PY = f"{Q}/venv/bin/python"
-BOX = ["ssh", "-i", "/root/.ssh/dbox", "-o", "StrictHostKeyChecking=no", "-o", "Compression=no", "-c", "aes128-gcm@openssh.com", "root@10.29.6.6"]
+BOX = ["ssh", "-i", os.environ["DBOX_KEY"], "-o", "StrictHostKeyChecking=no", "-o", "Compression=no", "-c", "aes128-gcm@openssh.com", "root@" + os.environ["BOX2_LAN_HOST"]]
 LOCKS = {"ds8": f"{Q}/locks", "box2": "/data/q27/locks"}
 LOGL = threading.Lock()
 

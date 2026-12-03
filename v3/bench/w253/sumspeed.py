@@ -3,10 +3,21 @@
 prefill tok/s by context, decode (batch 1) tok/s + ms/step + tokens/step + draft acceptance, batch 4 / 8 aggregate, per (file, DFlash2) row, ours vs oot (median of the timed runs;
 min-max in brackets), mean card power / sclk during the row. Rows with a -r2 suffix are the reversed-order repeat; reported as extra repeats of the same cell."""
 import csv, glob, json, os, re, statistics as st, subprocess, sys
+
+def hosts_env():
+    """KEY=VALUE lines of the machine-local hosts file (not in git); environment variables win."""
+    d = {}
+    try:
+        for l in open(os.environ.get("RAD_HOSTS_ENV", "/workspace/rad-local/hosts.env")):
+            if "=" in l and not l.lstrip().startswith("#"): k, v = l.split("=", 1); d[k.strip()] = v.strip().strip("'\"")
+    except OSError: pass
+    d.update({k: v for k, v in os.environ.items() if k in d or k.startswith(("BOX2_", "ICEMAN_", "LOCAL_LLM", "SSH_KEY", "DBOX_"))})
+    return d
+
 M = sys.argv[1] if len(sys.argv) > 1 else "dad1"
 D = f"/workspace/rad-exl3-mix/data/w253/res-{M}"; os.makedirs(D, exist_ok=True)
 SSH = {"dad1": ["/workspace/rad-local/bin/ssh-dad1.sh"],
-       "box2": ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=20", "-i", "/workspace/card_session_ed25519", "-p", "2241", "root@127.0.0.1"]}[M]
+       "box2": ["ssh", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=20", "-i", hosts_env()["SSH_KEY"], "-p", hosts_env()["BOX2_PORT"], "root@" + hosts_env()["BOX2_HOST"]]}[M]
 def run(c): return subprocess.run(SSH + [c], capture_output=True).stdout
 pre = "sp-" if M == "dad1" else "sp2-"
 for t in run(f"cd /data/w253/res && ls {pre}*.done 2>/dev/null").decode().split():

@@ -182,9 +182,9 @@ The challenge scores mean KLD vs the bf16 model on a **private** corpus drawn li
   calib verify** (drawn like the private corpus). **Final picks** (user, 2026-11-13): ver4 (calib verify, frozen) + a
   fresh xcorp part, pooled best with the calib part as a veto (`docs/design/eval-data.md`); keep the rest of verify
   unspent. Fitting and search share the merged fit + search pool (2026-11-13).
-- **The user's traces never leave our own machines** (iceman, the 4070, colo, Thor, the VM, the dad's RDNA4 boxes): no donated-compute job may
+- **The user's traces never leave our own machines** (iceman, the 4070, colo, Thor, the VM, the other user-owned RDNA4 boxes): no donated-compute job may
   carry them or anything derived per document (goldens, slices). Donor jobs use xcorp / calib-based data only;
-  trace-based evals run on our cards. The user's dad's boxes count as ours (user, 2026-11-04). **box2 (the lent 4× R9700 box) counts as ours too (user, 2026-11-12):** trace / session-derived data and xcorp goldens may go there.
+  trace-based evals run on our cards. The other user-owned RDNA4 boxes count as ours (user, 2026-11-04). **box2 (the lent 4× R9700 box) counts as ours too (user, 2026-11-12):** trace / session-derived data and xcorp goldens may go there.
   Corpus list: `docs/CORPORA.md` (light, public), details and locations in `local/notes/corpora.md`.
 - **Unpublished material others share** (papers, PDFs, DMs, screenshots) stays out of the repo: notes in
   `local/research/`, files under `/workspace/references/` (user 2026-11-04).

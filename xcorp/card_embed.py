@@ -3,7 +3,18 @@
 on iceman (sts_query prompt: symmetric similarity), save vecs.npy + cards.jsonl, then every card's top-10 neighbours (cosine)."""
 import glob, json, os, sys, urllib.request
 import numpy as np
-API = os.environ.get("EMB_API", "http://192.168.1.7:8001/v1/embeddings"); MODEL = "harrier-oss-v1-0.6b"
+
+def hosts_env():
+    """KEY=VALUE lines of the machine-local hosts file (not in git); environment variables win."""
+    d = {}
+    try:
+        for l in open(os.environ.get("RAD_HOSTS_ENV", "/workspace/rad-local/hosts.env")):
+            if "=" in l and not l.lstrip().startswith("#"): k, v = l.split("=", 1); d[k.strip()] = v.strip().strip("'\"")
+    except OSError: pass
+    d.update({k: v for k, v in os.environ.items() if k in d or k.startswith(("BOX2_", "ICEMAN_", "LOCAL_LLM", "SSH_KEY", "DBOX_"))})
+    return d
+
+API = os.environ.get("EMB_API") or hosts_env().get("LOCAL_LLM_API", "http://localhost:8001/v1") + "/embeddings"; MODEL = "harrier-oss-v1-0.6b"
 out = sys.argv[1]; cards = []
 for d in sys.argv[2:]:
     for f in sorted(glob.glob(os.path.join(d, "*.json"))):

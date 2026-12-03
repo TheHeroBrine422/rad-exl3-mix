@@ -12,7 +12,7 @@ Units (the queue, in order of preference):
          (k_min / k_max, max_unit_est_h of the model's estimate). Each level is built on exactly one host.
 Hosts (CONF "hosts"): {name, cmd: argv that starts `python -m rxrun.hostd HOSTCONF` there (ssh line; [] -> local, tests),
 python, hostconf, unit_levels, slots {level, eval}, reconnect_s}. Plain ssh lines with stdin passed through (not
-ssh-box2.sh, which base64-wraps the command and drops stdin). A refused connection to box2 (127.0.0.1:2241) means the
+ssh-box2.sh, which base64-wraps the command and drops stdin). A refused connection to box2 (its forwarded port) means the
 user's forward is down: the host stays disconnected and the others go on (status says so).
 Same staged tree: every hello carries the settings stamp and hostd's tree stamp (sources of the staged tree + the
 fork); a host whose stamps differ from the first host's (or CONF "expect") is refused: restage it (README "Multi-host").
