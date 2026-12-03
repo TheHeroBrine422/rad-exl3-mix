@@ -1,0 +1,22 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon RX 9070 XT gfx1201; rate K2.75 mad, a / y bf16, 10 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   34816   5120   512  a8          1586.9     1563.3   115.0  y 7af52a92c6693801
+gate_up   34816   5120  2048  a8          5491.8     5416.7   133.0  y 628eabbc1cd6d9d0
+down       5120  17408   512  a8           959.9      892.9    95.1  y 8bb1ff02bf618f8e
+down       5120  17408  2048  a8          2901.5     2856.4   125.8  y ccf01f16aebef420
+gdn_qkv   10240   5120   512  a8           565.5      546.5    94.9  y 8a64e6b7464e9723
+gdn_qkv   10240   5120  2048  a8          1717.1     1663.6   125.1  y a7d1d54c24eb95e1
+gdn_z      6144   5120   512  a8           380.7      378.6    84.6  y 7d6b7f68765730c3
+gdn_z      6144   5120  2048  a8          1184.4     1100.8   108.8  y 8741533dfb9b7928
+attn_qg   12288   5120   512  a8           693.7      660.5    92.9  y e5d2d78e8ecf1e14
+attn_qg   12288   5120  2048  a8          2034.5     1968.4   126.7  y f6f7c2cedfe7056d
+attn_k     1024   5120   512  a8           129.4      128.2    41.5  y 162eaafdf8268ff0
+attn_k     1024   5120  2048  a8           332.5      330.8    64.6  y bd902004b348c594
+attn_v     1024   5120   512  a8           129.3      128.1    41.5  y cb8c22223260ee30
+attn_v     1024   5120  2048  a8           323.8      315.0    66.3  y f1367a76ef90639f
+attn_o     5120   6144   512  a8           373.4      365.6    86.3  y cd0f72b4e9214a4c
+attn_o     5120   6144  2048  a8          1149.4     1094.5   112.1  y 7962858b5940ccaf
+ssm_out    5120   6144   512  a8           383.4      376.8    84.0  y 2c9ea2fb1dd161f6
+ssm_out    5120   6144  2048  a8          1133.6     1074.0   113.7  y 894c9b2a14f7da7e
+layer M   512 a8  : GDN   3876.4 us, attention   3872.6 us, mean (48 GDN : 16 attention)   3875.4 us
+layer M  2048 a8  : GDN  12428.5 us, attention  12233.5 us, mean (48 GDN : 16 attention)  12379.7 us

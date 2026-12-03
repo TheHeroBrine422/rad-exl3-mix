@@ -1,0 +1,54 @@
+diff --git a/plugins/exl3i/exl3i_8a8.hip.h b/plugins/exl3i/exl3i_8a8.hip.h
+index b20c9d1..bb302a3 100644
+--- a/plugins/exl3i/exl3i_8a8.hip.h
++++ b/plugins/exl3i/exl3i_8a8.hip.h
+@@ -122,6 +122,9 @@ constexpr uint32_t kGroupM = 8;
+ constexpr int kRbBias = 0x4B400000;
+ constexpr float kRbBiasF = 12582912.0f;
+ constexpr uint32_t kRbFlush = 8;
++#ifndef EXL3I_A8_EXACT
++#define EXL3I_A8_EXACT 1   // W256 experiment: each block's int sums converted exactly and folded (no 1.5 2^23 bias)
++#endif
+ 
+ // What one launch covers: one column chunk of the weight (its int8 plane), every row.
+ struct Tile {
+@@ -254,7 +257,7 @@ __device__ __forceinline__ void exl3_8a8_body_at(const Tile& p, uint32_t bm, uin
+                 const i2v af = frag_of(cur[i], ks);
+ #pragma unroll
+                 for (uint32_t j = 0; j < kPTA; ++j)
+-                    raw[i][j] = mma8(af, bf[j], (half == 0u && ks == 0u) ? __builtin_bit_cast(f8v, (i8v)(kRbBias))
++                    raw[i][j] = mma8(af, bf[j], (half == 0u && ks == 0u) ? __builtin_bit_cast(f8v, (i8v)(EXL3I_A8_EXACT ? 0 : kRbBias))
+                                                                          : raw[i][j]);
+             }
+         }
+@@ -263,7 +266,7 @@ __device__ __forceinline__ void exl3_8a8_body_at(const Tile& p, uint32_t bm, uin
+     for (uint32_t kb = 0; kb < nkb; ++kb) {
+         tile(kb, 0u, w0, w1);
+         tile(kb, 1u, w1, w0);
+-        if (kb % kRbFlush == 0u && kb) {   // the last kRbFlush blocks' bias, before this fold
++        if (!EXL3I_A8_EXACT && kb % kRbFlush == 0u && kb) {   // the last kRbFlush blocks' bias, before this fold
+ #pragma unroll
+             for (uint32_t i = 0; i < kPTW; ++i)
+ #pragma unroll
+@@ -280,7 +283,8 @@ __device__ __forceinline__ void exl3_8a8_body_at(const Tile& p, uint32_t bm, uin
+ #pragma unroll
+             for (uint32_t i = 0; i < kPTW; ++i)
+ #pragma unroll
+-                for (uint32_t t = 0; t < 8; ++t) out[i][j][t] = __builtin_fmaf(raw[i][j][t], as, out[i][j][t]);
++                for (uint32_t t = 0; t < 8; ++t)
++                    out[i][j][t] = __builtin_fmaf(EXL3I_A8_EXACT ? (float)__builtin_bit_cast(i8v, raw[i][j])[t] : raw[i][j][t], as, out[i][j][t]);
+         }
+     }
+ 
+@@ -295,8 +299,10 @@ __device__ __forceinline__ void exl3_8a8_body_at(const Tile& p, uint32_t bm, uin
+ #pragma unroll
+         for (uint32_t i = 0; i < kPTW; ++i) {
+             f8v& v = out[i][j];
++            if (!EXL3I_A8_EXACT) {
+ #pragma unroll
+-            for (uint32_t t = 0; t < 8; ++t) v[t] = __builtin_fmaf(-kRbBiasF, corr[j], v[t]);
++                for (uint32_t t = 0; t < 8; ++t) v[t] = __builtin_fmaf(-kRbBiasF, corr[j], v[t]);
++            }
+ #pragma unroll
+             for (uint32_t s = 1; s < 8; s <<= 1)   // bits 0-2: the slot
+ #pragma unroll
