@@ -66,7 +66,7 @@ for tag in tags:
     except Exception as e: print("plot failed", e)
 
 # swap to K + 1 at K2.5 (secondary)
-b35, sw35 = load_swaps("K25", "K3.5")
+b35, sw35 = load_swaps("K25", "wq")
 if sw35 and "K25" in tags:
     nq = nariq("K25"); keys = sorted(set(nq) & set(sw35)); g = np.array([b35 - sw35[k] for k in keys]); lc = np.array([nq[k]["l_c"] for k in keys])
     res["K25_to_K3.5"] = {"n": len(keys), "spearman_lc": sp(lc, g), "sum_gain": float(g.sum())}

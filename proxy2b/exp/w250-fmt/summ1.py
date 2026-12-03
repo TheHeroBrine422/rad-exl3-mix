@@ -8,18 +8,7 @@ import numpy as np
 
 D, G = sys.argv[1:3]
 
-def pcmp(a, b, boot=2000):
-    m = json.load(open(f"{G}/kld.json"))
-    A = np.fromfile(a, np.float32).reshape(-1, 4); B = np.fromfile(b, np.float32).reshape(-1, 4)
-    gen = A[:, 2] > 0; sa, sb, n = [], [], []
-    for d in m["docs"]:
-        k = d["tokens"] - 1 - d["score_from"]; s = slice(d["row0"], d["row0"] + k); gg = gen[s]
-        sa.append(A[s, 0][gg].sum()); sb.append(B[s, 0][gg].sum()); n.append(gg.sum())
-    sa, sb, n = map(np.asarray, (sa, sb, n))
-    rng = np.random.default_rng(0); idx = rng.integers(0, len(n), (boot, len(n)))
-    ratio = sb[idx].sum(1) / sa[idx].sum(1); lo, hi = np.percentile(ratio, [2.5, 97.5])
-    return {"kld_A": float(sa.sum() / n.sum()), "kld_B": float(sb.sum() / n.sum()), "ratio": float(sb.sum() / sa.sum()), "ci": [float(lo), float(hi)],
-            "docs": int(len(n)), "positions": int(n.sum())}
+from pcmp_lite import pcmp
 
 def R(tag):
     f = f"{D}/{tag}/result.json"

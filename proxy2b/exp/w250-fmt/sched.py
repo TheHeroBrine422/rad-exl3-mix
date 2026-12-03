@@ -5,7 +5,7 @@ JOBS.txt: one job a line, `TAG<TAB>shell command` (blank / # lines skipped; the 
 so appending jobs to a running queue works). A job runs as `flock card<N>.lock bash -c CMD` with HIP_VISIBLE_DEVICES=N and
 CARD=N (cards are shared by lock with every other job on the box; wait, never kill another's job), in env.sh's environment.
 Done = $DONE/TAG.done exists (written by the scheduler when the command exits 0); a job another scheduler instance runs is
-skipped through $DONE/TAG.lock (flock). Failed jobs write TAG.fail and are not retried until it is removed. Restartable:
+skipped through $DONE/TAG.lock (flock). A failed job is retried twice (resumes from its own state files), then writes TAG.fail and is not retried until it is removed. Restartable:
 kill and rerun freely (the job commands themselves resume from their own state files)."""
 import argparse, fcntl, os, subprocess, sys, time
 
@@ -32,8 +32,11 @@ def worker(card):
         env = dict(os.environ, CARD=str(card), HIP_VISIBLE_DEVICES=str(card))
         log = f"/data/q27/w250/logs/{tag}.log"; t0 = time.time()
         print(time.strftime("%T"), f"card{card} start {tag}", flush=True)
-        r = subprocess.run(["flock", f"{a.locks}/card{card}.lock", "bash", "-c", f"source /data/q27/w250/env.sh; export HIP_VISIBLE_DEVICES={card}; {cmd}"],
-                           stdout=open(log, "a"), stderr=subprocess.STDOUT, env=env)
+        for attempt in range(3):          # GPU faults happen on this box ("illegal memory access"): retry, jobs resume from their state files
+            r = subprocess.run(["flock", f"{a.locks}/card{card}.lock", "bash", "-c", f"source /data/q27/w250/env.sh; export HIP_VISIBLE_DEVICES={card}; {cmd}"],
+                               stdout=open(log, "a"), stderr=subprocess.STDOUT, env=env)
+            if r.returncode == 0: break
+            print(time.strftime("%T"), f"card{card} {tag} attempt {attempt + 1} rc={r.returncode}", flush=True); time.sleep(20)
         open(f"{a.done}/{tag}.{'done' if r.returncode == 0 else 'fail'}", "w").write(f"{time.time() - t0:.0f}s rc={r.returncode}\n")
         print(time.strftime("%T"), f"card{card} {'done' if r.returncode == 0 else 'FAILED'} {tag} {time.time() - t0:.0f}s", flush=True)
         return True
