@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **216**.
+Next free number: **235**.
 
 | # | title | area | runtime | status | started | updated | result |
 |---|---|---|---|---|---|---|---|
@@ -338,4 +338,4 @@ Next free number: **216**.
 | 232 | FIN25 backward-wall snapshot and exact fix (w245) | QAD | none | done | 11-29 | 11-29 | No portable exact/near-exact fix; K+PA2 passes FIN25 but fails FIN30; no deploy; plan-level escalation pending user |
 | 231 | Pass-1 audit workflow implementation + smoke test (w244; view builder + hy4flash runner) | audit | none | full pass running since 11-30 3:05 AM CST | 11-28 | — | Fresh `view-full5`: 841 chunks / 97.75M est tokens / max 118,071 / 0 >120k; restarted 3:30 AM CST at concurrency 2 / timeout 1200 after two 900 s timeouts; restarted chunks are retried |
 | 233 | V3.1 finals plan-level change: ≤1 deep trace per DP rank, existing 2×2 layout, same corpus weighting (w246) | QAD | none | done: plan246 + G trainer + `--pipe-ahead 2 --park-pool-gb 12` pass all gates (w247, #234) | 11-29 | 12-01 | plan SHA 53d63651…; shares within 0.03 pp; deep rows 950,486; w246b resumed; no deploy/QROOT edits |
-| 234 | V3.1 finals deep-window gates on plan246 (w247): G + pipe-ahead 2 + park pool 12; then the finals on plan246 | QAD | none | finals running (FIN25 from 12-01 2:16 AM) | 12-01 | — | 4.00 × 4 + 2.50 deep windows, smoke + resume: 0 OOM, bit-equal to the deployed trainer (130/130 smoke, 8/8 first steps); out/w247.md, exp/qad247 data/qad247 |
+| 234 | V3.1 finals deep-window gates on plan246 (w247): G + pipe-ahead 2 + park pool 12; then the finals on plan246 | QAD | none | **done** (all 5 sizes trained 12-01 → 12-02 3:27 PM; 10 files on HF v3.1-qad/) | 12-01 | 12-02 | final reads data/v31final/FIN*.txt (JV31 2.00 0.820 → 4.00 0.941; JX31 0.707 → 1.002); report reads 12-03: public 0.767 → 0.964, new-source JN-gap 0.793 → 0.963, JN-ood 0.871 → 0.985 (w252), vram ratios ≈ host-emb; 4.00 JX31 = one chat doc; snapshot curves data/v31final/snapshots-j217.tsv |
