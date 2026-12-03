@@ -1,0 +1,6 @@
+NSEQ=4 ours sp-ours-v3-3.00-he-dfon-B-s rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 2048 --pf '' --dec1 '' --batches 4
+NSEQ=1 ours sp-ours-v3-3.00-vr-dfon-A-s rel/vram/qwen3.8-27b-exl3-v3-3.00bpw.rad vram on 8448 --pf 2k,8k --dec1 0 --batches ''
+NSEQ=4 ours sp-ours-v3-3.00-vr-dfon-B-s rel/vram/qwen3.8-27b-exl3-v3-3.00bpw.rad vram on 2048 --pf '' --dec1 '' --batches 4
+NSEQ=4 oot sp-oot-v3-3.00-he-dfon-B-s rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram on 2048 --pf '' --dec1 '' --batches 4
+NSEQ=1 oot sp-oot-v3-3.00-vr-dfon-A-s rel/vram/qwen3.8-27b-exl3-v3-3.00bpw.rad vram on 8448 --pf 2k,8k --dec1 0 --batches ''
+NSEQ=4 oot sp-oot-v3-3.00-vr-dfon-B-s rel/vram/qwen3.8-27b-exl3-v3-3.00bpw.rad vram on 2048 --pf '' --dec1 '' --batches 4

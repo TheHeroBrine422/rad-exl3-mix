@@ -1,0 +1,5 @@
+NSEQ=2 oot-fix sp-oot-fix-v3-2.00-he-dfoff-A rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 16448 --pf 2k,8k,16k --dec1 0,8k --batches ""
+NSEQ=8 oot-fix sp-oot-fix-v3-2.00-he-dfoff-B rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram off 4096 --pf "" --dec1 "" --batches 4,8
+NSEQ=2 oot-fix sp-oot-fix-v3-2.00-he-dfon-A rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 16448 --pf 2k,8k,16k --dec1 0,8k --batches ""
+NSEQ=8 oot-fix sp-oot-fix-v3-2.00-he-dfon-B rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram on 4096 --pf "" --dec1 "" --batches 4,8
+NSEQ=2 oot-fix sp-oot-fix-v3-3.00-he-dfoff-A rel/host-emb/qwen3.8-27b-exl3-v3-3.00bpw.rad ram off 16448 --pf 2k,8k,16k --dec1 0,8k --batches ""

@@ -24,7 +24,7 @@ cells = {}   # (file, df, build) -> dict of metric -> list
 smi = {}
 for jl in sorted(glob.glob(f"{D}/{pre}*.jsonl")):
     tag = os.path.basename(jl)[:-6]
-    m = re.match(rf"{pre}(ours|oot-nc|oot)-(.+)-df(on|off)-([AB])(-r2)?$", tag)
+    m = re.match(rf"{pre}(ours-rb|ours|oot-nc|oot-wpe|oot-wvo|oot-both|oot-pfwu|oot-pfw|oot-pfu|oot)-(.+)-df(on|off)-([AB])(-r2|-s)?$", tag)
     if not m: continue
     b, f, df, t, r2 = m.groups()
     c = cells.setdefault((f, df, b), {})
@@ -52,18 +52,22 @@ for jl in sorted(glob.glob(f"{D}/{pre}*.jsonl")):
                     pw.append(float(x[pi[0]])); sc.append(float(re.search(r"\((\d+)", x[si[0]]).group(1)))
                 except Exception: pass
             c.setdefault("power W (mean of 2 s samples)", []).append(st.mean(pw) if pw else 0); c.setdefault("sclk MHz (mean)", []).append(st.mean(sc) if sc else 0)
+BUILDS = ["ours", "oot", "ours-rb", "oot-nc", "oot-wpe", "oot-wvo", "oot-both", "oot-pfw", "oot-pfu", "oot-pfwu"]
 keys = [k for k in dict.fromkeys(k for c in cells.values() for k in c)]
-files = sorted(set(f for f, _, _ in cells)); 
+files = sorted(set(f for f, _, _ in cells))
 print(f"## {M}\n")
+rr = lambda x, y: ('%.3f' % (med(x) / med(y))) if x and y and med(y) else '–'
 for f in files:
     for df in ("on", "off"):
-        if (f, df, "ours") not in cells and (f, df, "oot") not in cells: continue
-        nc = (f, df, "oot-nc") in cells
-        print(f"### {f}, DFlash2 {df}\n\n| metric | ours | oot |{' oot-nochain |' if nc else ''} oot / ours |{' nochain / ours |' if nc else ''}\n|---|---|---|---|" + ("---|---|" if nc else ""))
+        bs = [b for b in BUILDS if (f, df, b) in cells]
+        if "ours" not in bs or "oot" not in bs: continue
+        extra = [b for b in bs if b not in ("ours", "oot")]
+        print(f"### {f}, DFlash2 {df}\n")
+        print("| metric | " + " | ".join(bs) + " | oot / ours |" + "".join(f" {b} / ours |" for b in extra))
+        print("|---|" + "---|" * (len(bs) + 1 + len(extra)))
         for k in keys:
-            a, b, c3 = (cells.get((f, df, x), {}).get(k) for x in ("ours", "oot", "oot-nc"))
-            if not a and not b: continue
+            vals = {b: cells[(f, df, b)].get(k) for b in bs}
+            if not vals["ours"] and not vals["oot"]: continue
             n = 3 if "accept" in k else (2 if "step" in k else 1)
-            rr = lambda x, y: ('%.3f' % (med(x) / med(y))) if x and y and med(y) else '–'
-            print(f"| {k} | {fmt(a, n)} | {fmt(b, n)} |{' ' + fmt(c3, n) + ' |' if nc else ''} {rr(b, a)} |{' ' + rr(c3, a) + ' |' if nc else ''}")
+            print(f"| {k} | " + " | ".join(fmt(vals[b], n) for b in bs) + f" | {rr(vals['oot'], vals['ours'])} |" + "".join(f" {rr(vals[b], vals['ours'])} |" for b in extra))
         print()

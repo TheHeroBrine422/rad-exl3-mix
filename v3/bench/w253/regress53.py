@@ -31,7 +31,7 @@ def metrics():
 
 
 def chat(content, gen):
-    body = {"model": "q", "messages": [{"role": "user", "content": content}], "max_tokens": gen, "temperature": 0}
+    body = {"model": "q", "messages": [{"role": "user", "content": content}], "max_tokens": gen, "temperature": 0, "reasoning_effort": "none"}
     req = urllib.request.Request(U + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     m0 = metrics(); t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=7200) as r:

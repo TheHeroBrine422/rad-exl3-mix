@@ -1,0 +1,1 @@
+ours-rb ours-rb-v3-2.00-he rel/host-emb/qwen3.8-27b-exl3-v3-2.00bpw.rad ram

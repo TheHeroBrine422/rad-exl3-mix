@@ -1,0 +1,12 @@
+I activation arena: not lent -- the 'qwen35_exl3' plugin does not declare at a smaller step size (RadArchProbe::shape_probe_ok)
+I VRAM budget, per card:
+  card total          15.92 GiB
+  already held         2.71 GiB   measured: driver context, code objects, anything else resident
+  activation arena   743.18 MiB   computed from the buffer plan
+  claimable           12.24 GiB
+  static weights       6.86 GiB   off the top: every rank's own shard, and not a share of anything
+    kv cache           2.29 GiB   43% of it -- backs 2 sequences all at 16448 tokens at once, which is the worst case and
+I device allocations: 2 totalling 7.59 GiB, of which 9.16 GiB is the two pools -- the rest is the activation arena and the step staging. Anything on the card past this is the driver or a kernel plugin's own hipMalloc, which this cannot see.
+I                                          card total          15.92 GiB
+I                                          already held         2.71 GiB   measured: driver context, code objects, anything else resident
+I                                          activation arena   743.18 MiB   computed from the buffer plan
