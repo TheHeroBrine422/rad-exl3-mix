@@ -1,0 +1,15 @@
+memory:
+  host-headroom-mib: 8192
+server:
+  host: 127.0.0.1
+  port: 8264
+models:
+  q:
+    model: /hero/q27/models/keptn/ornith-1.5-9b-exl3-v3-m410.rad
+    tp: 1
+    kv-cache-dtype: bf16
+    max-model-len: 4096
+    max-num-seqs: 16
+    max-num-batched-tokens: 2048
+
+
