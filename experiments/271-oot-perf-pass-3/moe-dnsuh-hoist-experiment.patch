@@ -1,0 +1,24 @@
+diff --git a/plugins/exl3i/exl3r4d_common.hip.h b/plugins/exl3i/exl3r4d_common.hip.h
+index 803c07e..e548887 100644
+--- a/plugins/exl3i/exl3r4d_common.hip.h
++++ b/plugins/exl3i/exl3r4d_common.hip.h
+@@ -386,7 +386,8 @@ template <int NPW, int MATS, bool PRE = false, bool EPIB = false, bool EPIC = fa
+ static __device__ __forceinline__ void epilogue_block(const Exl3r4dGemm& p, const Planes& w, const v8f (&acc)[NPW],
+                                                       int col_local, int ksplit, int lane, int cb, int row,
+                                                       bool in_run, bool live, float* lds,
+-                                                      const v8h (*svp)[MATS] = nullptr, int yr16 = 0) {
++                                                      const v8h (*svp)[MATS] = nullptr, int yr16 = 0,
++                                                      const v2u* dsr = nullptr) {
+   constexpr int WV = 8 * MATS / NPW;
+   constexpr float RS = 0.08838834764831845f;  // 1 / sqrt(128)
+   constexpr int OPW = epi_opw<NPW, MATS>();
+@@ -579,7 +580,8 @@ static __device__ __forceinline__ void epilogue_block(const Exl3r4dGemm& p, cons
+     const _Float16* hst = (const _Float16*)((const unsigned char*)lds + kHrotStage);
+     const int nwv = (int)EXL3R4D_BDIM / WAVE32, wv = __builtin_amdgcn_readfirstlane((int)(threadIdx.x / WAVE32));
+     const int rc = row - (lane & 15);
+-    const v2u sr = *(gv2)((const unsigned char*)w.dn_suh + (size_t)(cb * 128 + 4 * lane) * 2);
++    // dsr: the caller's copy of down's suh for this block (a unit of several tiles loads it once: exl3i_moe.hip.h)
++    const v2u sr = dsr ? *dsr : *(gv2)((const unsigned char*)w.dn_suh + (size_t)(cb * 128 + 4 * lane) * 2);
+     for (int i = wv; i < 16; i += nwv) {
+       if (!__builtin_amdgcn_readlane((int)in_run, i)) continue;  // wave-uniform
+       const bool li = __builtin_amdgcn_readlane((int)live, i);

@@ -1,0 +1,175 @@
+diff --git a/common/exl3_arch/exl3_dense_op.h b/common/exl3_arch/exl3_dense_op.h
+index 84a0c10..5ddc777 100644
+--- a/common/exl3_arch/exl3_dense_op.h
++++ b/common/exl3_arch/exl3_dense_op.h
+@@ -384,10 +384,14 @@ inline bool exl3_aq_enabled() { return !exl3_test_pins().aq_off; }
+ /* The decode band's AQ (form xb, mad consumers). */
+ inline bool exl3_aq_xb_enabled() { return !exl3_test_pins().aq_xb_off; }
+ /* exl3i's A8 threshold (exl3i_abi.h); under INT8 VERIFY (EXL3I_INT8_VERIFY, opt-in) exl3i reads the int8 form from
+- * EXL3I_AQ_I8V_MIN_ROWS rows, so the sites issue from there */
+-inline int64_t exl3_aq_min_rows() {
++ * EXL3I_AQ_I8V_MIN_ROWS rows, so a site issues from the largest of its consumers' start rows (exl3i_i8v_min_rows: by
++ * rate; the site writes one form for all of them, and below it each consumer follows its own rate) */
++inline int64_t exl3_aq_min_rows(std::initializer_list<const Exl3DenseWeight*> ws) {
+     static const bool i8v = exl3i_int8_verify_env() != 0;
+-    return i8v ? EXL3I_AQ_I8V_MIN_ROWS : EXL3I_AQ_MIN_ROWS;
++    if (!i8v) return EXL3I_AQ_MIN_ROWS;
++    int64_t rows = EXL3I_AQ_I8V_MIN_ROWS;
++    for (const Exl3DenseWeight* w : ws) rows = std::max<int64_t>(rows, exl3i_i8v_min_rows(exl3i_rate_parse(w->rate)));
++    return rows;
+ }
+ 
+ /* The row buffer every site shares (u8 [max_tok, width]), declared by the first site that turns on: a container AQ
+@@ -468,7 +472,7 @@ struct Exl3Aq {
+         else if (h_buf)      rad::arch::rw(b, o, { x_buf }, { aq_buf, h_buf });
+         else                 rad::arch::rw(b, o, { x_buf }, { aq_buf });
+         op = o; aq = aq_buf; x = x_buf; x2 = x2_buf; h = h_buf; g = norm ? gain : 0; planes = n;
+-        min_rows = exl3_aq_min_rows();
++        min_rows = exl3_aq_min_rows(ws);
+         const bool pair_x = std::strcmp(pre, "silu_mul") == 0 || std::strcmp(pre, "gelu_mul") == 0;
+         this->max_tok = max_tok; this->K = K; this->x_width = pair_x ? 2 * K : K;
+         this->eps = eps; this->wadd = wadd;
+diff --git a/common/exl3import/include/exl3i_abi.h b/common/exl3import/include/exl3i_abi.h
+index 62809ca..f35d207 100644
+--- a/common/exl3import/include/exl3i_abi.h
++++ b/common/exl3import/include/exl3i_abi.h
+@@ -102,6 +102,20 @@ static inline int exl3i_int8_verify_env(void) {
+     const char* s = getenv("EXL3I_INT8_VERIFY");
+     return s && *s && strcmp(s, "0") != 0;
+ }
++/* ... and from which rows, by the weight's rate m / 16: the higher the rate, the later the int8 rows pay (the weight read
++ * grows with the rate, the WMMA saving does not), so past K4 they start a 16-row tile or two later. exl3i_dense takes
++ * the int8 rows by itself from exl3i_i8v_min_rows(m) rows (and reads a producer's aq from EXL3I_AQ_I8V_MIN_ROWS rows,
++ * as before: the producer chose); a producer issues AQ for the verify band from the largest of its consumers' start
++ * rows (one form for all of them: exl3_dense_op.h Exl3Aq), below which each consumer follows its own rate. */
++#ifndef EXL3I_I8V_ROWS_K5
++#define EXL3I_I8V_ROWS_K5 33   /* K4 < rate <= K5 */
++#endif
++#ifndef EXL3I_I8V_ROWS_K6
++#define EXL3I_I8V_ROWS_K6 49   /* rate > K5 */
++#endif
++static inline int exl3i_i8v_min_rows(int m) {
++    return m <= 64 ? EXL3I_AQ_I8V_MIN_ROWS : m <= 80 ? EXL3I_I8V_ROWS_K5 : EXL3I_I8V_ROWS_K6;
++}
+ enum { EXL3I_AQ_FORM_I8 = 0, EXL3I_AQ_FORM_XB = 1 };
+ #define EXL3I_AQ_XB_PLANE_BYTES(K) ((4 * (int64_t)(K) + 12 * ((int64_t)(K) / 128) + 255) / 256 * 256)   /* device code too */
+ static inline int64_t exl3i_aq_xb_plane_bytes(int64_t K) { return EXL3I_AQ_XB_PLANE_BYTES(K); }
+diff --git a/plugins/exl3i/nt.c b/plugins/exl3i/nt.c
+index e19dc68..2c70f03 100644
+--- a/plugins/exl3i/nt.c
++++ b/plugins/exl3i/nt.c
+@@ -276,8 +276,10 @@ static int mad_gemv_on(const RadArgs* a) {
+ /* INT8 VERIFY (opt-in, default off): EXL3I_INT8_VERIFY=1 takes a mad a8g128 launch of EXL3I_AQ_I8V_MIN_ROWS ..
+  * EXL3I_KS_MAX_ROWS rows (the speculative verify past 16 rows: nt_pass's staged-slab form) onto the A8 path's int8 rows
+  * (exl3i_nt.hip.h nt_pass_i8) instead of nt_pass's f16 rows: int8 activations, so another output than off. At 2 ..
+- * 16 rows nt_pass's decode form stays (nt_pass_i8 at one tile was no faster there: exl3i_nt.hip.h). Read once; the test
+- * pin EXL3I_PIN_INT8_VERIFY overrides it (1 on, 2 off). */
++ * 16 rows nt_pass's decode form stays (nt_pass_i8 at one tile was no faster there: exl3i_nt.hip.h). The launch's own
++ * int8 rows start at its rate's row (exl3i_abi.h exl3i_i8v_min_rows: 17 up to K4, later above); a producer's aq is read
++ * from EXL3I_AQ_I8V_MIN_ROWS rows whatever the rate (the producer chose the form for all its consumers). Read once; the
++ * test pin EXL3I_PIN_INT8_VERIFY overrides it (1 on, 2 off). */
+ _Static_assert(EXL3I_AQ_I8V_MIN_ROWS > EXL3I_AQ_XB_MAX_ROWS, "INT8 VERIFY's rows start past the decode band's (form xb)");
+ static int int8_verify_on(void) {
+     static int env = -1;
+@@ -398,7 +400,7 @@ int exl3i_nt_launch(const RadArgs* a, RadStream s) {
+         }
+     }
+     if (!q.g.xr) return RAD_E_INVAL;
+-    q.i8 = kind == EXL3_ACT_A8G && act_a8g128(a) && int8_verify_on() && !q.r16 && q.g.T >= EXL3I_AQ_I8V_MIN_ROWS &&
++    q.i8 = kind == EXL3_ACT_A8G && act_a8g128(a) && int8_verify_on() && !q.r16 && q.g.T >= exl3i_i8v_min_rows(q.m) &&
+            q.g.T <= EXL3I_KS_MAX_ROWS;
+     if (cb == EXL3I_CB_MAD) return exl3i_launch_nt_mad(&q, EXL3I_NPW, s);
+     return RAD_E_UNSUPPORTED;   /* mad is the one codebook (rows.c's constraint refuses the rest at selection) */
+diff --git a/plugins/exl3i/tests/test_ks.hip b/plugins/exl3i/tests/test_ks.hip
+index a47625e..044a16b 100644
+--- a/plugins/exl3i/tests/test_ks.hip
++++ b/plugins/exl3i/tests/test_ks.hip
+@@ -255,10 +255,10 @@ int main(int argc, char** argv) {
+                     return rf > 0 ? mx / rf : 0.0;
+                 };
+                 for (int T : { 2, 3, 4, 8, 16, 17, 24, 32, 33, 48, 49, 64, 65, 80, 96, 97, 128 }) {
+-                    if (T < EXL3I_AQ_I8V_MIN_ROWS) {   // below its rows the switch changes nothing
++                    if (T < exl3i_i8v_min_rows(m)) {   // below the rate's start row the switch changes nothing
+                         const bool same = run8(T, 1, 0, 1)[0] == run8(T, 2, 0, 1)[0];
+-                        std::printf("%-8s %5s %-7s %3d  INT8 VERIFY on == off (below EXL3I_AQ_I8V_MIN_ROWS)%s\n", s.name, rs.c_str(),
+-                                    cbn.c_str(), T, same ? "" : "  DIFFER");
++                        std::printf("%-8s %5s %-7s %3d  INT8 VERIFY on == off (below exl3i_i8v_min_rows = %d)%s\n", s.name, rs.c_str(),
++                                    cbn.c_str(), T, exl3i_i8v_min_rows(m), same ? "" : "  DIFFER");
+                         if (!same) ++FAILS;
+                         continue;
+                     }
+diff --git a/plugins/exl3i/tests/test_moe.hip b/plugins/exl3i/tests/test_moe.hip
+index d57ed27..a78a90d 100644
+--- a/plugins/exl3i/tests/test_moe.hip
++++ b/plugins/exl3i/tests/test_moe.hip
+@@ -3,7 +3,8 @@
+ //
+ // Usage:
+ //   test_moe EXL3I.so [--mode <f16|auto|dot|i8>]
+-//   test_moe EXL3I.so --bench [--mode <f16|auto|dot|i8>]
++//   test_moe EXL3I.so --bench [--mode <f16|auto|dot|i8>] [--shapes SUBSTR[,SUBSTR..]] [--tokens N[,N..]]
++//     (--shapes: only the bench shapes whose name contains one of the substrings; --tokens: those pass lengths)
+ //
+ // Modes:
+ //   When EXL3I_MOE_MODE is unset and --mode is omitted (ctest default), test_moe runs:
+@@ -1368,6 +1369,9 @@ static bool build_bench_weights(const BenchShape& sh, Arena& war, BenchWeights*
+            upload_op_tabs(EXL3I_MOE_DOWN, bw->dn_p, &bw->dn_tabs);
+ }
+ 
++static std::vector<std::string> BENCH_SHAPES;   // --shapes: name substrings (empty: every shape)
++static std::vector<int64_t> BENCH_TOKENS;       // --tokens (empty: the default lengths)
++
+ static void bench_shape(const BenchShape& sh) {
+     Arena war;
+     BenchWeights bw;
+@@ -1387,7 +1391,8 @@ static void bench_shape(const BenchShape& sh) {
+ 
+     const Exl3iMoePos* at_gu = exl3i_moe_positions(EXL3I_MOE_GATE_UP);
+     const Exl3iMoePos* at_dn = exl3i_moe_positions(EXL3I_MOE_DOWN);
+-    for (int64_t ntok : {1, 2, 4, 6, 8, 16, 64, 256, 2048}) {   // 2048: a prefill chunk (~128 rows an expert at top_k 8 of 128)
++    const std::vector<int64_t> toks = BENCH_TOKENS.empty() ? std::vector<int64_t>{1, 2, 4, 6, 8, 16, 64, 256, 2048} : BENCH_TOKENS;
++    for (int64_t ntok : toks) {   // 2048: a prefill chunk (~128 rows an expert at top_k 8 of 128)
+         RNG = 0x1234567ull + (uint64_t)ntok;
+         const Routing rt = make_routing(ntok, sh.k, sh.ne, 1, 0, 0, 0);
+         const int64_t T = rt.T;
+@@ -1496,21 +1501,38 @@ static void run_bench() {
+         { "Gemma-4 26B-A4B TP2 (K4.0)",        64, 64,  768, 2816,  64,  8, 1,  0.0 },
+         { "Gemma-4 26B-A4B TP2 (K5.0)",        80, 80,  768, 2816,  64,  8, 1,  0.0 },
+     };
+-    for (const BenchShape& sh : shapes) bench_shape(sh);
++    for (const BenchShape& sh : shapes) {
++        bool take = BENCH_SHAPES.empty();
++        for (const std::string& f : BENCH_SHAPES) take = take || std::strstr(sh.name, f.c_str()) != nullptr;
++        if (take) bench_shape(sh);
++    }
+ }
+ 
+ int main(int argc, char** argv) {
+     if (argc < 2) {
+-        std::fprintf(stderr, "usage: test_moe EXL3I.so [--bench] [--mode <f16|auto|dot|i8>]\n");
++        std::fprintf(stderr, "usage: test_moe EXL3I.so [--bench [--shapes SUBSTR,..] [--tokens N,..]] [--mode <f16|auto|dot|i8>]\n");
+         return 2;
+     }
+     bool bench_mode = false;
+     std::string cli_mode;
++    auto split = [](const char* v) {
++        std::vector<std::string> out;
++        for (const char* p = v; *p;) {
++            const char* e = std::strchr(p, ',');
++            out.emplace_back(p, e ? (size_t)(e - p) : std::strlen(p));
++            p = e ? e + 1 : p + std::strlen(p);
++        }
++        return out;
++    };
+     for (int i = 2; i < argc; ++i) {
+         if (!std::strcmp(argv[i], "--bench")) {
+             bench_mode = true;
+         } else if (!std::strcmp(argv[i], "--mode") && i + 1 < argc) {
+             cli_mode = argv[++i];
++        } else if (!std::strcmp(argv[i], "--shapes") && i + 1 < argc) {
++            BENCH_SHAPES = split(argv[++i]);
++        } else if (!std::strcmp(argv[i], "--tokens") && i + 1 < argc) {
++            for (const std::string& t : split(argv[++i])) BENCH_TOKENS.push_back(std::atoll(t.c_str()));
+         } else {
+             std::fprintf(stderr, "unknown argument: %s\n", argv[i]);
+             return 2;

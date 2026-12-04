@@ -1,0 +1,6 @@
+CARD=2,EXL3I_INT8_VERIFY=1 s3r newr-q5-t64 rel/q5.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 s3a lo32-q6-t64 rel/q6.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 s3a lo32-q5-t64 rel/q5.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 s3b lo48-q6-t64 rel/q6.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 s3b lo48-q5-t64 rel/q5.rad ram 64
+CARD=2 s3r offr-q5-t64 rel/q5.rad ram 64

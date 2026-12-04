@@ -1,0 +1,8 @@
+CARD=3,NSEQ=2,TP=1 m0 sp-m0-g475-tp1-dfoff-A-r1 rel/g475.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m3 sp-m3-g475-tp1-dfoff-A-r1 rel/g475.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m0 sp-m0-g300-tp1-dfoff-A-r1 rel/g300.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m3 sp-m3-g300-tp1-dfoff-A-r1 rel/g300.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m3 sp-m3-g475-tp1-dfoff-A-r2 rel/g475.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m0 sp-m0-g475-tp1-dfoff-A-r2 rel/g475.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m3 sp-m3-g300-tp1-dfoff-A-r2 rel/g300.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 m0 sp-m0-g300-tp1-dfoff-A-r2 rel/g300.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
