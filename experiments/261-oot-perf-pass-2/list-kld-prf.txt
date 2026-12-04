@@ -1,0 +1,2 @@
+CARD=2 prf prf-q2-a8 rel/q2.rad ram 0
+CARD=2 prf prf-q2-t64 rel/q2.rad ram 64

@@ -1,0 +1,86 @@
+diff --git a/plugins/exl3i/exl3i_a8_prep.hip b/plugins/exl3i/exl3i_a8_prep.hip
+index 3301fdf..dd55d39 100644
+--- a/plugins/exl3i/exl3i_a8_prep.hip
++++ b/plugins/exl3i/exl3i_a8_prep.hip
+@@ -422,6 +422,45 @@ extern "C" int exl3i_aq_actq(const Exl3iAqArgs* a, void* stream) {
+ // one dword exchanged with lane ^ 16 a tile (exl3i_a8.h exl3i_wdec8_send / _frag), and the lane's 32 bytes
+ // stored whole: a wave writes its 1 KiB supertile contiguously.
+ // One wave's (16-row tile rt of the chunk, 64-k supertile ks): wdec8's unit, also the fused GEMM's (below).
++// A supertile's code words (its four 16-k tiles of the 16-row strip rt), and its decode from them into the plane: the
++// fused GEMM's decode hook fetches a supertile ahead of the one it decodes (wdec8_super does both at once).
++template <class R>
++static __device__ __forceinline__ void wdec8_fetch(const Exl3iA8Args& a, const R& plan, int rt, int ks,
++                                                   unsigned (&wd)[4][2][R::NW]) {
++  constexpr int NW = R::NW;
++  const int WORDS = R::words(a.m);
++  const int ntiles = a.N / 16;
++  const gu8 codes = (gu8)(const unsigned char*)a.codes;
++  const size_t tn = (size_t)a.c0 / 16 + rt;
++#pragma unroll
++  for (int t = 0; t < 4; t++) {
++    const gu8 tb = codes + (((size_t)(4 * ks + t)) * ntiles + tn) * WORDS * 4;
++#pragma unroll
++    for (int r = 0; r < 2; r++)
++#pragma unroll
++      for (int x = 0; x < NW; x++) wd[t][r][x] = *(gu32)(tb + 4u * (unsigned)plan.woff[r][x]);
++  }
++}
++template <class R>
++static __device__ __forceinline__ void wdec8_put(const Exl3iA8Args& a, const R& plan, int rt, int ks, int lane,
++                                                 const unsigned (&wd)[4][2][R::NW]) {
++  const int ksuper = a.K / 64;
++  unsigned o[8];
++#pragma unroll
++  for (int t = 0; t < 4; t++) {
++    unsigned d[2];
++    plan.decode8(wd[t], d);
++    const unsigned recv = (unsigned)__shfl_xor((int)exl3i_wdec8_send(lane, d[0], d[1]), 16, WAVE32);
++    unsigned lo, hi;
++    exl3i_wdec8_frag(lane, d[0], d[1], recv, &lo, &hi);
++    o[2 * t] = lo;
++    o[2 * t + 1] = hi;
++  }
++  unsigned char* const dst = (unsigned char*)a.wq + ((size_t)rt * ksuper + ks) * 1024 + lane * 32;
++  *(v4u*)dst = (v4u){o[0], o[1], o[2], o[3]};
++  *(v4u*)(dst + 16) = (v4u){o[4], o[5], o[6], o[7]};
++}
++
+ template <class R>
+ static __device__ __forceinline__ void wdec8_super(const Exl3iA8Args& a, const R& plan, int rt, int ks, int lane) {
+   constexpr int NW = R::NW;
+@@ -500,6 +539,10 @@ extern "C" int exl3i_a8_wdec8(const Exl3iA8Args* a, void* stream) {
+   return wdec8_cb<EXL3I_DEV_CB_MAD>(a, stream);
+ }
+ 
++#ifndef EXL3I_A8D_FETCH_AHEAD   // the fused GEMM's decode hook: 1 fetches a supertile's codes ahead of its decode
++#define EXL3I_A8D_FETCH_AHEAD 1
++#endif
++
+ // ============================================================================= the fused A8 GEMM (FUSE, mad)
+ // The GEMM (exl3i_8a8.hip.h, exl3i_a8_gemm.hip's tile) decodes its own weight: a block first claims 16-row strips of
+ // its 128-row weight tile bn (counters ctl[3 bn]: claimed, decoded, finished) and decodes each into the plane as
+@@ -544,7 +587,24 @@ void exl3i_a8_gemmd_kernel(exl3i_8a8::Tile p, Exl3iA8Args a, unsigned* ctl) {
+     __syncthreads();
+     if (st >= 8u) break;
+     const int rt = (int)(bn * 8u + st);
++#if EXL3I_A8D_FETCH_AHEAD
++    {   // a supertile's code words a supertile ahead of its decode (IQR-V4's begin hook: no memory round trip a unit)
++      unsigned cur[4][2][R::NW], nxt[4][2][R::NW];
++      if (wave < ksuper) wdec8_fetch<R>(a, plan, rt, wave, cur);
++      for (int ks = wave; ks < ksuper; ks += 8) {
++        if (ks + 8 < ksuper) wdec8_fetch<R>(a, plan, rt, ks + 8, nxt);
++        wdec8_put<R>(a, plan, rt, ks, lane, cur);
++#pragma unroll
++        for (int t = 0; t < 4; t++)
++#pragma unroll
++          for (int r = 0; r < 2; r++)
++#pragma unroll
++            for (int x = 0; x < R::NW; x++) cur[t][r][x] = nxt[t][r][x];
++      }
++    }
++#else
+     for (int ks = wave; ks < ksuper; ks += 8) wdec8_super<R>(a, plan, rt, ks, lane);
++#endif
+     __threadfence();
+     __syncthreads();
+     if (wave == 0) __hip_atomic_fetch_add(c + 1, lane == 0 ? 1u : 0u, __ATOMIC_RELEASE, __HIP_MEMORY_SCOPE_AGENT);

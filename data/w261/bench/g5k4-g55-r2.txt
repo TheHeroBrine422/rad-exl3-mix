@@ -1,0 +1,22 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon AI PRO R9700 gfx1201; rate K4 mad, a / y bf16, 20 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   34816   5120  2048  a8          4504.5     4104.1   162.1  y 6e5b846bf860f7ab
+gate_up   34816   5120  4096  a8          8848.4     8461.4   165.0  y c52b20a8847429f6
+down       5120  17408  2048  a8          2287.8     2047.3   159.6  y ee8da6b37196432c
+down       5120  17408  4096  a8          4426.7     4120.7   164.9  y ec270c197e3375a7
+gdn_qkv   10240   5120  2048  a8          1301.1     1199.7   165.1  y 30cad67b7ab5a944
+gdn_qkv   10240   5120  4096  a8          2643.4     2321.1   162.5  y 399d66fd18df1084
+gdn_z      6144   5120  2048  a8           786.1      758.0   163.9  y 64a353add0ef06db
+gdn_z      6144   5120  4096  a8          1578.6     1445.2   163.2  y 4e42254a69cd94ae
+attn_qg   12288   5120  2048  a8          1553.0     1419.8   165.9  y 79ed2b481e1207a9
+attn_qg   12288   5120  4096  a8          3167.0     2809.6   162.7  y 414a39396a1da632
+attn_k     1024   5120  2048  a8           204.2      201.3   105.1  y 3bca4969b4815ded
+attn_k     1024   5120  4096  a8           380.3      372.2   112.9  y 10366658fd29b9ed
+attn_v     1024   5120  2048  a8           202.3      199.5   106.2  y 2784eb9e557786ea
+attn_v     1024   5120  4096  a8           380.4      372.6   112.9  y e54235e3bbadbefa
+attn_o     5120   6144  2048  a8           792.6      763.2   162.6  y 5fe23053039e4983
+attn_o     5120   6144  4096  a8          1559.4     1461.4   165.3  y 075e5f9aa449e78e
+ssm_out    5120   6144  2048  a8           785.3      759.3   164.1  y 3ff2f622b33a3666
+ssm_out    5120   6144  4096  a8          1569.1     1454.3   164.2  y 2594e0fbf69eca69
+layer M  2048 a8  : GDN   9664.9 us, attention   9544.4 us, mean (48 GDN : 16 attention)   9634.7 us
+layer M  4096 a8  : GDN  19066.1 us, attention  18762.1 us, mean (48 GDN : 16 attention)  18990.1 us
