@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **272**.
+Next free number: **273**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -377,3 +377,4 @@ Next free number: **272**.
 | 269 | w276 paper draft update: claim audit + rewrite to the current state (Sonnet high, exp/w276) | docs | none | done (branch exp/w276, lead review pending): 90-row audit, ~150 claims: 52 confirmed / 19 changed / 11 superseded / 8 unsupported; 13-page rewrite | 12-04 | — | paper/ | — |
 | 270 | w277 beam-search trellis encoding at L20 / L24 across codebooks (mad, lc1, i8c, pair), CPU colo | format / quantizer | none | running / open | 12-04 | — | experiments/277-beam-l20/ | — |
 | 271 | w278 cheap-code decode ledger: dad1 GPU microbench (mad / pair / V=4 / lc1) + real-tensor check per family | format / kernels | decode | running / open | 12-04 | — | experiments/278-code-ledger/ | — |
+| 272 | w279 re-score past KL A/B decisions with the robust rule (HL + bootstrap + tail guard; 2-pool adoption) on stored per-doc rows, CPU | eval / process | none | running / open | 12-04 | — | experiments/279-rescore/ | — |
