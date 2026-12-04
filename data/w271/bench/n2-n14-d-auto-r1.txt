@@ -1,0 +1,36 @@
+idle check: 66 61497344 
+plugin: exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit)
+device: AMD Radeon AI PRO R9700 (gfx1201)
+EXL3I_MOE_MODE: auto
+r4dchain: ch0 = chain=0 (unchained), ch1 = chain=1 (r4dchain for M <= 64, n/a above 64)
+timing: warmup >= 30 ms, 7 reps x iters (M<=16: 200, M=64: 60, M=256: 30, M=2048: 6), min rep (us)
+
+Gemma-4 26B-A4B TP1 (K3.0) | gu K3 dn K3 | E=128 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+ 256  2048  128 |    744.2    367.0   1173.5    218143 |      n/a      n/a      n/a       n/a
+2048 16384  128 |   3578.0   1450.3   5133.2    398974 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP1 (K4.0) | gu K4 dn K4 | E=128 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+ 256  2048  128 |    738.7    374.9   1165.3    219690 |      n/a      n/a      n/a       n/a
+2048 16384  128 |   3470.2   1441.2   5094.6    401994 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP1 (K5.0) | gu K5 dn K5 | E=128 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+ 256  2048  128 |    874.9    397.9   1313.0    194969 |      n/a      n/a      n/a       n/a
+2048 16384  128 |   3619.4   1492.7   5331.5    384130 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP2 (K3.0) | gu K3 dn K3 | E=64 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+ 256  2048   64 |    619.8    245.0    909.9    281361 |      n/a      n/a      n/a       n/a
+2048 16384   64 |   3373.6   1370.4   4910.7    417045 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP2 (K4.0) | gu K4 dn K4 | E=64 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+ 256  2048   64 |    621.7    243.5    909.2    281554 |      n/a      n/a      n/a       n/a
+2048 16384   64 |   3306.9   1366.5   4837.8    423336 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP2 (K5.0) | gu K5 dn K5 | E=64 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+ 256  2048   64 |    643.4    262.9    959.8    266724 |      n/a      n/a      n/a       n/a
+2048 16384   64 |   3428.3   1418.6   5048.7    405649 |      n/a      n/a      n/a       n/a

@@ -1,0 +1,7 @@
+CARD=3,EXL3I_INT8_VERIFY=1 s3 new-q6-t32 rel/q6.rad ram 32
+CARD=3 h2 off-q6-t32 rel/q6.rad ram 32
+CARD=3,EXL3I_INT8_VERIFY=1 h2 old-q6-t32 rel/q6.rad ram 32
+CARD=3,EXL3I_INT8_VERIFY=1 s3 new-q6-t48 rel/q6.rad ram 48
+CARD=3 h2 off-q6-t48 rel/q6.rad ram 48
+CARD=3,EXL3I_INT8_VERIFY=1 h2 old-q6-t48 rel/q6.rad ram 48
+CARD=3,EXL3I_INT8_VERIFY=1 s3 new-q6-t64 rel/q6.rad ram 64

@@ -1,0 +1,398 @@
+diff --git a/plugins/exl3i/exl3i_moe.hip.h b/plugins/exl3i/exl3i_moe.hip.h
+index 56a66cf..e5f54f8 100644
+--- a/plugins/exl3i/exl3i_moe.hip.h
++++ b/plugins/exl3i/exl3i_moe.hip.h
+@@ -169,12 +169,17 @@ static __device__ __forceinline__ void exl3i_moe_zero_unowned(const Exl3r4dGemm&
+ // ----------------------------------------------------------------------------- the unit table, and the zero rows
+ // Workgroup 0: units from expert_offset -- each thread counts its experts' units, an LDS prefix gives its first slot,
+ // it writes them. Workgroups 1..: rows [8 (b - 1), 8 b) zeroed when no expert owns them (i < off[0] or i >=
+-// off[n_expert]); a dropped row inside a run is the GEMM epilogue's (live = false).
++// off[n_expert]); a dropped row inside a run is the GEMM epilogue's (live = false). They also zero the two-pass
++// form's counters (q.wctl, exl3i_moe_dev.h).
+ static __device__ __forceinline__ void exl3i_moe_units_body(const Exl3iMoe& q) {
+   const Exl3r4dGemm& p = q.q.g;
+   const int tid = (int)threadIdx.x;
+   const int ne = p.n_expert, rw = q.rw;
+   if (blockIdx.x > 0) {
++    if (q.wctl) {   // two-pass: the tiles' claim counters, zero for this launch's GEMMs
++      const unsigned n = 2u * (unsigned)ne * (unsigned)(p.y_cols / 128), step = (gridDim.x - 1u) * 256u;
++      for (unsigned i = (blockIdx.x - 1u) * 256u + (unsigned)tid; i < n; i += step) q.wctl[i] = 0u;
++    }
+     const int row = ((int)blockIdx.x - 1) * 8 + tid / WAVE32, l = tid % WAVE32;
+     if (row >= p.T) return;
+     const int o0 = p.off[0], o1 = p.off[ne];
+@@ -703,13 +708,89 @@ static __device__ __forceinline__ void moe_dot_pass(const Exl3r4dGemm& p, const
+   epilogue_block<NPW, MATS, false, false, true, RELU2>(p, w, acc, wave, 0, lane, cb, row, in_run, live, lds);
+ }
+ 
++// ----------------------------------------------------------------------------- the two-pass form's decode (TWO-PASS,
++// exl3i_moe_dev.h). One wave's (16-row tile nt of the expert's record, 64-k supertile ks): the four 16 x 16 tiles
++// decoded to their int8 fragments as moe_i8_pass decodes them (decode8, one dword exchanged with lane ^ 16), the lane's
++// 32 bytes stored whole -- exl3i_a8_prep.hip's wdec8_super on an expert's record.
++template <class R>
++static __device__ __forceinline__ void moe_w8_super(const R& plan, const unsigned* codes, unsigned char* plane, int nt,
++                                                    int ks, int ntiles, int ksuper, int lane, int m) {
++  constexpr int NW = R::NW;
++  const int WORDS = R::words(m);
++  const gu8 cbase = (gu8)(const unsigned char*)codes;
++  unsigned o[8];
++#pragma unroll
++  for (int t = 0; t < 4; t++) {
++    const gu8 tb = cbase + (((size_t)(4 * ks + t)) * ntiles + nt) * WORDS * 4;
++    unsigned wd[2][NW];
++#pragma unroll
++    for (int r = 0; r < 2; r++)
++#pragma unroll
++      for (int x = 0; x < NW; x++) wd[r][x] = *(gu32)(tb + 4u * (unsigned)plan.woff[r][x]);
++    unsigned d[2];
++    plan.decode8(wd, d);
++    const unsigned recv = (unsigned)__shfl_xor((int)exl3i_wdec8_send(lane, d[0], d[1]), 16, WAVE32);
++    unsigned lo, hi;
++    exl3i_wdec8_frag(lane, d[0], d[1], recv, &lo, &hi);
++    o[2 * t] = lo;
++    o[2 * t + 1] = hi;
++  }
++  unsigned char* const dst = plane + ((size_t)nt * ksuper + ks) * 1024 + lane * 32;
++  *(v4u*)dst = (v4u){o[0], o[1], o[2], o[3]};
++  *(v4u*)(dst + 16) = (v4u){o[4], o[5], o[6], o[7]};
++}
++
++// The workgroup's tile -- the 8 MATS 16-row tiles of the expert's record behind column block cb (gate's 8, then up's
++// 8) -- into the expert's plane: the fused A8 GEMM's claim loop (exl3i_a8_gemmd_kernel). A strip is one 16-row tile over
++// all of K, decoded by the workgroup's waves a supertile each; c[0] strips claimed, c[1] strips decoded. A workgroup
++// never waits before claiming everything it can, so a strip being waited for is being decoded by a running workgroup.
++// Every branch in the claim loop is wave-uniform (wave 0 claims and releases with all its lanes, lane 0 adding 1): the
++// form AMD clang compiles without splitting thread 0 off (exl3i_a8_prep.hip's note). lds[0] holds the claimed strip.
++template <class R, int NPW, int MATS>
++static __device__ __forceinline__ void moe_w8_tile(const Planes& w, int cb, unsigned char* plane, unsigned* c,
++                                                   float* lds, int m) {
++  constexpr unsigned NST = 8 * MATS;
++  constexpr int NWV = 8 * MATS / NPW;
++  const int tid = (int)threadIdx.x, lane = tid % WAVE32;
++  const int wave = __builtin_amdgcn_readfirstlane(tid / WAVE32);
++  const int width = MATS == 2 ? w.rows / 2 : w.rows;
++  const int ntiles = w.rows / 16, ksuper = w.cols / 64;
++  unsigned* const s_v = (unsigned*)lds;
++  const R plan(lane, m);
++  for (;;) {
++    if (wave == 0) {
++      unsigned v = __builtin_amdgcn_readfirstlane(__hip_atomic_load(c + 1, __ATOMIC_RELAXED, __HIP_MEMORY_SCOPE_AGENT));
++      if (v < NST)
++        v = __builtin_amdgcn_readfirstlane(
++            __hip_atomic_fetch_add(c, lane == 0 ? 1u : 0u, __ATOMIC_RELAXED, __HIP_MEMORY_SCOPE_AGENT));
++      *s_v = v < NST ? v : NST;   // every lane the same value
++    }
++    __syncthreads();
++    const unsigned st = __builtin_amdgcn_readfirstlane(*s_v);
++    __syncthreads();
++    if (st >= NST) break;
++    const int nt = (int)(st / 8u) * (width / 16) + cb * 8 + (int)(st % 8u);
++    for (int ks = wave; ks < ksuper; ks += NWV) moe_w8_super<R>(plan, w.codes, plane, nt, ks, ntiles, ksuper, lane, m);
++    __threadfence();
++    __syncthreads();
++    if (wave == 0) __hip_atomic_fetch_add(c + 1, lane == 0 ? 1u : 0u, __ATOMIC_RELEASE, __HIP_MEMORY_SCOPE_AGENT);
++  }
++  if (tid == 0)
++    while (__hip_atomic_load(c + 1, __ATOMIC_ACQUIRE, __HIP_MEMORY_SCOPE_AGENT) < NST) __builtin_amdgcn_s_sleep(2);
++  __syncthreads();
++  __threadfence();   // every wave's acquire: the tile's plane as the decoders wrote it
++}
++
+ // ----------------------------------------------------------------------------- INT8 WMMA tile (moe_i8_pass)
+ // Single-buffered 128-K activation tile in LDS (s_a[MATS][16*MT][136], s_as[MATS][16*MT]),
+ // inline register weight decode (plan.decode8 + __shfl_xor 16 + exl3i_wdec8_frag), kRbBias / kRbFlush=8 fold,
+ // EXL3I_A8_WS scaling, and shared epilogue_block.
+-template <class R, int NPW, int MATS, int MT, bool RELU2 = false>
++// PLANE (the two-pass form): the weight fragments come from the expert's decoded plane (moe_w8_tile's, the same
++// dwords) instead of the inline decode, a 128-K block's 64 bytes a lane and tile loaded one block ahead.
++template <class R, int NPW, int MATS, int MT, bool RELU2 = false, bool PLANE = false>
+ static __device__ __forceinline__ void moe_i8_pass(const Exl3r4dGemm& p, const Planes& w, int cb, int rc, int r1,
+-                                                   uint32_t xr_stride, float* lds, int m, int moe_mode) {
++                                                   uint32_t xr_stride, float* lds, int m, int moe_mode,
++                                                   const unsigned char* plane = nullptr) {
+   constexpr int NW = R::NW;
+   constexpr int RBLK = 16 * MT;
+   constexpr int P = 136;   // lds_pitch<128>() = 128 + 8 (bank-conflict-free)
+@@ -771,6 +852,19 @@ static __device__ __forceinline__ void moe_i8_pass(const Exl3r4dGemm& p, const P
+     for (int j = 0; j < NPW; j++) out[t][j] = (v8f)(0.0f);
+   }
+ 
++  // PLANE: lane's 64 bytes of tile nt0 + j, block kb (supertiles 2 kb, 2 kb + 1): fragment ks at dwords 2 ks, 2 ks + 1
++  typedef const __attribute__((address_space(1))) v4u* gv4;
++  const unsigned char* const pbase =
++      PLANE ? (const unsigned char*)exl3i_uniform_ptr(plane) + (size_t)nt0 * (size_t)(K / 64) * 1024 + lane * 32 : nullptr;
++  const size_t pj = (size_t)(K / 64) * 1024;
++  v4u pw[NPW][4];
++  if constexpr (PLANE) {
++#pragma unroll
++    for (int j = 0; j < NPW; j++)
++#pragma unroll
++      for (int x = 0; x < 4; x++) pw[j][x] = *(gv4)(pbase + j * pj + (x >> 1) * 1024 + (x & 1) * 16);
++  }
++
+   const int sr0 = tid_mat / 8, sc = (tid_mat % 8) * 16;
+   for (int kb = 0; kb < nkb; kb++) {
+ #pragma unroll
+@@ -790,21 +884,33 @@ static __device__ __forceinline__ void moe_i8_pass(const Exl3r4dGemm& p, const P
+ 
+ #pragma unroll
+     for (int j = 0; j < NPW; j++) {
+-      unsigned wb[2][2][NW];
+-      loadw(kb * 8 + 0, j, wb[0]);
+-      loadw(kb * 8 + 1, j, wb[1]);
+       i2v wf[8];
++      if constexpr (PLANE) {
++#pragma unroll
++        for (int ks = 0; ks < 8; ks++) {
++          wf[ks][0] = (int)pw[j][ks >> 1][2 * (ks & 1)];
++          wf[ks][1] = (int)pw[j][ks >> 1][2 * (ks & 1) + 1];
++        }
++        const int kn = kb + 1 < nkb ? kb + 1 : kb;   // the next block's, behind this block's WMMAs
+ #pragma unroll
+-      for (int ks = 0; ks < 8; ks++) {
+-        unsigned d[2];
+-        plan.decode8(wb[ks & 1], d);
+-        if (ks + 2 < 8) loadw(kb * 8 + ks + 2, j, wb[(ks + 2) & 1]);
+-        const unsigned send = exl3i_wdec8_send(lane, d[0], d[1]);
+-        const unsigned recv = (unsigned)__shfl_xor((int)send, 16, WAVE32);
+-        unsigned lo, hi;
+-        exl3i_wdec8_frag(lane, d[0], d[1], recv, &lo, &hi);
+-        wf[ks][0] = (int)lo;
+-        wf[ks][1] = (int)hi;
++        for (int x = 0; x < 4; x++)
++          pw[j][x] = *(gv4)(pbase + j * pj + (size_t)(2 * kn + (x >> 1)) * 1024 + (x & 1) * 16);
++      } else {
++        unsigned wb[2][2][NW];
++        loadw(kb * 8 + 0, j, wb[0]);
++        loadw(kb * 8 + 1, j, wb[1]);
++#pragma unroll
++        for (int ks = 0; ks < 8; ks++) {
++          unsigned d[2];
++          plan.decode8(wb[ks & 1], d);
++          if (ks + 2 < 8) loadw(kb * 8 + ks + 2, j, wb[(ks + 2) & 1]);
++          const unsigned send = exl3i_wdec8_send(lane, d[0], d[1]);
++          const unsigned recv = (unsigned)__shfl_xor((int)send, 16, WAVE32);
++          unsigned lo, hi;
++          exl3i_wdec8_frag(lane, d[0], d[1], recv, &lo, &hi);
++          wf[ks][0] = (int)lo;
++          wf[ks][1] = (int)hi;
++        }
+       }
+ #pragma unroll
+       for (int t = 0; t < MT; t++) {
+@@ -935,6 +1041,33 @@ exl3i_moe_i8_kernel(Exl3iMoe q) {
+   if constexpr (CH::on) r4d_chain_done();
+ }
+ 
++// The two-pass form (TWO-PASS, exl3i_moe_dev.h): the int8 tile over the unit table, the launch's group of experts only;
++// a workgroup first decodes what it can claim of its (expert, column block) tile into the expert's plane.
++template <class R, int NPW, int MATS, int MT, bool RELU2 = false>
++static __device__ __forceinline__ void exl3i_moe_i8w_body(const Exl3iMoe& q, float* lds) {
++  const Exl3r4dGemm& p = q.q.g;
++  const int u = (int)blockIdx.y;
++  if (u >= __builtin_amdgcn_readfirstlane(q.units[0])) return;
++  const int* un = q.units + EXL3I_MOE_UNIT_HEAD + 4 * u;
++  const int e = __builtin_amdgcn_readfirstlane(un[0]);
++  const int rc = __builtin_amdgcn_readfirstlane(un[1]);
++  const int r1 = __builtin_amdgcn_readfirstlane(un[2]);
++  if (e < q.e0 || e >= q.e1 || r1 - rc <= 0) return;   // another group's expert: that group's launch
++  const Planes w = planes_of(p, e);
++  const int cb = (int)blockIdx.x;
++  unsigned char* const plane = q.wq + (size_t)(e - q.e0) * ((size_t)w.rows * (size_t)w.cols);
++  moe_w8_tile<R, NPW, MATS>(w, cb, plane, q.wctl + 2u * ((unsigned)e * gridDim.x + (unsigned)cb), lds, q.q.m);
++  moe_i8_pass<R, NPW, MATS, MT, RELU2, true>(p, w, cb, rc, r1, q.xr_stride, lds, q.q.m, q.moe_mode, plane);
++}
++
++template <class R, int NPW, int MATS, int MT, bool RELU2 = false>
++__global__ void __launch_bounds__(8 * MATS / NPW * WAVE32)
++__attribute__((amdgpu_waves_per_eu((MATS == 2 && MT > 1) ? 4 : 6, (MATS == 2 && MT > 1) ? 4 : 6)))
++exl3i_moe_i8w_kernel(Exl3iMoe q) {
++  extern __shared__ float lds[];
++  exl3i_moe_i8w_body<R, NPW, MATS, MT, RELU2>(q, lds);
++}
++
+ template <class R, int NPW, int MATS, bool RELU2 = false>
+ static __device__ __forceinline__ void exl3i_moe_auto_body(const Exl3iMoe& q, float* lds) {
+   const Exl3r4dGemm& p = q.q.g;
+@@ -997,6 +1130,15 @@ static const void* moe_i8_fn_ch(bool gate_up, bool up, bool decode, bool wide) {
+                 : (const void*)exl3i_moe_i8_kernel<R, NPW, 1, MT, false, false, CH>;
+ }
+ 
++// the two-pass form: the wide units' tiles, unchained (a prefill form)
++template <class R>
++static const void* moe_i8w_fn(bool gate_up, bool up) {
++  constexpr int NPW = EXL3I_MOE_NPW, WMT = EXL3I_MOE_I8_MT, WGU_MT = EXL3I_MOE_I8_GU_MT;
++  if (gate_up) return (const void*)exl3i_moe_i8w_kernel<R, NPW, 2, WGU_MT, false>;
++  if (up) return (const void*)exl3i_moe_i8w_kernel<R, NPW, 1, WMT, true>;
++  return (const void*)exl3i_moe_i8w_kernel<R, NPW, 1, WMT, false>;
++}
++
+ template <class R>
+ static const void* moe_i8_fn(bool gate_up, bool up, bool decode, bool chain, bool wide = false) {
+   return chain ? moe_i8_fn_ch<R, r4dchain>(gate_up, up, decode, wide)
+@@ -1088,6 +1230,15 @@ static int exl3i_moe_launch_t(const Exl3iMoe* a, void* stream) {
+     return RAD_OK;
+   }
+   if (is_i8) {
++    // TWO-PASS (exl3i_moe_dev.h): moe.c gave the planes; one launch a group of a->e1 experts
++    if (wide && a->wq && a->wctl && a->e1 > 0 && !use_chain && R::CBV == EXL3I_DEV_CB_MAD) {
++      for (int e0 = 0; e0 < g.n_expert; e0 += a->e1) {
++        q.e0 = e0;
++        q.e1 = e0 + a->e1 < g.n_expert ? e0 + a->e1 : g.n_expert;
++        if (hipLaunchKernel(moe_i8w_fn<R>(gate_up, up), grid, block, args, smem, st) != hipSuccess) return RAD_E_DEVICE;
++      }
++      return RAD_OK;
++    }
+     if (hipLaunchKernel(moe_i8_fn<R>(gate_up, up, decode, use_chain, wide), grid, block, args, smem, st) != hipSuccess)
+       return RAD_E_DEVICE;
+     return RAD_OK;
+diff --git a/plugins/exl3i/exl3i_moe_dev.h b/plugins/exl3i/exl3i_moe_dev.h
+index 65b01c3..000e0d6 100644
+--- a/plugins/exl3i/exl3i_moe_dev.h
++++ b/plugins/exl3i/exl3i_moe_dev.h
+@@ -45,6 +45,25 @@ static inline int exl3i_moe_rw_for(int64_t T, int64_t top_k, int gate_up) {
+ #define EXL3I_MOE_I8_GU_MT 4
+ #endif
+ static inline int exl3i_moe_rw_i8(int gate_up) { return 16 * (gate_up ? EXL3I_MOE_I8_GU_MT : EXL3I_MOE_I8_MT); }
++/* TWO-PASS (the int8 tile alone at exl3i_moe_rw_i8's units, mad): an expert's weight is decoded once a launch instead
++ * of once a unit -- into its int8 plane in the scratch (the A8 path's fragment order, exl3i_a8.h exl3i_i8plane_off:
++ * [N / 16][K / 64][1024], N K bytes an expert), from which every unit of the expert runs its K loop. The decode is the
++ * GEMM's own (the fused A8 GEMM's scheme, exl3i_a8_prep.hip): a workgroup first claims 16-row strips of its (expert,
++ * 128-column block) tile and decodes them (counters wctl[2 tile]: claimed, decoded; zeroed by the units kernel every
++ * launch), then waits for the tile's strips and reads them back. The plane's bytes are the int8 fragments moe_i8_pass
++ * builds in its registers, so a row's sums are the single pass's bit for bit.
++ * The planes of EXL3I_MOE_PLANE_BYTES at most are in the scratch at a time: the experts in groups of that many planes,
++ * one GEMM launch a group over the whole unit grid (a workgroup of another group's expert returns at once). An expert
++ * whose plane alone is past the budget, or a scratch without the planes: the single pass. */
++#define EXL3I_MOE_PLANE_BYTES (192LL << 20)   /* EXL3I_A8_CHUNK_BYTES's size: the dense A8 path's plane of one chunk */
++static inline int64_t exl3i_moe_ctl_bytes(int64_t n_expert, int64_t y_cols) {
++    return (2 * n_expert * (y_cols / 128) * 4 + 255) / 256 * 256;
++}
++/* experts a group at a plane budget (0: the weight does not fit, no two-pass form) */
++static inline int64_t exl3i_moe_plane_group(int64_t n_expert, int64_t N, int64_t K, int64_t budget) {
++    const int64_t g = N > 0 && K > 0 ? budget / (N * K) : 0;
++    return g < n_expert ? g : n_expert;
++}
+ static inline int exl3i_moe_rw(int64_t T, int64_t top_k) {
+     return exl3i_moe_rw_for(T, top_k, 0);
+ }
+@@ -70,6 +89,11 @@ typedef struct Exl3iMoe {
+     uint32_t  inv_k;     /* precomputed reciprocal for slot / top_k via __umulhi (0 when top_k == 1) */
+     int32_t   moe_mode;  /* EXL3I_MOE_MODE_* (from EXL3I_MOE_MODE env var) */
+     uint32_t  xr_stride; /* per-row byte stride in p.xr */
++    /* two-pass (above; null wq: the single pass): the planes of a group's experts [e0, e1) at wq + (e - e0) N K, the
++     * tiles' counters; moe.c passes e0 = 0 and e1 = the experts a group, the launch walks the groups */
++    uint8_t*  wq;
++    unsigned* wctl;
++    int32_t   e0, e1;
+ } Exl3iMoe;
+ 
+ /* The launch (mad, the one codebook; exl3i_moe_mad_*.hip): decode runs prep (when rot != 0 or a8) + GEMM with
+diff --git a/plugins/exl3i/moe.c b/plugins/exl3i/moe.c
+index c16b962..14fe057 100644
+--- a/plugins/exl3i/moe.c
++++ b/plugins/exl3i/moe.c
+@@ -8,7 +8,8 @@
+  * tiles k-major (dtype EXL3I_DT_TILES, tag "exl3i.tiles.kmajor"), the scale vectors copied 256-B aligned. A table is the
+  * engine's pointer table (stride[0] == 0: one device pointer an expert) or the stacked form a tool passes.
+  *
+- * THE SCRATCH: [the unit table, exl3i_moe_unit_bytes][the rotated rows f16 [T][2 K] (gate_up) or [T][K] (down, h_rot 0)].
++ * THE SCRATCH: [the unit table, exl3i_moe_unit_bytes][the rotated rows f16 [T][2 K] (gate_up) or [T][K] (down, h_rot 0)]
++ * [the two-pass form's counters and planes (exl3i_moe_dev.h TWO-PASS), when the declared pass is one it takes].
+  * Sized at the declared M (T = M top_k rows); a launch's T is its output's rows. */
+ #include "exl3i_moe.h"
+ #include "exl3i_moe_dev.h"
+@@ -39,6 +40,17 @@ static int moe_i8_wide(void) {
+     return !(s && s[0] == '0' && !s[1]);
+ }
+ 
++/* The two-pass form's plane budget (exl3i_moe_dev.h TWO-PASS): EXL3I_MOE_PLANE_MB=<MiB> (a fraction allowed: tests),
++ * 0 the single pass always; default EXL3I_MOE_PLANE_BYTES. Read at every scratch-hook and launch call. */
++static int64_t moe_plane_budget(void) {
++    const char* s = getenv("EXL3I_MOE_PLANE_MB");
++    if (!s || !*s) return EXL3I_MOE_PLANE_BYTES;
++    char* end = 0;
++    const double mb = strtod(s, &end);
++    if (end == s || *end || !(mb >= 0.0) || mb > 65536.0) return EXL3I_MOE_PLANE_BYTES;
++    return (int64_t)(mb * 1048576.0);
++}
++
+ /* Select the EXL3I_MOE_MODE_AUTO backend from (W_moe, T, m), independent of rw. */
+ static int moe_auto_pick(int64_t W_moe, int64_t T, int m) {
+     if (W_moe >= 1024) {
+@@ -67,12 +79,40 @@ static int64_t region_bytes(const Exl3iMoeGeom* g, int64_t T, int mode) {
+     if (mode == EXL3I_MOE_MODE_F16 && g->op == EXL3I_MOE_DOWN && g->h_rot) return 0;
+     return (T * mats * g->K * 2 + 255) / 256 * 256;
+ }
++/* The launch's form at T rows: the mode moe_auto_pick resolves and the rows a unit. */
++static void pass_form(const Exl3iMoeGeom* g, int64_t T, int* mode, int* rw) {
++    const int gate_up = g->op == EXL3I_MOE_GATE_UP;
++    const int raw_mode = moe_mode();
++    const int64_t W_moe = gate_up ? g->N / 2 : (g->op == EXL3I_MOE_UP ? g->N : g->K);
++    *mode = raw_mode == EXL3I_MOE_MODE_AUTO ? moe_auto_pick(W_moe, T, g->m) : raw_mode;
++    *rw = form_rw(T, g->top_k, gate_up);
++    /* the int8 tile alone: its own tiles a unit, once the pass routes exl3i_moe_rw_for's rows to an expert on average
++     * (EXL3I_MOE_I8_WIDE=0, tests and benches: exl3i_moe_rw_for's tiles; the same bits) */
++    if (*rw != 16 && *mode == EXL3I_MOE_MODE_I8 && T >= (int64_t)*rw * g->n_expert && moe_i8_wide())
++        *rw = exl3i_moe_rw_i8(gate_up);
++}
++/* The two-pass form (exl3i_moe_dev.h TWO-PASS) at T rows: the experts a group (0: the single pass) and the bytes of its
++ * counters and planes behind the rows' region. It takes the passes the wide units take, when one plane fits the budget. */
++static int64_t twopass_group(const Exl3iMoeGeom* g, int64_t T, int64_t* bytes) {
++    int mode, rw;
++    *bytes = 0;
++    pass_form(g, T, &mode, &rw);
++    if (mode != EXL3I_MOE_MODE_I8 || rw == 16 || rw != exl3i_moe_rw_i8(g->op == EXL3I_MOE_GATE_UP) ||
++        T < (int64_t)rw * g->n_expert || !moe_i8_wide() || g->K % 128)
++        return 0;
++    const int64_t grp = exl3i_moe_plane_group(g->n_expert, g->N, g->K, moe_plane_budget());
++    if (grp < 1) return 0;
++    *bytes = exl3i_moe_ctl_bytes(g->n_expert, g->y_cols) + (grp * g->N * g->K + 255) / 256 * 256;
++    return grp;
++}
+ static int64_t scratch_bytes(const Exl3iMoeGeom* g, int64_t T) {
+     /* either form's unit table (the form is the launch's: its T) */
+     const int pre_mt = g->op == EXL3I_MOE_GATE_UP ? EXL3I_MOE_GU_MT : EXL3I_MOE_MT;
+     const int64_t u16 = exl3i_moe_unit_bytes(T, g->n_expert, 16);
+     const int64_t upre = exl3i_moe_unit_bytes(T, g->n_expert, 16 * pre_mt);
+-    return (u16 > upre ? u16 : upre) + region_bytes(g, T, moe_mode());
++    int64_t two;
++    twopass_group(g, T, &two);
++    return (u16 > upre ? u16 : upre) + region_bytes(g, T, moe_mode()) + two;
+ }
+ static int64_t op_scratch(const RadArgs* a, int op) {
+     Exl3iMoeGeom g;
+@@ -170,20 +210,25 @@ static int fill(const RadArgs* a, int op, Exl3iMoe* q) {
+         k->rows = (int32_t)g.N;
+         k->cols = (int32_t)g.K;
+     }
+-    const int raw_mode = moe_mode();
+-    const int64_t W_moe = gate_up ? g.N / 2 : (is_up ? g.N : g.K);
+-    const int mode = raw_mode == EXL3I_MOE_MODE_AUTO ? moe_auto_pick(W_moe, T, g.m) : raw_mode;
++    int mode, rw;
++    pass_form(&g, T, &mode, &rw);
+     const int can_dot = mode == EXL3I_MOE_MODE_AUTO || mode == EXL3I_MOE_MODE_DOT;
+     const int64_t mats = gate_up ? 2 : 1;
+-    int rw = form_rw(T, g.top_k, gate_up);
+-    /* the int8 tile alone: its own tiles a unit, once the pass routes exl3i_moe_rw_for's rows to an expert on average
+-     * (EXL3I_MOE_I8_WIDE=0, tests and benches: exl3i_moe_rw_for's tiles; the same bits) */
+-    if (rw != 16 && mode == EXL3I_MOE_MODE_I8 && T >= (int64_t)rw * g.n_expert && moe_i8_wide())
+-        rw = exl3i_moe_rw_i8(gate_up);
+     const int64_t ub = exl3i_moe_unit_bytes(T, g.n_expert, rw), need = ub + region_bytes(&g, T, mode);
+     if (!a->scratch || a->scratch_bytes < need) return RAD_E_SCRATCH;
+     if (!rad_ptr_aligned(a->scratch, 256)) return RAD_E_ALIGN;
+     q->units = (int32_t*)a->scratch;
++    {   /* the two-pass form, when the scratch holds its counters and planes (a scratch sized for a shorter declared
++         * pass or another budget: the single pass, the same bits) */
++        int64_t two;
++        const int64_t grp = twopass_group(&g, T, &two);
++        if (grp > 0 && grp <= 0x7FFFFFFF && a->scratch_bytes >= need + two) {
++            q->wctl = (unsigned*)((char*)a->scratch + need);
++            q->wq = (uint8_t*)a->scratch + need + exl3i_moe_ctl_bytes(g.n_expert, g.y_cols);
++            q->e0 = 0;
++            q->e1 = (int32_t)grp;
++        }
++    }
+     q->gate_up = gate_up;
+     q->up = is_up;
+     q->rw = rw;

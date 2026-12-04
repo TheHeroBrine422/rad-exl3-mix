@@ -1,0 +1,85 @@
+diff --git a/plugins/exl3i/exl3i_moe.hip.h b/plugins/exl3i/exl3i_moe.hip.h
+index 56a66cf..2b8e89c 100644
+--- a/plugins/exl3i/exl3i_moe.hip.h
++++ b/plugins/exl3i/exl3i_moe.hip.h
+@@ -722,7 +722,9 @@ static __device__ __forceinline__ void moe_i8_pass(const Exl3r4dGemm& p, const P
+   const int nrows = r1 - rc;
+   const int width = MATS == 2 ? w.rows / 2 : w.rows;
+   const int ntiles = w.rows / 16, K = w.cols, nkb = K / 128;
+-  const int vl = wave * NPW, mat = vl / 8, w_mat = wave & 3;
++  constexpr int WPM = 8 / NPW;   // waves a matrix: 8 threads stage a row's 128 bytes, so 4 WPM rows a round
++  static_assert(8 % NPW == 0 && RBLK % (4 * WPM) == 0 && RBLK <= WPM * WAVE32, "the staging rounds and s_as cover the unit's rows");
++  const int vl = wave * NPW, mat = vl / 8, w_mat = wave % WPM;
+   const int tid_mat = w_mat * WAVE32 + lane;
+   const int nt0 = mat * (width / 16) + cb * 8 + vl % 8;
+ 
+@@ -774,7 +776,7 @@ static __device__ __forceinline__ void moe_i8_pass(const Exl3r4dGemm& p, const P
+   const int sr0 = tid_mat / 8, sc = (tid_mat % 8) * 16;
+   for (int kb = 0; kb < nkb; kb++) {
+ #pragma unroll
+-    for (int rs_off = 0; rs_off < RBLK; rs_off += 16) {
++    for (int rs_off = 0; rs_off < RBLK; rs_off += 4 * WPM) {
+       const int sr = rs_off + sr0;
+       if (sr < nrows) {
+         const v4u v = *(const __attribute__((address_space(1))) v4u*)(
+@@ -925,9 +927,13 @@ static __device__ __forceinline__ void exl3i_moe_i8_body(const Exl3iMoe& q, floa
+   moe_i8_pass<R, NPW, MATS, MT, RELU2>(p, w, (int)blockIdx.x, rc, r1, q.xr_stride, lds, q.q.m, q.moe_mode);
+ }
+ 
++#ifndef EXL3I_MOE_I8_WPE   // waves an EU of the int8 tile at one column tile a wave (the wide units)
++#define EXL3I_MOE_I8_WPE 6
++#endif
+ template <class R, int NPW, int MATS, int MT, bool DIRECT, bool RELU2 = false, class CH = R4dUnchained>
+ __global__ void __launch_bounds__(8 * MATS / NPW * WAVE32)
+-__attribute__((amdgpu_waves_per_eu((MATS == 2 && MT > 1) ? 4 : 6, (MATS == 2 && MT > 1) ? 4 : 6)))
++__attribute__((amdgpu_waves_per_eu(NPW == 1 ? EXL3I_MOE_I8_WPE : (MATS == 2 && MT > 1) ? 4 : 6,
++                                   NPW == 1 ? EXL3I_MOE_I8_WPE : (MATS == 2 && MT > 1) ? 4 : 6)))
+ exl3i_moe_i8_kernel(Exl3iMoe q) {
+   if constexpr (CH::on) r4d_chain_wait();
+   extern __shared__ float lds[];
+@@ -983,11 +989,11 @@ static const void* moe_dot_fn(bool gate_up, bool up, bool decode, bool chain) {
+ template <class R, class CH>
+ static const void* moe_i8_fn_ch(bool gate_up, bool up, bool decode, bool wide) {
+   constexpr int NPW = EXL3I_MOE_NPW, MT = EXL3I_MOE_MT, GU_MT = EXL3I_MOE_GU_MT;
+-  constexpr int WMT = EXL3I_MOE_I8_MT, WGU_MT = EXL3I_MOE_I8_GU_MT;
++  constexpr int WNPW = EXL3I_MOE_I8_NPW, WMT = EXL3I_MOE_I8_MT, WGU_MT = EXL3I_MOE_I8_GU_MT;
+   if (wide && !decode) {
+-    if (gate_up) return (const void*)exl3i_moe_i8_kernel<R, NPW, 2, WGU_MT, false, false, CH>;
+-    if (up) return (const void*)exl3i_moe_i8_kernel<R, NPW, 1, WMT, false, true, CH>;
+-    return (const void*)exl3i_moe_i8_kernel<R, NPW, 1, WMT, false, false, CH>;
++    if (gate_up) return (const void*)exl3i_moe_i8_kernel<R, WNPW, 2, WGU_MT, false, false, CH>;
++    if (up) return (const void*)exl3i_moe_i8_kernel<R, WNPW, 1, WMT, false, true, CH>;
++    return (const void*)exl3i_moe_i8_kernel<R, WNPW, 1, WMT, false, false, CH>;
+   }
+   if (gate_up) return decode ? (const void*)exl3i_moe_i8_kernel<R, NPW, 2, 1, true, false, CH>
+                              : (const void*)exl3i_moe_i8_kernel<R, NPW, 2, GU_MT, false, false, CH>;
+@@ -1070,7 +1076,7 @@ static int exl3i_moe_launch_t(const Exl3iMoe* a, void* stream) {
+     if (need > smem) smem = need;
+   }
+   const dim3 grid((unsigned)(g.y_cols / 128), (unsigned)a->max_units);
+-  const dim3 block((unsigned)(8 * mats / EXL3I_MOE_NPW * WAVE32));
++  const dim3 block((unsigned)(8 * mats / (wide ? EXL3I_MOE_I8_NPW : EXL3I_MOE_NPW) * WAVE32));
+   if (is_auto) {
+     if (decode) {
+       const void* fn = (g.T <= EXL3I_MOE_DOT_ROWS)
+diff --git a/plugins/exl3i/exl3i_moe_dev.h b/plugins/exl3i/exl3i_moe_dev.h
+index 65b01c3..f68e4aa 100644
+--- a/plugins/exl3i/exl3i_moe_dev.h
++++ b/plugins/exl3i/exl3i_moe_dev.h
+@@ -38,11 +38,14 @@ static inline int exl3i_moe_rw_for(int64_t T, int64_t top_k, int gate_up) {
+  * them from a pass that routes exl3i_moe_rw_for's rows to an expert on average (shorter runs fill one or two tiles, and the
+  * wider kernel ran those 1-2 % slower: R9700, 256 tokens over 128 experts). R9700, gate_up at 2048 tokens: x0.77-0.85 at
+  * Gemma-4-26B-A4B's, Hy4-flash's expert-parallel and Ling's shapes, x0.87-0.93 at Qwen3.5-MoE's and the width-sharded ones. */
++#ifndef EXL3I_MOE_I8_NPW
++#define EXL3I_MOE_I8_NPW 1
++#endif
+ #ifndef EXL3I_MOE_I8_MT
+-#define EXL3I_MOE_I8_MT EXL3I_MOE_MT   /* down / up: 8 tiles ran x1.03-1.55 slower (9070 XT, Gemma-4 26B-A4B shapes; 7 spills at 6 waves an EU) */
++#define EXL3I_MOE_I8_MT 8
+ #endif
+ #ifndef EXL3I_MOE_I8_GU_MT
+-#define EXL3I_MOE_I8_GU_MT 4
++#define EXL3I_MOE_I8_GU_MT 8
+ #endif
+ static inline int exl3i_moe_rw_i8(int gate_up) { return 16 * (gate_up ? EXL3I_MOE_I8_GU_MT : EXL3I_MOE_I8_MT); }
+ static inline int exl3i_moe_rw(int64_t T, int64_t top_k) {
