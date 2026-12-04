@@ -1,0 +1,17 @@
+t,device,Temperature (Sensor edge) (C),Temperature (Sensor junction) (C),Temperature (Sensor memory) (C),dcefclk clock speed:,dcefclk clock level:,fclk clock speed:,fclk clock level:,mclk clock speed:,mclk clock level:,sclk clock speed:,sclk clock level:,socclk clock speed:,socclk clock level:,pcie clock level,Average Graphics Package Power (W)
+1796380838,card1,47.0,56.0,53.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2437Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),272.0
+1796380840,card1,49.0,63.0,56.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2838Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),202.0
+1796380843,card1,50.0,54.0,57.0,(219Mhz),1,(1848Mhz),1,(1124Mhz),4,(41Mhz),S,(1129Mhz),1,1 (16.0GT/s x16),44.0
+1796380845,card1,51.0,72.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2719Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),199.0
+1796380847,card1,52.0,74.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2688Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),226.0
+1796380849,card1,52.0,74.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2652Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),211.0
+1796380852,card1,52.0,74.0,62.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2695Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),203.0
+1796380854,card1,52.0,74.0,62.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2706Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),200.0
+1796380856,card1,52.0,79.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2209Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),216.0
+1796380858,card1,53.0,80.0,58.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2189Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),217.0
+1796380861,card1,50.0,70.0,58.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2350Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),247.0
+1796380863,card1,52.0,79.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2227Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),218.0
+1796380865,card1,52.0,78.0,59.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2556Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),219.0
+1796380867,card1,51.0,75.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2264Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),195.0
+1796380870,card1,52.0,79.0,60.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2350Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),185.0
+1796380872,card1,52.0,75.0,62.0,(219Mhz),1,(2016Mhz),1,(1258Mhz),5,(2567Mhz),1,(1280Mhz),1,1 (16.0GT/s x16),199.0

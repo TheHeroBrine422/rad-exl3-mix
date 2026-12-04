@@ -1,0 +1,34 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon AI PRO R9700 gfx1201; rate K3 mad, a / y bf16, 20 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   24576   4096    17  a8           119.8      118.7    28.6  y 6cd4b39afa52fed9
+gate_up   24576   4096    32  a8           135.4      133.7    47.6  y a718d3d2f6149371
+gate_up   24576   4096    64  a8           176.1      174.2    73.2  y a68be016b96a5c5f
+gate_up   24576   4096   128  a8           331.4      326.1    77.8  y 7106027563dc68c5
+down       4096  12288    17  a8            73.1       72.2    23.4  y 48ca484c18ef5461
+down       4096  12288    32  a8            77.2       76.4    41.7  y c1e0ace3960541a4
+down       4096  12288    64  a8           109.6      108.5    58.8  y 4214949de5d5dacb
+down       4096  12288   128  a8           180.5      178.0    71.4  y c12c6c160b659cf2
+ssm_qkv    8192   4096    17  a8            54.0       53.4    21.1  y d520059e4448eae8
+ssm_qkv    8192   4096    32  a8            57.1       56.5    37.6  y 4b1a2ef1fbf9089b
+ssm_qkv    8192   4096    64  a8            93.4       92.5    46.0  y 6eb87c6ad79d1af1
+ssm_qkv    8192   4096   128  a8           129.1      127.2    66.5  y 4e2d37dfb41aa515
+ssm_z      4096   4096    17  a8            37.0       36.8    15.4  y 27be5d485d7f7f86
+ssm_z      4096   4096    32  a8            39.2       38.4    27.4  y 6002731356b1065f
+ssm_z      4096   4096    64  a8            65.2       64.8    32.9  y b77f7484cf0fd2b6
+ssm_z      4096   4096   128  a8            81.6       80.5    52.6  y 6b51deaefbe990e3
+attn_qg    8192   4096    17  a8            53.9       53.3    21.2  y e41e7a9e803d2033
+attn_qg    8192   4096    32  a8            56.9       55.9    37.7  y 7bdf7dcd2d51df40
+attn_qg    8192   4096    64  a8            91.5       90.8    46.9  y b109e70342ea7a18
+attn_qg    8192   4096   128  a8           125.7      124.3    68.3  y fde37cdb462cc54f
+attn_k     1024   4096    17  a8            26.2       25.8     5.4  y 529d878999fba9f9
+attn_k     1024   4096    32  a8            27.4       27.1     9.8  y 05821e784d7c207e
+attn_k     1024   4096    64  a8            47.6       46.8    11.3  y 090e5026eb437205
+attn_k     1024   4096   128  a8            42.0       41.6    25.6  y 5874480f70743f47
+attn_o     4096   4096    17  a8            36.9       36.4    15.5  y 5df093d191bbfeaf
+attn_o     4096   4096    32  a8            39.2       38.6    27.4  y dac0578e3607d3d4
+attn_o     4096   4096    64  a8            65.4       64.6    32.9  y a8a0f8bdebbfb207
+attn_o     4096   4096   128  a8            81.4       80.4    52.7  y 83348d408d5edd15
+sum   M    17 a8  :    401.0 us over 7 shapes
+sum   M    32 a8  :    432.4 us over 7 shapes
+sum   M    64 a8  :    648.8 us over 7 shapes
+sum   M   128 a8  :    971.7 us over 7 shapes

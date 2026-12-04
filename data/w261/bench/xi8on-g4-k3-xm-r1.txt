@@ -1,0 +1,26 @@
+exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit); device AMD Radeon AI PRO R9700 gfx1201; rate K3 mad, a / y bf16, 20 reps
+shape         N      K     M  mode        us_med     us_min TFLOP/s
+gate_up   20480   2560    17  a8            72.7       71.0    24.5  y f3b6dcc26f4fd561
+gate_up   20480   2560    32  a8            66.0       65.8    50.8  y a145ab66c105bda1
+gate_up   20480   2560    64  a8            90.1       89.2    74.5  y 6ce0ca0adef582c0
+gate_up   20480   2560   128  a8           152.7      152.0    87.9  y dd977e29e57002cf
+down       2560  10240    17  a8            46.2       45.6    19.3  y 7c8a127f564c2d7c
+down       2560  10240    32  a8            51.0       50.2    32.9  y dc2b6a3e2763cedf
+down       2560  10240    64  a8            74.1       73.5    45.3  y d315072e0472b1d5
+down       2560  10240   128  a8            99.4       98.5    67.5  y c73157b5a18f8319
+attn_q     2048   2560    17  a8            22.0       21.8     8.1  y baa55a57db66fedc
+attn_q     2048   2560    32  a8            23.5       23.3    14.3  y 1f5cf4a9695b689d
+attn_q     2048   2560    64  a8            31.2       31.0    21.5  y 13bc22c9d42cd7fa
+attn_q     2048   2560   128  a8            37.0       36.8    36.3  y 6f3237a016d45149
+attn_k      512   2560    17  a8            20.9       20.5     2.1  y fed73384e1f89803
+attn_k      512   2560    32  a8            21.3       21.0     3.9  y a1fdebf69e2b93d6
+attn_k      512   2560    64  a8            28.2       27.9     5.9  y 8f040d4d6b624bcf
+attn_k      512   2560   128  a8            29.9       29.7    11.2  y e9afd1e321cf0dc1
+attn_o     2560   2048    17  a8            22.0       21.6     8.1  y 671a6536daacc82e
+attn_o     2560   2048    32  a8            23.5       23.2    14.3  y 270c68f0eb1e37e7
+attn_o     2560   2048    64  a8            31.0       30.7    21.7  y b4f3a922585d3a51
+attn_o     2560   2048   128  a8            49.0       48.8    27.4  y d604d08851fa35f4
+sum   M    17 a8  :    183.7 us over 5 shapes
+sum   M    32 a8  :    185.3 us over 5 shapes
+sum   M    64 a8  :    254.6 us over 5 shapes
+sum   M   128 a8  :    368.0 us over 5 shapes

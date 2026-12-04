@@ -1,0 +1,12 @@
+CARD=3,NSEQ=16,TP=1 prf sp-prf-q9-tp1-dfon-B-r2 rel/q9.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 nmain sp-nmain-q9-tp1-dfon-B-r2 rel/q9.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=2,TP=1 prf sp-prf-q9-tp1-dfon-A-r2 rel/q9.rad - on 40960 --pf 2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 nmain sp-nmain-q9-tp1-dfon-A-r2 rel/q9.rad - on 40960 --pf 2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 prf sp-prf-q9-tp1-dfoff-A-r2 rel/q9.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 nmain sp-nmain-q9-tp1-dfoff-A-r2 rel/q9.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 nmain sp-nmain-g31-tp1-dfoff-A rel/g31.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 prf sp-prf-g31-tp1-dfoff-A rel/g31.rad - off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 nmain sp-nmain-g31-tp1-dfon-A rel/g31.rad - on 40960 --pf 2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 prf sp-prf-g31-tp1-dfon-A rel/g31.rad - on 40960 --pf 2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=16,TP=1 nmain sp-nmain-g31-tp1-dfon-B rel/g31.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 prf sp-prf-g31-tp1-dfon-B rel/g31.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
