@@ -45,7 +45,7 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   screen (CPTC method) vs mad at equal bits; tile-decode cost in the exl3i A8 / slab kernels. Their −15.8 % KL vs EXL3 claim is vs
   turboderp's fp16 EXL3 (5.26 ops / weight), unverified, and their quantizer is unreleased. No AMD kernels exist yet.
 
-- **Intra-tensor bit allocation (user 12-04): per-slab K instead of a uniform fractional mask.** Today K3.25 = the same 16-step mask
+- → v4.md **B29** (moved 12-04). **Intra-tensor bit allocation (user 12-04): per-slab K instead of a uniform fractional mask.** Today K3.25 = the same 16-step mask
   (e.g. 0x8888) in every tile. Ideas: (1) choose per 128-row slab (or tile) which get the extra bit; (2) wider spreads (K2 / K5 slabs) for
   rare important slabs. Prior data = #246 w04-blockgain **D6** (0.8B, CPU): across-128-row-block ceiling ½log₂(AM/GM) of predicted block
   costs is small overall (L-weighted 0.069 bit) but large on **GDN in_proj_qkv 0.19 bit** and **attn q_proj 0.125 bit** (z 0.056, MLP ≤ 0.03);
@@ -88,7 +88,7 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   phase 2 / phase 1; block-wise local-MSE stages are dead on the 27B (qad-ideas D1-D3). Status: → v4.md §C.
 - → v4.md §C (QAD-ready fields; #215 value-remap null, #165 L8 worse), unfreeze-then-requant (old BACKLOG:123-131, 497-512).
 
-- **QAD gain vs saturation (user 12-03).** At low bpw the search's additive cost model (sum of per-tensor KL) over-predicts and a
+- → v4.md **B31** (cost-model side, moved 12-04). **QAD gain vs saturation (user 12-03).** At low bpw the search's additive cost model (sum of per-tensor KL) over-predicts and a
   saturating fit is more accurate; QAD also helps most at low bpw (V3.1 / V3: 2.00 0.77 → 4.00 0.96). Hypothesis: saturation = the
   tensors' errors interact (not independent), and that interaction is what joint QAD training can heal but per-tensor search can't.
   Predictions: (a) the gap (additive prediction − measured KL) predicts QAD gain; (b) after QAD the model is more additive (less
