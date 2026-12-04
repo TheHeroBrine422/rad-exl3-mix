@@ -88,6 +88,12 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   saturation), QAD each, correlate gain with the saturation gap (w250-style setup). Also the output-side split: QAD gain on confident
   vs uncertain teacher positions from existing V3 / V3.1 `.rows` (top-1 stats).
 
+- **Free-then-requant follow-ups (12-04, after #253 / w265):** (a) pick which tensors to free by gradient sensitivity /
+  Newton-decrement score with greedy re-scoring and a stop rule (crossarea #259 XV-B1) instead of family order; (b) the re-encode
+  Hessian: student-forward (now) vs refreshed after QAD vs teacher; (c) transfer check on the 27B with the MLP-down family only before
+  any recipe adoption; (d) a search refit after QAD (B21) — w265's re-encode-K arm is its smallest version; (e) MXFP4-STE → HEPH /
+  EXL3 was no better than bf16 free-then-requant on single tensors (#240 P4–P6, untuned recipe); revisit only for MXFP4-native sources.
+
 ## MoE
 - **Grouped-GEMM speed at small M per expert** · old BACKLOG:69 (and TODO 10-30). In prefill each expert sees only its routed tokens, so it is
   closer to bandwidth-bound than a dense linear; measure at realistic tokens per expert. Status: open (w208 has an expert bench).
