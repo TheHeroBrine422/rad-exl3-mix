@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **264**.
+Next free number: **266**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -369,3 +369,5 @@ Next free number: **264**.
 | 261 | w266 audit pass 1: dedup + cluster the 8,811 full7 cards, judge prompt rework, top-40 vetted findings | audit | none | done 12-04 ~5 AM CT: 6,361 clusters; top 40 = 16 done / 10 unclear / 8 mixed / 5 actionable (small rad-local tooling fixes) / 1 wrong; top is dominated by watchdog / tooling hygiene, research clusters already done; judge v5 recall 0.89 / precision 0.86 (52 pairs); only 553 / 9,187 band pairs judged | 12-04 | — | rad-local/audit/full7, branch exp/w266 | — |
 | 262 | w267 V4 idea pass, lens codes (Fable 5.2 high) | ideas | none | done 12-04 ~4:05 AM CT: 41 entries (13 kills); quality side closed (mad within 0.001–0.006 bit of an ideal random table at L16; all quality ideas ≤ 0.04 bit); one speed candidate: pair code (one mad hash per 2 weights, ~2.15 VALU / weight vs ~4.3) at K ≤ 2 (K2 L20 −0.010, L24 −0.002 vs mad L16; K3 −0.05) | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
 | 263 | w271 oot kernel pass 3: re-verify -2, two-pass MoE prefill, per-K INT8 VERIFY start row (behind the switch) (Fable 5.2 high) | kernels | none | running / open | 12-04 | — | branch hero/performance-optimizations-2 | — |
+| 264 | w269 V4 idea pass, lens audit (full7 top-200 by value; Fable 5.2 high) | ideas | none | running / open | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
+| 265 | w270 V4 idea pass, lens heal (Fable 5.2 high) | ideas | none | running / open | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
