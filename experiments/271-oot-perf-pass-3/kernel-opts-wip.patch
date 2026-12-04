@@ -1,0 +1,462 @@
+diff --git a/common/exl3_arch/exl3_dense_op.h b/common/exl3_arch/exl3_dense_op.h
+index 84a0c10..8f8e1b2 100644
+--- a/common/exl3_arch/exl3_dense_op.h
++++ b/common/exl3_arch/exl3_dense_op.h
+@@ -4,6 +4,7 @@
+ #include "exl3i_encoding.h"
+ #include "exl3_act.h"
+ #include "exl3i_abi.h"   /* AQ: exl3i_actq's operands, EXL3I_AQ_* */
++#include "exl3_kernel_opts.h"   /* the model's kernel options (int8_verify) */
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
+@@ -383,11 +384,11 @@ inline bool exl3_aq_weight(const Exl3DenseWeight& w) {
+ inline bool exl3_aq_enabled() { return !exl3_test_pins().aq_off; }
+ /* The decode band's AQ (form xb, mad consumers). */
+ inline bool exl3_aq_xb_enabled() { return !exl3_test_pins().aq_xb_off; }
+-/* exl3i's A8 threshold (exl3i_abi.h); under INT8 VERIFY (EXL3I_INT8_VERIFY, opt-in) exl3i reads the int8 form from
+- * EXL3I_AQ_I8V_MIN_ROWS rows, so the sites issue from there */
++/* exl3i's A8 threshold (exl3i_abi.h); with the model's int8_verify option (exl3_kernel_opts.h) exl3i reads the int8
++ * form from EXL3I_AQ_I8V_MIN_ROWS rows, so the sites issue from there -- the same option decl_exl3_proj gives every
++ * consumer */
+ inline int64_t exl3_aq_min_rows() {
+-    static const bool i8v = exl3i_int8_verify_env() != 0;
+-    return i8v ? EXL3I_AQ_I8V_MIN_ROWS : EXL3I_AQ_MIN_ROWS;
++    return exl3_kernel_opts().int8_verify ? EXL3I_AQ_I8V_MIN_ROWS : EXL3I_AQ_MIN_ROWS;
+ }
+ 
+ /* The row buffer every site shares (u8 [max_tok, width]), declared by the first site that turns on: a container AQ
+@@ -596,10 +597,11 @@ inline rad_op decl_exl3_proj(RadBuilder* b, int64_t max_tok, int64_t N, int64_t
+             RAD_STR("rate", wt.rate),
+             RAD_STR("codebook", wt.cb_name),
+             RAD_STR("act", wt.act),         /* exl3i_abi.h: every declaration, f16 included */
++            RAD_INT("int8_verify", exl3_kernel_opts().int8_verify),   /* version 8: the model's kernel options */
+             RAD_INT("aq_plane", aq_plane),
+             RAD_INT("aq_planes", aq ? site->planes : 0)
+         };
+-        rad_op op = rad_decl_op(b, kExl3iDenseOp, params, aq ? 8 : 6, wts.data(), (int)wts.size());
++        rad_op op = rad_decl_op(b, kExl3iDenseOp, params, aq ? 9 : 7, wts.data(), (int)wts.size());
+         if (!op) return 0;
+         /* with aq the rows `a` names are the site's input (Exl3Aq::rows): read for its row count only */
+         if (aq && site->aq_xb) return rad::arch::rw(b, op, { in_act, site->aq, site->aq_xb, site->x }, { out_act });
+diff --git a/common/exl3_arch/exl3_kernel_opts.h b/common/exl3_arch/exl3_kernel_opts.h
+new file mode 100644
+index 0000000..78f9473
+--- /dev/null
++++ b/common/exl3_arch/exl3_kernel_opts.h
+@@ -0,0 +1,160 @@
++// SPDX-License-Identifier: Apache-2.0
++// exl3_kernel_opts.h -- the kernel options an EXL3 architecture plugin serves one model with.
++//
++// Some kernel settings want a value by file rather than one constant for every container: which
++// launches take int8 rows, how K is split, how many tiles a slab or a routed unit holds. This is the
++// one place such a value is chosen. A plugin builds an Exl3KernelOpts once at the top of its declare
++// (exl3_kernel_opts_build: the survey of the container's weights, the defaults table below, then the
++// overrides), holds it for the declare with Exl3KernelOptsScope, and the shared helpers
++// (exl3_dense_op.h) read exl3_kernel_opts() where they declare ops -- each choice reaches the kernel
++// as a parameter of the op's declaration, so the two sides of an interface (a producer site and the
++// ops that read it) cannot disagree and no kernel reads the environment to decide.
++//
++//   field        what it sets                                   automatic rule                  override
++//   int8_verify  exl3i_dense: mad a8g128 launches of 17..128    on when the surveyed weights'   EXL3I_INT8_VERIFY
++//                rows on int8 rows (exl3i_abi.h INT8 VERIFY)    mean rate is <= int8_verify_    (0 off, else on)
++//                                                               max_bpw of the arch's defaults
++//
++// Nothing is stored in the container: the survey reads the entries' own encodings (their rates). A
++// plugin that builds no options serves with the defaults of an empty survey (int8_verify off) and the
++// overrides. An override is read through exl3_kernel_opt_override, the one function a later plugin
++// option channel of radiance (a serve-time --kernel-opt) replaces the environment in.
++#ifndef EXL3_KERNEL_OPTS_H
++#define EXL3_KERNEL_OPTS_H
++
++#include "exl3i_encoding.h"
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <initializer_list>
++#include <rad_abi.h>
++#include <rad_builder.h>
++
++namespace rad::exl3 {
++
++/* Where a field's value came from (the load note says it). */
++enum Exl3KoptSrc { EXL3_KOPT_DEFAULT = 0, EXL3_KOPT_AUTO = 1, EXL3_KOPT_OVERRIDE = 2 };
++
++/* The survey: the element-weighted mean rate of the exl3i weights it was shown, in bits a weight. */
++struct Exl3KoptSurvey {
++    int64_t weights = 0;      /* exl3i entries seen */
++    double  elems = 0.0;      /* their elements */
++    double  bit_elems = 0.0;  /* sum of rate x elements */
++    void add(int m, int64_t rows, int64_t cols) {   /* m: the rate in 1/16 bit (exl3i_encoding.h) */
++        const double e = (double)rows * (double)cols;
++        ++weights;
++        elems += e;
++        bit_elems += e * (double)m / 16.0;
++    }
++    double bpw() const { return elems > 0.0 ? bit_elems / elems : 0.0; }
++};
++
++struct Exl3KernelOpts {
++    int int8_verify = 0;
++    Exl3KoptSrc int8_verify_src = EXL3_KOPT_DEFAULT;
++    Exl3KoptSurvey survey;    /* what the automatic rules read */
++};
++
++/* The defaults table: one row an architecture tag (the plugin's log tag), "*" for every other. */
++struct Exl3KoptDefaults {
++    const char* arch;
++    double int8_verify_max_bpw;   /* int8_verify on when 0 < surveyed bpw <= this (Qwen3.8-27B, jc228: the int8 rows cost
++                                   * <= +1 % KL to 4.00 bpw and ~1e-4 absolute at 5.00 for 6-15 % faster verify steps,
++                                   * +13-15 % relative at 6.00: docs/PERFORMANCE.md) */
++};
++inline const Exl3KoptDefaults& exl3_kopt_defaults(const char* arch) {
++    static const Exl3KoptDefaults table[] = {
++        { "*", 5.1 },
++    };
++    const Exl3KoptDefaults* any = &table[0];
++    for (const Exl3KoptDefaults& d : table) {
++        if (arch && std::strcmp(d.arch, arch) == 0) return d;
++        if (std::strcmp(d.arch, "*") == 0) any = &d;
++    }
++    return *any;
++}
++
++/* An override of option `name` (-1: none; otherwise its integer value). Today: the environment variable `env`
++ * (unset or empty: none; "0": 0; anything else that is not a number: 1). */
++inline long long exl3_kernel_opt_override(const char* name, const char* env) {
++    (void)name;
++    const char* s = env ? std::getenv(env) : nullptr;
++    if (!s || !*s) return -1;
++    char* end = nullptr;
++    const long long v = std::strtoll(s, &end, 10);
++    if (end != s && !*end) return v < 0 ? -1 : v;
++    return 1;
++}
++
++/* The rules, apart from the builder (the host test calls this): options from a survey, an arch tag and the overrides. */
++inline Exl3KernelOpts exl3_kernel_opts_from(const Exl3KoptSurvey& sv, const char* arch, long long int8_verify_override) {
++    Exl3KernelOpts o;
++    o.survey = sv;
++    const Exl3KoptDefaults& d = exl3_kopt_defaults(arch);
++    if (sv.weights > 0) {
++        o.int8_verify = sv.bpw() <= d.int8_verify_max_bpw ? 1 : 0;
++        o.int8_verify_src = EXL3_KOPT_AUTO;
++    }
++    if (int8_verify_override >= 0) {
++        o.int8_verify = int8_verify_override != 0;
++        o.int8_verify_src = EXL3_KOPT_OVERRIDE;
++    }
++    return o;
++}
++
++/* The model's options for the length of one declare (Exl3KernelOptsScope); outside one, or in a plugin that builds
++ * none, the options of an empty survey: the defaults and the overrides. */
++inline const Exl3KernelOpts*& exl3_kernel_opts_ptr() { static thread_local const Exl3KernelOpts* p = nullptr; return p; }
++inline const Exl3KernelOpts& exl3_kernel_opts() {
++    if (const Exl3KernelOpts* p = exl3_kernel_opts_ptr()) return *p;
++    static thread_local Exl3KernelOpts none;
++    none = exl3_kernel_opts_from(Exl3KoptSurvey{}, nullptr, exl3_kernel_opt_override("int8_verify", "EXL3I_INT8_VERIFY"));
++    return none;
++}
++struct Exl3KernelOptsScope {
++    const Exl3KernelOpts* prev;
++    explicit Exl3KernelOptsScope(const Exl3KernelOpts* o) : prev(exl3_kernel_opts_ptr()) { exl3_kernel_opts_ptr() = o; }
++    ~Exl3KernelOptsScope() { exl3_kernel_opts_ptr() = prev; }
++    Exl3KernelOptsScope(const Exl3KernelOptsScope&) = delete;
++    Exl3KernelOptsScope& operator=(const Exl3KernelOptsScope&) = delete;
++};
++
++/* Show the survey one container entry by its name in the container (a printf pattern's result): counted when it is an
++ * exl3i weight, skipped otherwise (absent, bf16, another scheme). */
++inline void exl3_kopt_survey_weight(RadBuilder* b, const char* name, Exl3KoptSurvey* sv) {
++    RadEncoding enc{};
++    int64_t shape[RAD_MAX_RANK] = { 0 };
++    uint32_t rank = 0;
++    if (!b || !name || !sv || rad_weight_encoding(b, name, &enc, shape, &rank) != RAD_OK) return;
++    if (!rad_enc_is(&enc, EXL3I_SCHEME)) return;
++    int m = 0, cb = 0, stacked = 0, r16 = 0;
++    int64_t er = 0, ec = 0;
++    if (exl3i_encoding_read_r16(&enc, &m, &cb, &stacked, &er, &ec, &r16) != RAD_OK) return;
++    sv->add(m, er, ec);
++}
++
++/* Build the model's options: survey the entries `name_of(pattern, layer)` names for every layer and pattern (a pattern
++ * holds one %d, the layer; name_of applies the plugin's scope), apply the rules, and note the outcome once at load.
++ * `note`: false for a shape probe (no note). */
++template <class NameOf>
++inline Exl3KernelOpts exl3_kernel_opts_build(RadBuilder* b, const char* arch, int n_layer,
++                                             std::initializer_list<const char*> patterns, NameOf&& name_of,
++                                             bool note = true) {
++    Exl3KoptSurvey sv;
++    for (int l = 0; l < n_layer; ++l)
++        for (const char* p : patterns) exl3_kopt_survey_weight(b, name_of(p, l), &sv);
++    const Exl3KernelOpts o =
++        exl3_kernel_opts_from(sv, arch, exl3_kernel_opt_override("int8_verify", "EXL3I_INT8_VERIFY"));
++    if (note && b) {
++        static const char* const src[] = { "default", "automatic", "override EXL3I_INT8_VERIFY" };
++        rad_note(b, "EXL3 kernel options: %.3f bpw over %lld surveyed weight(s); int8_verify %s (%s; automatic: on to %.2f bpw)",
++                 sv.bpw(), (long long)sv.weights, o.int8_verify ? "on" : "off", src[o.int8_verify_src],
++                 exl3_kopt_defaults(arch).int8_verify_max_bpw);
++    }
++    return o;
++}
++
++}  // namespace rad::exl3
++
++#endif  // EXL3_KERNEL_OPTS_H
+diff --git a/common/exl3import/include/exl3i_abi.h b/common/exl3import/include/exl3i_abi.h
+index 62809ca..9e370be 100644
+--- a/common/exl3import/include/exl3i_abi.h
++++ b/common/exl3import/include/exl3i_abi.h
+@@ -46,7 +46,9 @@
+  * h to it.
+  *
+  * Both sides check EXL3I_IFACE_VERSION; bump it on any change below.
+- * Version 7: EXL3I_AQ_MIN_ROWS lowered from 512 to 129 and opt-in EXL3I_INT8_VERIFY (17..128 rows). */
++ * Version 7: EXL3I_AQ_MIN_ROWS lowered from 512 to 129 and opt-in EXL3I_INT8_VERIFY (17..128 rows).
++ * Version 8: INT8 VERIFY is the declaration's `int8_verify` parameter (the architecture's kernel options,
++ * common/exl3_arch/exl3_kernel_opts.h); exl3i no longer reads the environment to decide it. */
+ #ifndef EXL3I_ABI_H
+ #define EXL3I_ABI_H
+ 
+@@ -63,7 +65,7 @@ extern "C" {
+ #endif
+ 
+ #ifndef EXL3I_IFACE_VERSION
+-#define EXL3I_IFACE_VERSION 7
++#define EXL3I_IFACE_VERSION 8
+ #endif
+ 
+ #define EXL3I_OP_NT "exl3i_dense"
+@@ -92,15 +94,18 @@ static inline int64_t exl3i_aq_row_bytes(int64_t K, int planes) { return (int64_
+  * takes the GEMV with the producer's rows at any T <= EXL3I_AQ_XB_MAX_ROWS, but by itself only at 1 (2 below K4) row --
+  * past that its nt_pass needs the bf16 rows. */
+ #define EXL3I_AQ_XB_ISSUE_ROWS 1
+-/* INT8 VERIFY (opt-in, default off; exl3i nt.c): with EXL3I_INT8_VERIFY set in the environment (non-empty, not "0":
+- * exl3i_int8_verify_env) exl3i_dense takes a mad a8g128 launch of EXL3I_AQ_I8V_MIN_ROWS .. EXL3I_AQ_MIN_ROWS - 1 rows (the
+- * speculative verify past 16 rows) on the A8 path's int8 rows (another output than without the variable) and reads aq there
+- * in the int8 form, so a producer may issue AQ from EXL3I_AQ_I8V_MIN_ROWS rows. Both sides read the one variable; without
+- * it nothing here changes. */
++/* INT8 VERIFY (exl3i nt.c): a declaration with `int8_verify` = 1 has exl3i_dense take a mad a8g128 launch of
++ * EXL3I_AQ_I8V_MIN_ROWS .. EXL3I_AQ_MIN_ROWS - 1 rows (the speculative verify past 16 rows) on the A8 path's int8 rows
++ * (another output than with 0, the default) and read aq there in the int8 form, so a producer of such consumers issues
++ * AQ from EXL3I_AQ_I8V_MIN_ROWS rows. The architecture chooses the value for the whole model (its kernel options:
++ * automatic by the file's rates, EXL3I_INT8_VERIFY in the environment as an override -- exl3i_int8_verify_env) and
++ * gives the producer site and every consumer the one choice; exl3i itself never reads the variable. */
+ #define EXL3I_AQ_I8V_MIN_ROWS 17
++/* the override: -1 unset or empty (the automatic choice), 0 for "0", 1 otherwise */
+ static inline int exl3i_int8_verify_env(void) {
+     const char* s = getenv("EXL3I_INT8_VERIFY");
+-    return s && *s && strcmp(s, "0") != 0;
++    if (!s || !*s) return -1;
++    return strcmp(s, "0") != 0;
+ }
+ enum { EXL3I_AQ_FORM_I8 = 0, EXL3I_AQ_FORM_XB = 1 };
+ #define EXL3I_AQ_XB_PLANE_BYTES(K) ((4 * (int64_t)(K) + 12 * ((int64_t)(K) / 128) + 255) / 256 * 256)   /* device code too */
+@@ -124,6 +129,7 @@ static inline const RadOpSchema* exl3i_schema_at(int i) {
+         { "act",      RAD_P_STR, RAD_OPTIONAL, RAD_PROLE_NONE },
+         { "aq_plane", RAD_P_INT, RAD_OPTIONAL, RAD_PROLE_NONE },
+         { "aq_planes", RAD_P_INT, RAD_OPTIONAL, RAD_PROLE_NONE },
++        { "int8_verify", RAD_P_INT, RAD_OPTIONAL, RAD_PROLE_NONE },   /* version 8: absent = 0 */
+     };
+     static const RadOperandSpec nt_opd[EXL3I_N_OPD] = {
+         { "a",      RAD_OPD_IN,     0 },
+diff --git a/common/tests/exl3_arch_m1_test.cpp b/common/tests/exl3_arch_m1_test.cpp
+index 4d7c65c..98420da 100644
+--- a/common/tests/exl3_arch_m1_test.cpp
++++ b/common/tests/exl3_arch_m1_test.cpp
+@@ -1732,7 +1732,48 @@ static void test_m1_hardening_contracts() {
+     std::printf("  -> OK\n");
+ }
+ 
++/* exl3_kernel_opts.h: the rules behind the model's kernel options -- the survey's mean rate, the automatic int8_verify
++ * (on to the defaults' bpw), the override over it, and the options a declare without a scope reads. */
++static void test_kernel_opts_rules() {
++    using namespace rad::exl3;
++    Exl3KoptSurvey sv;
++    assert(sv.weights == 0 && sv.bpw() == 0.0);
++    Exl3KernelOpts o = exl3_kernel_opts_from(sv, "qwen35_exl3", -1);
++    assert(o.int8_verify == 0 && o.int8_verify_src == EXL3_KOPT_DEFAULT);   /* nothing surveyed: the default, off */
++    sv.add(64, 1024, 512);    /* K4 */
++    sv.add(96, 1024, 512);    /* K6: mean 5.0 */
++    assert(sv.weights == 2 && sv.bpw() == 5.0);
++    const double cap = exl3_kopt_defaults("qwen35_exl3").int8_verify_max_bpw;
++    assert(cap > 5.0 && cap < 6.0);
++    o = exl3_kernel_opts_from(sv, "qwen35_exl3", -1);
++    assert(o.int8_verify == 1 && o.int8_verify_src == EXL3_KOPT_AUTO);      /* 5.00 bpw: on */
++    assert(exl3_kernel_opts_from(sv, "qwen35_exl3", 0).int8_verify == 0);   /* the override wins either way */
++    assert(exl3_kernel_opts_from(sv, "qwen35_exl3", 0).int8_verify_src == EXL3_KOPT_OVERRIDE);
++    sv.add(96, 4096, 512);    /* more K6: mean 5.67 */
++    assert(sv.bpw() > cap);
++    o = exl3_kernel_opts_from(sv, nullptr, -1);
++    assert(o.int8_verify == 0 && o.int8_verify_src == EXL3_KOPT_AUTO);      /* past the cap: off */
++    assert(exl3_kernel_opts_from(sv, nullptr, 1).int8_verify == 1);
++    /* the scope: the helpers read the scoped options, and the defaults outside it */
++    Exl3KernelOpts on;
++    on.int8_verify = 1;
++    {
++        Exl3KernelOptsScope scope(&on);
++        assert(exl3_kernel_opts().int8_verify == 1 && exl3_aq_min_rows() == EXL3I_AQ_I8V_MIN_ROWS);
++    }
++    unsetenv("EXL3I_INT8_VERIFY");
++    assert(exl3_kernel_opts().int8_verify == 0 && exl3_aq_min_rows() == EXL3I_AQ_MIN_ROWS);
++    setenv("EXL3I_INT8_VERIFY", "1", 1);
++    assert(exl3_kernel_opts().int8_verify == 1 && exl3i_int8_verify_env() == 1);
++    setenv("EXL3I_INT8_VERIFY", "0", 1);
++    assert(exl3_kernel_opts().int8_verify == 0 && exl3i_int8_verify_env() == 0);
++    unsetenv("EXL3I_INT8_VERIFY");
++    assert(exl3i_int8_verify_env() == -1 && exl3_kernel_opt_override("int8_verify", "EXL3I_INT8_VERIFY") == -1);
++    std::printf("kernel options rules: ok\n");
++}
++
+ int main() {
++    test_kernel_opts_rules();
+     test_decl_exl3_weight_span_col();
+     test_decl_exl3_weight_span_row_parts();
+     test_moe_exl3i_ungated();
+diff --git a/docs/PERFORMANCE.md b/docs/PERFORMANCE.md
+index ead62d8..3c74bc4 100644
+--- a/docs/PERFORMANCE.md
++++ b/docs/PERFORMANCE.md
+@@ -12,7 +12,8 @@ medians of two interleaved passes; ratios vs keptn's `main` (6e3f284). R9700, TP
+ | 17..128 | staged-slab form, K-split (f16 rows; one workgroup row to 64 rows, two above; 2 / 3 tiles a row at 17..48) | DFlash2 verify at 3+ sequences, short prompts |
+ | 129+ | A8 path (int8 activations, fused two-pass GEMM) | prefill (was 512+ on main) |
+ 
+-`EXL3I_INT8_VERIFY=1` moves the 17..128-row launches onto int8 rows (below). Nothing else is configurable.
++INT8 VERIFY moves the 17..128-row launches onto int8 rows; the architecture plugin chooses it per file and
++`EXL3I_INT8_VERIFY` overrides the choice (below). Nothing else is configurable.
+ 
+ ## Speed on the RX 9070 XT (V3 2.00 unless noted; step time ratio, lower = faster)
+ 
+@@ -82,10 +83,19 @@ Measured as whole-model KL vs bf16 on 642 documents (737,597 scored positions),
+ - Regression probes (image prompt, 8k / 14k needle, DFlash2 fixed probe, greedy decode) pass; greedy texts diverge only at
+   near-ties (top-2 logprob gap <= 0.09), as `main` does between DFlash2 on and off.
+ 
+-## `EXL3I_INT8_VERIFY` (opt-in, default off)
++## INT8 VERIFY (automatic by the file's bpw; `EXL3I_INT8_VERIFY` overrides)
+ 
+ Runs the 17..128-row launches (speculative verify at 3+ sequences) on int8 activations, folded exactly per 128-feature block.
+-Unset, outputs are byte-identical to the default path (`test_ks` checks both).
++Off, outputs are byte-identical to the f16 verify rows (`test_ks` checks both).
++
++It is a kernel option of the model (`common/exl3_arch/exl3_kernel_opts.h`): at load the architecture plugin surveys the
++rates of the container's dense trunk weights (nothing is stored in the file) and turns it on when their mean is at most
++5.1 bpw; the load note says what it found (`EXL3 kernel options: 4.9xx bpw over N surveyed weight(s); int8_verify on
++(automatic ...)`). The choice reaches `exl3i_dense` as the `int8_verify` parameter of every declaration and sets the row
++count the AQ producers issue from, so producer and consumers agree (`EXL3I_IFACE_VERSION` 8); no kernel reads the
++environment. `EXL3I_INT8_VERIFY=1` forces it on and `=0` off, whatever the file. qwen35_exl3 builds the options today; a
++plugin that does not serves with it off unless the variable forces it. The same struct is where later per-file kernel
++settings (K split, slab tiles, routed-expert scheduling) get their value, default table and override.
+ 
+ Quality: whole-model KL vs bf16 on 642 documents (737,597 scored positions), switch on vs the default f16 verify rows, every
+ row pushed through the 17..64-row (T 64) or 65..128-row (T 128) verify kernels. Qwen3.8-27B EXL3-V3, host-embed files.
+@@ -125,7 +135,7 @@ pays.
+ | 5 | 1.01 | 0.98 | 0.95 | 0.87 | 0.81 | 32 rows (worth it from 64) |
+ | 6 | 1.00 | 0.99 | 0.99 | 0.93 | 0.88 | 32 rows (worth it from 64) |
+ 
+-Guidance: **set it for files up to 5.00 bpw, leave it unset at 6.00.** At 2.00 .. 3.00 the switch is free or nearly (<= +0.4 %
++Guidance, and the automatic rule: **on for files up to 5.00 bpw, off at 6.00.** At 2.00 .. 3.00 the switch is free or nearly (<= +0.4 %
+ KL for x0.85-0.88 steps); at 4.00 it trades ~+1 % KL for x0.87-0.91; at 5.00 +4-5 % relative KL, which is ~1e-4 absolute, for
+ x0.85-0.94; at 6.00 it costs +13-15 % relative KL for x0.92-0.99.
+ 
+diff --git a/plugins/exl3i/README.md b/plugins/exl3i/README.md
+index debfa89..b821927 100644
+--- a/plugins/exl3i/README.md
++++ b/plugins/exl3i/README.md
+@@ -21,7 +21,7 @@ Rows of the op `exl3i_dense` (radiance picks the path by the launch's real rows
+ | `embed_exl3i_gather` / `ref_embed_exl3i` | (token table) | the token embedding gathered from an exl3i trellis table: device row and host row (the reference). |
+ | `embed_tq_gather` / `ref_embed_tq` | (token table) | the token embedding from a table-quantised fwht128 table: device and host rows. |
+ 
+-INT8 VERIFY (opt-in, default off; tuning notes and measurements: `docs/PERFORMANCE.md`): with `EXL3I_INT8_VERIFY=1` in the environment a mad `a8g128` launch of 17 to 128 rows
++INT8 VERIFY (the declaration's `int8_verify` parameter, chosen per file by the architecture plugin -- on to 5.1 bpw -- with `EXL3I_INT8_VERIFY=1` / `=0` in the environment as an override; tuning notes and measurements: `docs/PERFORMANCE.md`): with it on a mad `a8g128` launch of 17 to 128 rows
+ (the speculative verify at 3..16 sequences, short prompts) runs on the A8 path's int8 rows (`nt_pass_i8`: iu8 WMMA, the A8
+ path's int sums, folded exactly a 128-feature block; the producers' AQ planes from 17 rows) instead of the f16 row -- int8
+ activations, so another output. Unset, nothing changes (`test_ks` checks both).
+diff --git a/plugins/exl3i/exl3i.h b/plugins/exl3i/exl3i.h
+index 18c05b8..259649c 100644
+--- a/plugins/exl3i/exl3i.h
++++ b/plugins/exl3i/exl3i.h
+@@ -7,8 +7,8 @@
+ 
+ #include "exl3i_abi.h"
+ 
+-#if EXL3I_IFACE_VERSION != 7
+-#error "exl3i is written against EXL3I_IFACE_VERSION 7 (include/exl3i_abi.h: 129-row AQ threshold, INT8 VERIFY, 6-plane exl3i_actq, codebook mad)"
++#if EXL3I_IFACE_VERSION != 8
++#error "exl3i is written against EXL3I_IFACE_VERSION 8 (include/exl3i_abi.h: int8_verify parameter, 129-row AQ threshold, 6-plane exl3i_actq, codebook mad)"
+ #endif
+ #if EXL3I_DECODE_API_VERSION != 4 || EXL3I_ENCODING_VERSION != 4
+ #error "exl3i is written against EXL3I_DECODE_API_VERSION 4 and EXL3I_ENCODING_VERSION 4"
+diff --git a/plugins/exl3i/nt.c b/plugins/exl3i/nt.c
+index e19dc68..3e22648 100644
+--- a/plugins/exl3i/nt.c
++++ b/plugins/exl3i/nt.c
+@@ -273,21 +273,17 @@ static int act_a8g128(const RadArgs* a) {
+ static int mad_gemv_on(const RadArgs* a) {
+     return act_a8g128(a) && exl3i_pins[EXL3I_PIN_MAD_GEMV_OFF] == 0;
+ }
+-/* INT8 VERIFY (opt-in, default off): EXL3I_INT8_VERIFY=1 takes a mad a8g128 launch of EXL3I_AQ_I8V_MIN_ROWS ..
+- * EXL3I_KS_MAX_ROWS rows (the speculative verify past 16 rows: nt_pass's staged-slab form) onto the A8 path's int8 rows
+- * (exl3i_nt.hip.h nt_pass_i8) instead of nt_pass's f16 rows: int8 activations, so another output than off. At 2 ..
+- * 16 rows nt_pass's decode form stays (nt_pass_i8 at one tile was no faster there: exl3i_nt.hip.h). Read once; the test
+- * pin EXL3I_PIN_INT8_VERIFY overrides it (1 on, 2 off). */
++/* INT8 VERIFY: a declaration with int8_verify = 1 (exl3i_abi.h version 8: the architecture's choice for the model) takes
++ * a mad a8g128 launch of EXL3I_AQ_I8V_MIN_ROWS .. EXL3I_KS_MAX_ROWS rows (the speculative verify past 16 rows: nt_pass's
++ * staged-slab form) onto the A8 path's int8 rows (exl3i_nt.hip.h nt_pass_i8) instead of nt_pass's f16 rows: int8
++ * activations, so another output than with 0. At 2 .. 16 rows nt_pass's decode form stays (nt_pass_i8 at one tile was
++ * no faster there: exl3i_nt.hip.h). The environment is not read here; the test pin EXL3I_PIN_INT8_VERIFY overrides the
++ * parameter (1 on, 2 off). */
+ _Static_assert(EXL3I_AQ_I8V_MIN_ROWS > EXL3I_AQ_XB_MAX_ROWS, "INT8 VERIFY's rows start past the decode band's (form xb)");
+-static int int8_verify_on(void) {
+-    static int env = -1;
+-    int v = __atomic_load_n(&env, __ATOMIC_RELAXED);
+-    if (v < 0) {
+-        v = exl3i_int8_verify_env();
+-        __atomic_store_n(&env, v, __ATOMIC_RELAXED);
+-    }
++_Static_assert(EXL3I_AQ_MIN_ROWS == EXL3I_A8_MIN_ROWS, "a producer issues aq from the rows the A8 path reads it at (exl3i_abi.h version 7)");
++static int int8_verify_on(const RadArgs* a) {
+     const int64_t pin = exl3i_pins[EXL3I_PIN_INT8_VERIFY];
+-    return pin == 1 ? 1 : pin == 2 ? 0 : v;
++    return pin == 1 ? 1 : pin == 2 ? 0 : rad_param_geti(a->p, a->n_p, "int8_verify", 0) != 0;
+ }
+ /* The most rows the GEMV takes by itself (no producer's rows: it quantises them in a pre-pass, a second launch) at rate
+  * m / 16 on N output rows; 0: nt_pass. Past K2 a trunk shape's pre-pass costs more than the GEMV saves over nt_pass's DOT
+@@ -319,7 +315,7 @@ int exl3i_nt_launch(const RadArgs* a, RadStream s) {
+     /* version 4: a mad a8g128 launch of 1 .. EXL3I_AQ_XB_MAX_ROWS rows reads aq in form xb (the GEMV's rows) */
+     const int aq_xb = aq_on && cb == EXL3I_CB_MAD && kind == EXL3_ACT_A8G && q.g.T <= EXL3I_AQ_XB_MAX_ROWS;
+     /* INT8 VERIFY: from EXL3I_AQ_I8V_MIN_ROWS rows below the A8 threshold aq is the int8 form, read by nt_pass_i8 */
+-    const int aq_i8 = aq_on && !aq_xb && int8_verify_on() && cb == EXL3I_CB_MAD && act_a8g128(a) && !q.r16 &&
++    const int aq_i8 = aq_on && !aq_xb && int8_verify_on(a) && cb == EXL3I_CB_MAD && act_a8g128(a) && !q.r16 &&
+                       q.g.T >= EXL3I_AQ_I8V_MIN_ROWS && q.g.T < a8_min_rows() && q.g.T <= EXL3I_KS_MAX_ROWS;
+     if (aq_on && !aq_xb && !aq_i8 && (kind != EXL3_ACT_A8G || q.g.T < a8_min_rows() || q.r16))   /* R16: no A8 path to read it */
+         return RAD_E_SHAPE;
+@@ -398,7 +394,7 @@ int exl3i_nt_launch(const RadArgs* a, RadStream s) {
+         }
+     }
+     if (!q.g.xr) return RAD_E_INVAL;
+-    q.i8 = kind == EXL3_ACT_A8G && act_a8g128(a) && int8_verify_on() && !q.r16 && q.g.T >= EXL3I_AQ_I8V_MIN_ROWS &&
++    q.i8 = kind == EXL3_ACT_A8G && act_a8g128(a) && int8_verify_on(a) && !q.r16 && q.g.T >= EXL3I_AQ_I8V_MIN_ROWS &&
+            q.g.T <= EXL3I_KS_MAX_ROWS;
+     if (cb == EXL3I_CB_MAD) return exl3i_launch_nt_mad(&q, EXL3I_NPW, s);
+     return RAD_E_UNSUPPORTED;   /* mad is the one codebook (rows.c's constraint refuses the rest at selection) */
+diff --git a/plugins/qwen35_exl3/qwen35_exl3.cpp b/plugins/qwen35_exl3/qwen35_exl3.cpp
+index ff3e296..82e553d 100644
+--- a/plugins/qwen35_exl3/qwen35_exl3.cpp
++++ b/plugins/qwen35_exl3/qwen35_exl3.cpp
+@@ -589,6 +589,14 @@ static int declare(RadBuilder* b, const RadModelMeta* meta, const RadBuildCtx* c
+     RAD_ARCH_TRY(geom_from(m.g, meta, ctx, "bf16", RAD_BF16));
+     Geom&  g  = m.g;
+     Names& nm = m.nm;
++    /* the model's kernel options (exl3_kernel_opts.h), from the trunk's dense weights: read by the shared helpers below */
++    const Exl3KernelOpts kopts = exl3_kernel_opts_build(
++        b, QWEN35_EXL3_TAG, (int)g.n_layer,
++        { "blk.%d.attn_qg.weight", "blk.%d.attn_k.weight", "blk.%d.attn_v.weight", "blk.%d.attn_output.weight",
++          "blk.%d.ssm_qkv.weight", "blk.%d.ssm_z.weight", "blk.%d.ssm_ab.weight", "blk.%d.ssm_out.weight",
++          "blk.%d.ffn_gate_up.weight", "blk.%d.ffn_down.weight" },
++        [&](const char* pattern, int l) { return nm.f(pattern, l); }, !ctx->shape_probe);
++    Exl3KernelOptsScope kopts_scope(&kopts);
+ 
+ #if QWEN35_EXL3_MOE
+     /* ---- the routed build: a qwen35moe container whose experts the block reads at
