@@ -374,6 +374,6 @@ Next free number: **272**.
 | 266 | w273 review of keptn's KTQ v0.6.0 migration plan + V3 / V3.1 re-stamp design (Sonnet high, read-only) | format / process | none | running / open | 12-04 | — | — | — |
 | 267 | w274 acceptance-statistic (estimator) study on stored paired per-doc data (Sonnet high, CPU) | eval | none | running / open | 12-04 | — | experiments/274-estimators/ | — |
 | 268 | w275 Sonnet double-check of the local-Qwen triage of audit clusters 201–1000 (800 clusters: 531 done / 119 tooling / 70 v4 / 70 wrong / 10 unclear) | process | none | done: 25 / 70 v4 confirmed (→ 20 open items, 3 med), sample of 73 other verdicts 0 wrong; Qwen v4 precision 0.36, recall fine | 12-04 | — | — | — |
-| 269 | w276 paper draft update: claim audit + rewrite to the current state (Sonnet high, exp/w276) | docs | none | running / open | 12-04 | — | paper/ | — |
+| 269 | w276 paper draft update: claim audit + rewrite to the current state (Sonnet high, exp/w276) | docs | none | done (branch exp/w276, lead review pending): 90-row audit, ~150 claims: 52 confirmed / 19 changed / 11 superseded / 8 unsupported; 13-page rewrite | 12-04 | — | paper/ | — |
 | 270 | w277 beam-search trellis encoding at L20 / L24 across codebooks (mad, lc1, i8c, pair), CPU colo | format / quantizer | none | running / open | 12-04 | — | experiments/277-beam-l20/ | — |
 | 271 | w278 cheap-code decode ledger: dad1 GPU microbench (mad / pair / V=4 / lc1) + real-tensor check per family | format / kernels | decode | running / open | 12-04 | — | experiments/278-code-ledger/ | — |

@@ -65,7 +65,7 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   in the exl3i kernels if K1 tensors' decode cost matters (GPU bench needed); FITQ's −15.8 % claim stays unverified.
 - **Statistics collection for a new model** [V4 cand. N10] · old BACKLOG:573-585, 381-388 (user 11-08). One combined H_in + Σdy² run, two-card
   pipelined micro-batches (~1.5–1.7×), real `causal_conv1d`, stop Σdy² at convergence; est. ~10–12 h for a dense 27B on two cards vs ~24 h.
-  Default stays H_in only (H_out gained ~−3 % at 27B). Status: open; sets the tier-2 price in v4.
+  (Correction 12-04: V3 uses H_out at every level, #33-28 / #115; this line was stale.) Default stays H_in only (H_out gained ~−3 % at 27B). Status: open; sets the tier-2 price in v4.
 - **Vision-tower calibration (image-token activations)** [V4 cand. N6] · old BACKLOG:642-645 (user 11-12). #182 measured vision KLD ×1.0 / ×1.3 / ×1.6
   (K2.5 / K4 / K6) and found nothing singling out the text-only Hessians. Status: partly tested; low.
 - **Embedding-specific "true QAT" etc.** → see Closed (embedding is bf16 in host RAM).
