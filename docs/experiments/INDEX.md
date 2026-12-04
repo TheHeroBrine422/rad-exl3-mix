@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **266**.
+Next free number: **272**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -371,3 +371,9 @@ Next free number: **266**.
 | 263 | w271 oot kernel pass 3: re-verify -2, two-pass MoE prefill, per-K INT8 VERIFY start row (behind the switch) (Fable 5.2 high) | kernels | none | running / open | 12-04 | — | branch hero/performance-optimizations-2 | — |
 | 264 | w269 V4 idea pass, lens audit (full7 top-200 by value; Fable 5.2 high) | ideas | none | done: 25 entries; read-manifest gate first; per-column K ceiling 0.013 bit (closed) | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
 | 265 | w270 V4 idea pass, lens heal (Fable 5.2 high) | ideas | none | done: 43 ideas; QAD gain ∝ rows^0.4–0.6, no plateau; lr capped by blow-up docs | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
+| 266 | w273 review of keptn's KTQ v0.6.0 migration plan + V3 / V3.1 re-stamp design (Sonnet high, read-only) | format / process | none | running / open | 12-04 | — | — | — |
+| 267 | w274 acceptance-statistic (estimator) study on stored paired per-doc data (Sonnet high, CPU) | eval | none | running / open | 12-04 | — | experiments/274-estimators/ | — |
+| 268 | w275 Sonnet double-check of the local-Qwen triage of audit clusters 201–1000 (800 clusters: 531 done / 119 tooling / 70 v4 / 70 wrong / 10 unclear) | process | none | running / open | 12-04 | — | — | — |
+| 269 | w276 paper draft update: claim audit + rewrite to the current state (Sonnet high, exp/w276) | docs | none | running / open | 12-04 | — | paper/ | — |
+| 270 | w277 beam-search trellis encoding at L20 / L24 across codebooks (mad, lc1, i8c, pair), CPU colo | format / quantizer | none | running / open | 12-04 | — | experiments/277-beam-l20/ | — |
+| 271 | w278 cheap-code decode ledger: dad1 GPU microbench (mad / pair / V=4 / lc1) + real-tensor check per family | format / kernels | decode | running / open | 12-04 | — | experiments/278-code-ledger/ | — |
