@@ -1,0 +1,3 @@
+CARD=2 head hd-q6-a8 rel/q6.rad ram 0
+CARD=2 head hd-q5-a8 rel/q5.rad ram 0
+CARD=2 head hd-q4-a8 rel/q4.rad ram 0

@@ -1,0 +1,8 @@
+GPU[0]		: VRAM Total Used Memory (B): 21366255616
+GPU[1]		: VRAM Total Used Memory (B): 21366329344
+GPU[2]		: VRAM Total Used Memory (B): 5307793408
+GPU[3]		: VRAM Total Used Memory (B): 5330284544
+GPU[0]		: VRAM Total Used Memory (B): 21440741376
+GPU[1]		: VRAM Total Used Memory (B): 21440815104
+GPU[2]		: VRAM Total Used Memory (B): 4408217600
+GPU[3]		: VRAM Total Used Memory (B): 5364326400

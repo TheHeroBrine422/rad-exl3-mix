@@ -1,0 +1,246 @@
+diff --git a/plugins/exl3i/exl3i_nt.hip.h b/plugins/exl3i/exl3i_nt.hip.h
+index b954646..7ef307e 100644
+--- a/plugins/exl3i/exl3i_nt.hip.h
++++ b/plugins/exl3i/exl3i_nt.hip.h
+@@ -223,6 +223,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   }
+ 
+   // Tile t's rows: rc + 16 t + nl; a row past the run reads the run's first row (valid memory) and is not stored.
++  [[maybe_unused]] const int run_tiles = __builtin_amdgcn_readfirstlane((r1 - rc + EXL3_BLOCK - 1) / EXL3_BLOCK);   // ROW1: the run's tiles
+   int row[MT];
+   bool in_run[MT];
+   unsigned avo[MT];
+@@ -376,6 +377,16 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+         const int ks = c * KC + u;
+         const int ls = ks + PF - 1 < (int)kps ? ks + PF - 1 : (int)kps - 1;
+         NT_LOADW(ls, wb[(u + PF - 1) % PF]);
++        if constexpr (MT > EXL3R4D_NT_MT) {   // ROW1: the tiles past the run (wave-uniform) take no fragment and no WMMA
++#pragma unroll
++          for (int j = 0; j < NPW; j++) {
++            const v8h wf = plan.template decode<DQ>(wb[u % PF][j]);
++#pragma unroll
++            for (int t = 0; t < MT; t++)
++              if (t < EXL3R4D_NT_MT || t < run_tiles)
++                acc[t][j] = mma(wf, frag_lds(ab_ + (16 * (MT * rg + t) + nl) * AP + u * 16 + 4 * h), acc[t][j]);
++          }
++        } else {
+         v8h af[MT];
+ #pragma unroll
+         for (int t = 0; t < MT; t++) af[t] = frag_lds(ab_ + (16 * (MT * rg + t) + nl) * AP + u * 16 + 4 * h);
+@@ -385,6 +396,7 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+ #pragma unroll
+           for (int t = 0; t < MT; t++) acc[t][j] = mma(wf, af[t], acc[t][j]);
+         }
++        }
+       }
+       if (c + 1 < nchunks) slab_store((c + 1) & 1);
+       lds_barrier();   // LDS only: the rows came from an earlier dispatch
+@@ -472,9 +484,12 @@ static __device__ __forceinline__ void nt_pass(const Exl3r4dGemm& p, const Plane
+   }
+ #pragma unroll
+   for (int t = 0; t < MT; t++) {
++    if constexpr (MT > EXL3R4D_NT_MT)
++      if (t >= EXL3R4D_NT_MT && t >= run_tiles) continue;   // ROW1: a tile past the run stores nothing (workgroup-uniform)
+     if (SK > 1) splitk_reduce<NPW>(acc[t], lds, col_local, ksplit, SK, lane);
+-    epilogue_block<NPW, 1, false, false, EXL3R4D_NT_EPIC>(p, w, acc[t], col_local, ksplit, lane, cb, row[t],
+-                                                        in_run[t], true, lds + rg * 4096, nullptr, r16);   // 16 KB a group
++    // ROW1 (NPW 1 past EXL3R4D_NT_MT tiles): one tile a wave in the pair form's order (EPIP), the NPW 2 form's bits
++    epilogue_block<NPW, 1, false, false, EXL3R4D_NT_EPIC, false, (NPW == 1 && MT > EXL3R4D_NT_MT)>(
++        p, w, acc[t], col_local, ksplit, lane, cb, row[t], in_run[t], true, lds + rg * 4096, nullptr, r16);   // 16 KB a group
+   }
+ }
+ 
+@@ -1015,12 +1030,28 @@ static inline unsigned* exl3i_kctr_for(void* stream, const void* key) {
+   return exl3i_kctr_for_shared(stream, key);
+ }
+ 
++// ROW1: past EXL3R4D_NT_MT tiles (65 .. EXL3I_KS_MAX_ROWS rows: the speculative verify at 9 .. 16 sequences, prompts of
++// that length) ONE workgroup row of EXL3I_NT_ROW1_MT tiles instead of two rows of 3 / 4: a wave holds one column tile
++// (NPW 1, 8 waves a workgroup) and its decoded fragment feeds every tile of the run, so the weight is read and decoded
++// once a launch, not once a workgroup row -- the two rows streamed and decoded the same weight twice (R9700, bench_twopass:
++// gate_up 64 -> 128 rows 303 -> 603 us at K6 where the weight read is the bound, 292 -> 594 at K2). The tiles past the run
++// take no WMMA. KS keeps nt.c's slices (ks_slices counts EXL3I_KS_SLAB_ROWS-row rows) and each tile's sums their order, the
++// epilogue the pair form's (EPIP): the two-row form's bits. The test pin EXL3I_PIN_SLAB_ROW1_OFF keeps two rows; INT8
++// VERIFY's nt_pass_i8 has its own grid (2 .. 4 tiles).
++#define EXL3I_NT_ROW1_MT 8
++static_assert(16 * EXL3I_NT_ROW1_MT == EXL3I_KS_MAX_ROWS, "ROW1's one workgroup row holds the KS band's rows");
++
+ #ifndef EXL3I_NT_ALL_NPW
+ #define EXL3I_NT_ALL_NPW 0
+ #endif
+ 
+ template <class R, class CH>
+ static const void* nt_fn_ch(int npw, int mt, bool ks, bool dot, bool pre) {
++  if (mt == EXL3I_NT_ROW1_MT) {   // ROW1: the slab form at 65 .. EXL3I_KS_MAX_ROWS rows, one workgroup row (NPW 1, 8 waves)
++    if (npw != 1 || dot) return nullptr;
++    return ks ? (const void*)exl3i_gemm_nt_kernel<R, 1, EXL3I_NT_ROW1_MT, true, 1, true, false, CH>
++              : (const void*)exl3i_gemm_nt_kernel<R, 1, EXL3I_NT_ROW1_MT, true, 1, false, false, CH>;
++  }
+   if (mt == EXL3R4D_NT_MT && EXL3R4D_NT_MT != 1) {
+     if (npw != 2 || dot) return nullptr;
+     if (ks)   // the staged-slab form split across workgroups (EXL3I_KS_MAX_ROWS rows, one row group a workgroup)
+@@ -1111,13 +1142,19 @@ static int exl3i_launch_t(const Exl3iGemm* qa, int npw, void* stream) {
+   if (npw != 1 && npw != 2 && npw != 4) return RAD_E_SHAPE;
+   const int sk = a->sk > 0 && a->sk <= 8 ? a->sk : 1;
+   if (sk != 1) return RAD_E_UNSUPPORTED;   // first pass: the split-K 1 form (the fit logic is the tuning arm)
+-  const int wv = 8 / npw;
+   const int K = a->cls[0].cols;
+   int64_t smem = 0;   // exl3i_nt_lds_bytes (below, once mt and rg are known) and KS's arrival word
+   // MT: one 16-row tile a workgroup at decode, EXL3R4D_NT_MT of them past 16 rows (NPW 2, the shipped arm)
+-  const int mt = a->T > 16 && npw == 2 ? nt_slab_mt(a->T) : 1;   // the slab form past 16 rows
++  const int mt2 = a->T > 16 && npw == 2 ? nt_slab_mt(a->T) : 1;   // the slab form past 16 rows
++  // ROW1 (nt_slab_mt's note): one workgroup row of EXL3I_NT_ROW1_MT tiles, a column tile a wave
++  const bool row1 = EXL3R4D_NT_MT == 4 && EXL3R4D_NT_RG == 1 && npw == 2 && !qa->i8 && a->T > 16 * EXL3R4D_NT_MT &&
++                    a->T <= EXL3I_KS_MAX_ROWS && !exl3i_pins[EXL3I_PIN_SLAB_ROW1_OFF];
++  const int mt = row1 ? EXL3I_NT_ROW1_MT : mt2;
++  const int knpw = row1 ? 1 : npw;   // the kernel's column tiles a wave
++  const int wv = 8 / knpw;
+   const int rg = mt > 1 ? EXL3R4D_NT_RG : 1;   // EXL3R4D_NT_RG builds 1: both arms agree today; a shape that regroups sets it, and mt > 1 selects it then
+   const int rows_wg = 16 * mt * rg;
++  const int rows_ks = 16 * mt2 * rg;   // the workgroup rows KS's counter bound counts (the two-row form's: the same split either way)
+   if (a->T < 1 || (a->T + rows_wg - 1) / rows_wg > 65535) return RAD_E_UNSUPPORTED;
+   if (K % 128 || a->y_cols % 128) return RAD_E_SHAPE;
+   if (wv * sk * WAVE32 * rg > (int)EXL3R4D_NT_LB) return RAD_E_SHAPE;
+@@ -1130,7 +1167,7 @@ static int exl3i_launch_t(const Exl3iGemm* qa, int npw, void* stream) {
+   // KS: the decode form's K split across workgroups (nt.c chose ksn and placed the partial sums)
+   // and the staged-slab form at up to EXL3I_KS_MAX_ROWS rows (a counter a column block and workgroup row)
+   bool ks = (mt == 1 ? a->T <= 16 : a->T <= EXL3I_KS_MAX_ROWS && rg == 1) && qa->ksn > 1 && qa->part &&
+-            (int64_t)(a->y_cols / 128) * ((a->T + rows_wg - 1) / rows_wg) <= EXL3I_KCTR_N;
++            (int64_t)(a->y_cols / 128) * ((a->T + rows_ks - 1) / rows_ks) <= EXL3I_KCTR_N;
+   if (ks && !(q.kctr = exl3i_kctr_for(stream, a->y))) ks = false;   // no counter block: the unsplit form
+   // DOT: one row (the test pin EXL3I_PIN_DEC_DOT_OFF: the WMMA form)
+   const bool dot = !exl3i_pins[EXL3I_PIN_DEC_DOT_OFF] && mt == 1 && a->T == 1 && npw == 2;
+@@ -1144,7 +1181,7 @@ static int exl3i_launch_t(const Exl3iGemm* qa, int npw, void* stream) {
+   // ... its rows through an LDS slab from 3 tiles, and at 2 tiles past EXL3I_I8V_XL_ROWS rows (direct loads cost ~7.5 us a
+   // valid row of the second tile there: K2.75 gate_up 186 -> 216 us from 28 to 32 rows); the same bits either way
+   const bool xl = mt >= 3 || a->T > EXL3I_I8V_XL_ROWS;
+-  const void* fn = i8 ? nt_i8_fn<R>(mt, ks, xl, use_chain) : nt_fn<R>(npw, mt, ks, dot, use_chain, pre1);
++  const void* fn = i8 ? nt_i8_fn<R>(mt, ks, xl, use_chain) : nt_fn<R>(knpw, mt, ks, dot, use_chain, pre1);
+   if (!fn) return RAD_E_SHAPE;
+ #if EXL3R4D_T2
+   // The two-pass form: needs the decoded chunk's scratch past the GSCR region (exl3i_nt_scratch sizes both).
+diff --git a/plugins/exl3i/exl3i_pin.h b/plugins/exl3i/exl3i_pin.h
+index fba2ede..8e8f126 100644
+--- a/plugins/exl3i/exl3i_pin.h
++++ b/plugins/exl3i/exl3i_pin.h
+@@ -26,6 +26,7 @@ enum {
+     EXL3I_PIN_A8_FUSE_OFF,      /* 1: the A8 path's two passes (wdec8, then the GEMM) instead of the fused GEMM */
+     EXL3I_PIN_DEC_PREP,         /* 1: the decode form rotates in each workgroup (GSCR) always, 2: over the rows rotated once always */
+     EXL3I_PIN_INT8_VERIFY,      /* 1: INT8 VERIFY on (nt.c: int8 rows at EXL3I_AQ_I8V_MIN_ROWS .. EXL3I_KS_MAX_ROWS rows), 2: off, whatever EXL3I_INT8_VERIFY says */
++    EXL3I_PIN_SLAB_ROW1_OFF,    /* 1: the slab form's two workgroup rows at 65 .. 128 rows instead of one row of up to 8 tiles */
+     EXL3I_PIN_N
+ };
+ 
+diff --git a/plugins/exl3i/exl3r4d_common.hip.h b/plugins/exl3i/exl3r4d_common.hip.h
+index 803c07e..3188ec2 100644
+--- a/plugins/exl3i/exl3r4d_common.hip.h
++++ b/plugins/exl3i/exl3r4d_common.hip.h
+@@ -382,7 +382,9 @@ static __device__ __forceinline__ void svh_early(const Planes& w, int col_local,
+ // yr16 (exl3i, EPI 2 without EPIB): the weight's rows are in R16 order -- output s = n0 + e is stored at column
+ // ((s >> 4) & 7) width / 8 + (s >> 7) 16 + (s & 15) = t width / 8 + cb 16 + 8 h + e (exl3i_encoding.h); svh stays
+ // indexed by s. 0: n0.
+-template <int NPW, int MATS, bool PRE = false, bool EPIB = false, bool EPIC = false, bool RELU2 = false>
++// EPIP (EPIC, one tile a wave: NPW 1, MATS 1): the wave's tile t by the pair form's sums -- the even tile's pass over the
++// block's tiles, then e + o (t even) or e - o (t odd) -- so its bits are the NPW 2 form's, not had_tiles' sequential order.
++template <int NPW, int MATS, bool PRE = false, bool EPIB = false, bool EPIC = false, bool RELU2 = false, bool EPIP = false>
+ static __device__ __forceinline__ void epilogue_block(const Exl3r4dGemm& p, const Planes& w, const v8f (&acc)[NPW],
+                                                       int col_local, int ksplit, int lane, int cb, int row,
+                                                       bool in_run, bool live, float* lds,
+@@ -518,6 +520,24 @@ static __device__ __forceinline__ void epilogue_block(const Exl3r4dGemm& p, cons
+           }
+ #pragma unroll
+           for (int e = 0; e < 8; e++) r[e] = o % 2 == 0 ? epc_e[e] + epc_o[e] : epc_e[e] - epc_o[e];
++        } else if constexpr (EPIC && EPIP && OPW == 1) {  // one tile a wave, the pair form's order (t is wave-uniform)
++          const int te = t & ~1;
++#pragma unroll
++          for (int e = 0; e < 8; e++) { epc_e[e] = 0.f; epc_o[e] = 0.f; }
++#pragma unroll
++          for (int t2 = 0; t2 < 8; t2++) {
++            const float sg = (__builtin_popcount(te & t2) & 1) ? -1.f : 1.f;
++            const v4f a = *(const v4f*)(xs + t2 * 256 + lane * 8);
++            const v4f b = *(const v4f*)(xs + t2 * 256 + lane * 8 + 4);
++            float* acc8 = (t2 & 1) ? epc_o : epc_e;
++#pragma unroll
++            for (int e = 0; e < 4; e++) {
++              acc8[e] = fmaf(sg, a[e], acc8[e]);
++              acc8[4 + e] = fmaf(sg, b[e], acc8[4 + e]);
++            }
++          }
++#pragma unroll
++          for (int e = 0; e < 8; e++) r[e] = (t & 1) ? epc_e[e] - epc_o[e] : epc_e[e] + epc_o[e];
+         } else {
+           had_tiles(xs, t, lane, r);
+         }
+diff --git a/plugins/exl3i/tests/bench_twopass.hip b/plugins/exl3i/tests/bench_twopass.hip
+index fc7daec..e8c481a 100644
+--- a/plugins/exl3i/tests/bench_twopass.hip
++++ b/plugins/exl3i/tests/bench_twopass.hip
+@@ -2,7 +2,7 @@
+ // through its plugin ABI, f16 row against A8 row, and the A8 path's three passes alone. Usage:
+ //   bench_twopass EXL3I.so [--rate 4] [--codebook mad] [--reps 20] [--shapes gate_up,down,...,head]
+ //                          [--m 2048[,M2...] | --sweep] [--modes f16,a8,a8x,phases,a8q] [--csv FILE]
+-//                          [--cold] [--ksplit N] [--decprep 1|2] [--fuseoff] [--i8v 1|2]
++//                          [--cold] [--ksplit N] [--decprep 1|2] [--fuseoff] [--i8v 1|2] [--slab2]
+ // Modes (each a row of the output):
+ //   f16     row exl3i_gemm_nt, act f16: nt_pass below 512 rows, T2 (two-pass f16 plane) from 512
+ //   a8      row exl3i_gemm_nt_a8, act a8g128: the A8 path from 512 rows, nt_pass below (what serving runs)
+@@ -157,7 +157,7 @@ static Stat time_it(F&& f, int reps) {
+ int main(int argc, char** argv) {
+     if (argc < 2) { std::fprintf(stderr, "usage: bench_twopass EXL3I.so [--rate 4] [--reps 20] [--shapes a,b] [--m M[,M...] | --sweep] [--modes f16,a8,a8x,phases] [--csv FILE]\n"); return 2; }
+     std::string rate = "4", shapes = "", modes = "f16,a8,a8x,phases", csvp = "";
+-    int reps = 20, KSPLIT = 0, DECPREP = 0, FUSEOFF = 0, I8V = 0;
++    int reps = 20, KSPLIT = 0, DECPREP = 0, FUSEOFF = 0, I8V = 0, SLAB2 = 0;
+     std::vector<int> Ms = { 2048 };
+     for (int i = 2; i < argc; ++i) {
+         const std::string a = argv[i];
+@@ -174,6 +174,7 @@ int main(int argc, char** argv) {
+         else if (a == "--decprep") DECPREP = std::atoi(val().c_str());   // the EXL3I_PIN_DEC_PREP pin: 1 GSCR, 2 rows rotated once
+         else if (a == "--fuseoff") FUSEOFF = 1;   // the EXL3I_PIN_A8_FUSE_OFF pin: the A8 path's two passes (wdec8, then the GEMM)
+         else if (a == "--i8v") I8V = std::atoi(val().c_str());   // the EXL3I_PIN_INT8_VERIFY pin: 1 int8 rows at 17 .. 128 rows, 2 off
++        else if (a == "--slab2") SLAB2 = 1;   // the EXL3I_PIN_SLAB_ROW1_OFF pin: two workgroup rows at 65 .. 128 rows (not one of 8 tiles)
+         else if (a == "--m") {   // one M or a list: 1,4,16
+             const std::string v = val();
+             Ms.clear();
+@@ -195,6 +196,7 @@ int main(int argc, char** argv) {
+     if (DECPREP > 0) test_pin(EXL3I_PIN_DEC_PREP, DECPREP);
+     if (FUSEOFF) test_pin(EXL3I_PIN_A8_FUSE_OFF, 1);
+     if (I8V > 0) test_pin(EXL3I_PIN_INT8_VERIFY, I8V);
++    if (SLAB2) test_pin(EXL3I_PIN_SLAB_ROW1_OFF, 1);
+     hipDeviceProp_t prop;
+     HIPCHECK(hipGetDeviceProperties(&prop, 0));
+     const int cbi = exl3i_codebook_from_name(CB.c_str());
+diff --git a/plugins/exl3i/tests/test_ks.hip b/plugins/exl3i/tests/test_ks.hip
+index 04d583d..47dbb71 100644
+--- a/plugins/exl3i/tests/test_ks.hip
++++ b/plugins/exl3i/tests/test_ks.hip
+@@ -9,7 +9,8 @@
+ // when repeated 20 times back to back (the slice-order reduce; the counters reset by each launch), and the T = 1 row of
+ // a T = 4 launch identical to the T = 1 launch's (rows independent; with DOT, T = 1's form, only within the bound). And
+ // at T 1 the DOT form (four v_dot2 a tile) against the WMMA form (the DEC_DOT_OFF pin), KS off and on; and at T 1 .. 16 the
+-// decode form over the rows rotated once (the DEC_PREP pin 2) byte for byte the in-workgroup rotation's (pin 1). And INT8
++// decode form over the rows rotated once (the DEC_PREP pin 2) byte for byte the in-workgroup rotation's (pin 1); at 65 .. 128
++// rows the slab form's one workgroup row (ROW1) byte for byte its two rows (the SLAB_ROW1_OFF pin), unsplit and split. And INT8
+ // VERIFY (opt-in, act a8g128, mad; the INT8_VERIFY pin; the byte-sum GEMV pinned off), f32 out: at T 2 .. 16 (below
+ // EXL3I_AQ_I8V_MIN_ROWS) on byte for byte off; at T 17 .. 128 against the A8 path at the same rows (the A8_MIN_ROWS pin at
+ // 1: the same int8 rows and int sums; the A8 path folds them with radiance's 1.5 2^23 bias, INT8 VERIFY exactly): unsplit
+@@ -191,6 +192,20 @@ int main(int argc, char** argv) {
+                     }
+                 }
+             }
++            {   // ROW1 (65 .. 128 rows: one workgroup row of 8 tiles, a column tile a wave) vs the two-row form (the SLAB_ROW1_OFF
++                // pin): byte for byte, unsplit and on the shipped K split
++                for (int T : { 65, 72, 81, 96, 113, 128 })
++                    for (int ksp : { 1, 0 }) {
++                        const auto one = run(T, ksp, 1)[0];
++                        PIN(EXL3I_PIN_SLAB_ROW1_OFF, 1);
++                        const auto two = run(T, ksp, 1)[0];
++                        PIN(EXL3I_PIN_SLAB_ROW1_OFF, 0);
++                        if (one != two) {
++                            ++FAILS;
++                            std::printf("%-8s %5s %-7s %3d  ROW1 != TWO ROWS (ksplit pin %d)\n", s.name, rs.c_str(), cbn.c_str(), T, ksp);
++                        }
++                    }
++            }
+             {   // DOT (T 1): the dot form vs the WMMA form, split and unsplit
+                 for (int ksp : { 1, 0 }) {
+                     const auto wm = run(1, ksp, 1, false)[0], dt = run(1, ksp, 1, true)[0];

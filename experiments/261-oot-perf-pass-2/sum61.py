@@ -44,6 +44,9 @@ for jl in sorted(glob.glob(f"{D}/sp-*.jsonl")):
         if r["kind"] == "batch":
             if r.get("srv_ms_per_decode_step"): c.setdefault(f"b{r['batch']} ms/step, {d}", []).append(r["srv_ms_per_decode_step"])
             c.setdefault(f"b{r['batch']} agg tok/s, {d}", []).append(r["agg_tok_s"])
+            if df == "on" and r.get("srv_draft_tokens"):
+                c.setdefault(f"b{r['batch']} accepted / drafted, {d}", []).append(r["srv_draft_accepted"] / r["srv_draft_tokens"])
+                if r.get("srv_tokens_per_decode_step"): c.setdefault(f"b{r['batch']} tok/step, {d}", []).append(r["srv_tokens_per_decode_step"])
 def order(k):
     g = 0 if k.startswith("TTFT") else 1 if k.startswith("prefill") else 2 if k.startswith("decode") else 3
     cx = re.search(r"(?:ctx |prefill |^b|~)(\d+)(k?)", k); n = int(cx.group(1)) * (1000 if cx.group(2) else 1) if cx else 0
@@ -59,6 +62,6 @@ for f, tp in sorted(set((f, tp) for f, tp, _ in cells)):
     print("|---|" + "---|" * (2 * len(bs) - 1))
     for k in keys:
         vals = {b: cells[(f, tp, b)].get(k) for b in bs}
-        n = 2 if "step" in k else 1
+        n = 3 if "accepted" in k else 2 if "step" in k else 1
         print(f"| {k} | " + " | ".join(fmt(vals[b], n) for b in bs) + " |" + "".join(f" {rr(vals[b], vals[base])} |" for b in bs[1:]))
     print()

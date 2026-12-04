@@ -1,0 +1,15 @@
+memory:
+  host-headroom-mib: 8192
+server:
+  host: 127.0.0.1
+  port: 8264
+models:
+  q:
+    model: /hero/q27/w261/files/host-emb/qwen3.8-27b-exl3-v3-6.00bpw.rad
+    tp: 1
+    kv-cache-dtype: bf16
+    max-model-len: 4096
+    max-num-seqs: 16
+    max-num-batched-tokens: 2048
+    embedding-placement: ram
+

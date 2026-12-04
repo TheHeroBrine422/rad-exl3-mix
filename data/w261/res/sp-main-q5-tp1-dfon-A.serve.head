@@ -1,0 +1,12 @@
+I activation arena: 256 tokens use 92.34 MiB, 1024 tokens use 335.46 MiB of 659.62 MiB (the fixed region is 11.11 MiB); the rest is lent to the expert slab while the steps are that small
+  card total          31.86 GiB
+  already held       298.86 MiB   measured: driver context, code objects, anything else resident
+  activation arena   850.24 MiB   computed from the buffer plan
+  claimable           30.34 GiB
+  static weights      17.36 GiB   off the top: every rank's own shard, and not a share of anything
+    kv cache           5.70 GiB   44% of it -- backs 2 sequences all at 40960 tokens at once, which is the worst case and
+I device allocations: 2 totalling 18.20 GiB, of which 23.07 GiB is the two pools -- the rest is the activation arena and the step staging. Anything on the card past this is the driver or a kernel plugin's own hipMalloc, which this cannot see.
+I                                          card total          31.86 GiB
+I                                          already held       298.86 MiB   measured: driver context, code objects, anything else resident
+I                                          activation arena   850.24 MiB   computed from the buffer plan
+I                                          claimable           30.34 GiB
