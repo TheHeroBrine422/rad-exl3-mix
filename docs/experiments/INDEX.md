@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **260**.
+Next free number: **261**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -365,3 +365,4 @@ Next free number: **260**.
 | 257 | w262 V4 idea pass, lens faraway (Fable 5.2 high; usage probe) | ideas | none | done 12-04: 82 ideas, top 20 + 5 diagnostics; 4 CPU measurements (ladder = one shape + family offsets; trellis tier 1 ≈ K 7.04 data-free; transcode K6→K3 +0.1–1.7 % proxy; Hessian borrowing / sketches / expert drop killed) | 12-03 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
 | 258 | w263 V4 idea pass, lens redteam (Fable 5.2 high) | ideas | none | done 12-03 11 PM CT: 77 findings + verdicts on faraway's top 20; measured: reads decided by 17–42 effective docs, bootstrap CI coverage 0.42–0.91 at 50–100 docs on chat sets → 0.3–2.6 % candidates unreadable on one JV31/JX31 read | 12-03 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
 | 259 | w264 V4 idea pass, lens crossarea (Fable 5.2 high) | ideas | none | running / open | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
+| 260 | w265 alternating QAD with selective re-encoding: recipe sweep (base lr, free-lr, steps, heal-per-tensor loop, cycling) on the 0.8B | QAD | none | running / open | 12-04 | — | branch exp/w265 | — |
