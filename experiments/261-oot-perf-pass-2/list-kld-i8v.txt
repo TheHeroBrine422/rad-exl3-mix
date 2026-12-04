@@ -1,0 +1,12 @@
+CARD=2 head hd-q4-t64 rel/q4.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 head i8-q4-t64 rel/q4.rad ram 64
+CARD=2 head hd-q5-t64 rel/q5.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 head i8-q5-t64 rel/q5.rad ram 64
+CARD=2 head hd-q6-t64 rel/q6.rad ram 64
+CARD=2,EXL3I_INT8_VERIFY=1 head i8-q6-t64 rel/q6.rad ram 64
+CARD=2 head hd-q4-t128 rel/q4.rad ram 128
+CARD=2,EXL3I_INT8_VERIFY=1 head i8-q4-t128 rel/q4.rad ram 128
+CARD=2 head hd-q5-t128 rel/q5.rad ram 128
+CARD=2,EXL3I_INT8_VERIFY=1 head i8-q5-t128 rel/q5.rad ram 128
+CARD=2 head hd-q6-t128 rel/q6.rad ram 128
+CARD=2,EXL3I_INT8_VERIFY=1 head i8-q6-t128 rel/q6.rad ram 128

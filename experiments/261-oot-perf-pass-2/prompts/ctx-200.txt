@@ -1,0 +1,6 @@
+# radiance
+
+An inference server for AMD GPUs, in C++ and HIP: language models, and image, video, speech and
+music generation. Its HTTP API speaks OpenAI's chat, completions, Responses, images, audio and video
+APIs, Anthropic's Messages API and llama-server's native one, so their clients and SDKs work
+unchanged. Model architectures, kernel libraries and quantisers are `.so` plugins; the ones in this

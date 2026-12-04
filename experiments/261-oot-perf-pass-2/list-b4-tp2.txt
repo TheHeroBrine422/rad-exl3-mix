@@ -1,0 +1,6 @@
+CARD=3,NSEQ=2,TP=2,CARD2=2 main sp-main-g475-tp2-dfoff-A rel/g475.rad - off 139264 --pf 200:5,400:5,2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=2,CARD2=2 head sp-head-g475-tp2-dfoff-A rel/g475.rad - off 139264 --pf 200:5,400:5,2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=2,CARD2=2 main sp-main-g475-tp2-dfon-A rel/g475.rad - on 139264 --pf 2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=2,CARD2=2 head sp-head-g475-tp2-dfon-A rel/g475.rad - on 139264 --pf 2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=16,TP=2,CARD2=2 main sp-main-g475-tp2-dfon-B rel/g475.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=2,CARD2=2 head sp-head-g475-tp2-dfon-B rel/g475.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16

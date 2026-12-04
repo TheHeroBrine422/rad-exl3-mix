@@ -1,0 +1,4 @@
+CARD=3,NSEQ=16,TP=2,PROF=1,CARD2=2 head prof-head-q2-tp2-dfoff rel/q2.rad ram off 139264 --pf '' --dec1 0:1:0,32k:1:0,128k:1:0 --batches 8:1:0
+CARD=3,NSEQ=16,TP=2,PROF=1,CARD2=2 head prof-head-q2-tp2-dfon rel/q2.rad ram on 139264 --pf '' --dec1 0:1:0,32k:1:0,128k:1:0 --batches 4:1:0,8:1:0,16:1:0
+CARD=3,NSEQ=16,TP=2,PROF=1,CARD2=2 head prof-head-q6-tp2-dfoff rel/q6.rad ram off 139264 --pf '' --dec1 0:1:0,32k:1:0,128k:1:0 --batches 8:1:0
+CARD=3,NSEQ=16,TP=2,PROF=1,CARD2=2 head prof-head-q6-tp2-dfon rel/q6.rad ram on 139264 --pf '' --dec1 0:1:0,32k:1:0,128k:1:0 --batches 4:1:0,8:1:0,16:1:0

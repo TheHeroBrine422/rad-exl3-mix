@@ -1,0 +1,8 @@
+CARD=3,NSEQ=2,TP=1 main sp-main-q2-tp1-dfoff-A rel/q2.rad ram off 139264 --pf 200:5,400:5,2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=1 head sp-head-q2-tp1-dfoff-A rel/q2.rad ram off 139264 --pf 200:5,400:5,2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=1 main sp-main-q2-tp1-dfon-A rel/q2.rad ram on 139264 --pf 2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=1 head sp-head-q2-tp1-dfon-A rel/q2.rad ram on 139264 --pf 2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=16,TP=1 main sp-main-q2-tp1-dfon-B rel/q2.rad ram on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 head sp-head-q2-tp1-dfon-B rel/q2.rad ram on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 main sp-main-q2-tp1-dfoff-B rel/q2.rad ram off 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 head sp-head-q2-tp1-dfoff-B rel/q2.rad ram off 4096 --pf '' --dec1 '' --batches 4,8,16

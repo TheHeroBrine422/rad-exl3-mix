@@ -1,0 +1,12 @@
+CARD=3,NSEQ=2,TP=1 main sp-main-q4-tp1-dfoff-A rel/q4.rad ram off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 head sp-head-q4-tp1-dfoff-A rel/q4.rad ram off 40960 --pf 200:5,400:5,2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 main sp-main-q4-tp1-dfon-A rel/q4.rad ram on 40960 --pf 2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=2,TP=1 head sp-head-q4-tp1-dfon-A rel/q4.rad ram on 40960 --pf 2k --dec1 0,8k,32k:2 --batches ''
+CARD=3,NSEQ=16,TP=1 main sp-main-q4-tp1-dfon-B rel/q4.rad ram on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 head sp-head-q4-tp1-dfon-B rel/q4.rad ram on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=2,TP=1 main sp-main-g475-tp1-dfoff-A rel/g475.rad - off 139264 --pf 200:5,400:5,2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=1 head sp-head-g475-tp1-dfoff-A rel/g475.rad - off 139264 --pf 200:5,400:5,2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=1 main sp-main-g475-tp1-dfon-A rel/g475.rad - on 139264 --pf 2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=2,TP=1 head sp-head-g475-tp1-dfon-A rel/g475.rad - on 139264 --pf 2k --dec1 0,8k,32k:2,128k:2:0 --batches ''
+CARD=3,NSEQ=16,TP=1 main sp-main-g475-tp1-dfon-B rel/g475.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
+CARD=3,NSEQ=16,TP=1 head sp-head-g475-tp1-dfon-B rel/g475.rad - on 4096 --pf '' --dec1 '' --batches 4,8,16
