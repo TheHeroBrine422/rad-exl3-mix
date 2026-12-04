@@ -1,0 +1,106 @@
+diff --git a/common/exl3_arch/exl3_dense_op.h b/common/exl3_arch/exl3_dense_op.h
+index 84a0c10..5ddc777 100644
+--- a/common/exl3_arch/exl3_dense_op.h
++++ b/common/exl3_arch/exl3_dense_op.h
+@@ -384,10 +384,14 @@ inline bool exl3_aq_enabled() { return !exl3_test_pins().aq_off; }
+ /* The decode band's AQ (form xb, mad consumers). */
+ inline bool exl3_aq_xb_enabled() { return !exl3_test_pins().aq_xb_off; }
+ /* exl3i's A8 threshold (exl3i_abi.h); under INT8 VERIFY (EXL3I_INT8_VERIFY, opt-in) exl3i reads the int8 form from
+- * EXL3I_AQ_I8V_MIN_ROWS rows, so the sites issue from there */
+-inline int64_t exl3_aq_min_rows() {
++ * EXL3I_AQ_I8V_MIN_ROWS rows, so a site issues from the largest of its consumers' start rows (exl3i_i8v_min_rows: by
++ * rate; the site writes one form for all of them, and below it each consumer follows its own rate) */
++inline int64_t exl3_aq_min_rows(std::initializer_list<const Exl3DenseWeight*> ws) {
+     static const bool i8v = exl3i_int8_verify_env() != 0;
+-    return i8v ? EXL3I_AQ_I8V_MIN_ROWS : EXL3I_AQ_MIN_ROWS;
++    if (!i8v) return EXL3I_AQ_MIN_ROWS;
++    int64_t rows = EXL3I_AQ_I8V_MIN_ROWS;
++    for (const Exl3DenseWeight* w : ws) rows = std::max<int64_t>(rows, exl3i_i8v_min_rows(exl3i_rate_parse(w->rate)));
++    return rows;
+ }
+ 
+ /* The row buffer every site shares (u8 [max_tok, width]), declared by the first site that turns on: a container AQ
+@@ -468,7 +472,7 @@ struct Exl3Aq {
+         else if (h_buf)      rad::arch::rw(b, o, { x_buf }, { aq_buf, h_buf });
+         else                 rad::arch::rw(b, o, { x_buf }, { aq_buf });
+         op = o; aq = aq_buf; x = x_buf; x2 = x2_buf; h = h_buf; g = norm ? gain : 0; planes = n;
+-        min_rows = exl3_aq_min_rows();
++        min_rows = exl3_aq_min_rows(ws);
+         const bool pair_x = std::strcmp(pre, "silu_mul") == 0 || std::strcmp(pre, "gelu_mul") == 0;
+         this->max_tok = max_tok; this->K = K; this->x_width = pair_x ? 2 * K : K;
+         this->eps = eps; this->wadd = wadd;
+diff --git a/common/exl3import/include/exl3i_abi.h b/common/exl3import/include/exl3i_abi.h
+index 62809ca..819ae82 100644
+--- a/common/exl3import/include/exl3i_abi.h
++++ b/common/exl3import/include/exl3i_abi.h
+@@ -102,6 +102,26 @@ static inline int exl3i_int8_verify_env(void) {
+     const char* s = getenv("EXL3I_INT8_VERIFY");
+     return s && *s && strcmp(s, "0") != 0;
+ }
++/* ... and from which rows, by the weight's rate m / 16: the higher the rate, the later the int8 rows pay (the weight read
++ * grows with the rate, the WMMA saving does not), so past K4 they start a 16-row tile or more later. exl3i_dense takes
++ * the int8 rows by itself from exl3i_i8v_min_rows(m) rows (and reads a producer's aq from EXL3I_AQ_I8V_MIN_ROWS rows,
++ * as before: the producer chose); a producer issues AQ for the verify band from the largest of its consumers' start
++ * rows (one form for all of them: exl3_dense_op.h Exl3Aq), below which each consumer follows its own rate.
++ * R9700, the 48 : 16 layer, int8 rows / f16 rows at 17..32, 33..48, 49..64, 65..128 rows: K4 0.95 / 0.86 / 0.84 / 0.80,
++ * K4.5 1.04 / 0.89 / 0.84 / 0.81, K5 1.01 / 0.94 / 0.86 / 0.84, K5.5 1.07 / 0.96 / 0.97 / 0.89, K6 1.01 / 0.99 / 0.93 /
++ * 0.90, K6.5 1.06 / 1.00 / 1.00 / 0.93, K7 1.05 / 0.99 / 1.01 / 0.93, K8 1.02 / 1.00 / 0.99 / 0.93. */
++#ifndef EXL3I_I8V_ROWS_K5
++#define EXL3I_I8V_ROWS_K5 33   /* K4 < rate <= K5 */
++#endif
++#ifndef EXL3I_I8V_ROWS_K6
++#define EXL3I_I8V_ROWS_K6 49   /* K5 < rate <= K6 (33..48 rows would save 1-4 % there for the int8 rows' KL cost) */
++#endif
++#ifndef EXL3I_I8V_ROWS_K8
++#define EXL3I_I8V_ROWS_K8 65   /* rate > K6 */
++#endif
++static inline int exl3i_i8v_min_rows(int m) {
++    return m <= 64 ? EXL3I_AQ_I8V_MIN_ROWS : m <= 80 ? EXL3I_I8V_ROWS_K5 : m <= 96 ? EXL3I_I8V_ROWS_K6 : EXL3I_I8V_ROWS_K8;
++}
+ enum { EXL3I_AQ_FORM_I8 = 0, EXL3I_AQ_FORM_XB = 1 };
+ #define EXL3I_AQ_XB_PLANE_BYTES(K) ((4 * (int64_t)(K) + 12 * ((int64_t)(K) / 128) + 255) / 256 * 256)   /* device code too */
+ static inline int64_t exl3i_aq_xb_plane_bytes(int64_t K) { return EXL3I_AQ_XB_PLANE_BYTES(K); }
+diff --git a/plugins/exl3i/nt.c b/plugins/exl3i/nt.c
+index e19dc68..527d78f 100644
+--- a/plugins/exl3i/nt.c
++++ b/plugins/exl3i/nt.c
+@@ -276,8 +276,10 @@ static int mad_gemv_on(const RadArgs* a) {
+ /* INT8 VERIFY (opt-in, default off): EXL3I_INT8_VERIFY=1 takes a mad a8g128 launch of EXL3I_AQ_I8V_MIN_ROWS ..
+  * EXL3I_KS_MAX_ROWS rows (the speculative verify past 16 rows: nt_pass's staged-slab form) onto the A8 path's int8 rows
+  * (exl3i_nt.hip.h nt_pass_i8) instead of nt_pass's f16 rows: int8 activations, so another output than off. At 2 ..
+- * 16 rows nt_pass's decode form stays (nt_pass_i8 at one tile was no faster there: exl3i_nt.hip.h). Read once; the test
+- * pin EXL3I_PIN_INT8_VERIFY overrides it (1 on, 2 off). */
++ * 16 rows nt_pass's decode form stays (nt_pass_i8 at one tile was no faster there: exl3i_nt.hip.h). The launch's own
++ * int8 rows start at its rate's row (exl3i_abi.h exl3i_i8v_min_rows: 17 up to K4, 33 / 49 / 65 to K5 / K6 / above); a producer's aq is read
++ * from EXL3I_AQ_I8V_MIN_ROWS rows whatever the rate (the producer chose the form for all its consumers). Read once; the
++ * test pin EXL3I_PIN_INT8_VERIFY overrides it (1 on, 2 off). */
+ _Static_assert(EXL3I_AQ_I8V_MIN_ROWS > EXL3I_AQ_XB_MAX_ROWS, "INT8 VERIFY's rows start past the decode band's (form xb)");
+ static int int8_verify_on(void) {
+     static int env = -1;
+@@ -398,7 +400,7 @@ int exl3i_nt_launch(const RadArgs* a, RadStream s) {
+         }
+     }
+     if (!q.g.xr) return RAD_E_INVAL;
+-    q.i8 = kind == EXL3_ACT_A8G && act_a8g128(a) && int8_verify_on() && !q.r16 && q.g.T >= EXL3I_AQ_I8V_MIN_ROWS &&
++    q.i8 = kind == EXL3_ACT_A8G && act_a8g128(a) && int8_verify_on() && !q.r16 && q.g.T >= exl3i_i8v_min_rows(q.m) &&
+            q.g.T <= EXL3I_KS_MAX_ROWS;
+     if (cb == EXL3I_CB_MAD) return exl3i_launch_nt_mad(&q, EXL3I_NPW, s);
+     return RAD_E_UNSUPPORTED;   /* mad is the one codebook (rows.c's constraint refuses the rest at selection) */
+diff --git a/plugins/exl3i/tests/test_ks.hip b/plugins/exl3i/tests/test_ks.hip
+index a47625e..044a16b 100644
+--- a/plugins/exl3i/tests/test_ks.hip
++++ b/plugins/exl3i/tests/test_ks.hip
+@@ -255,10 +255,10 @@ int main(int argc, char** argv) {
+                     return rf > 0 ? mx / rf : 0.0;
+                 };
+                 for (int T : { 2, 3, 4, 8, 16, 17, 24, 32, 33, 48, 49, 64, 65, 80, 96, 97, 128 }) {
+-                    if (T < EXL3I_AQ_I8V_MIN_ROWS) {   // below its rows the switch changes nothing
++                    if (T < exl3i_i8v_min_rows(m)) {   // below the rate's start row the switch changes nothing
+                         const bool same = run8(T, 1, 0, 1)[0] == run8(T, 2, 0, 1)[0];
+-                        std::printf("%-8s %5s %-7s %3d  INT8 VERIFY on == off (below EXL3I_AQ_I8V_MIN_ROWS)%s\n", s.name, rs.c_str(),
+-                                    cbn.c_str(), T, same ? "" : "  DIFFER");
++                        std::printf("%-8s %5s %-7s %3d  INT8 VERIFY on == off (below exl3i_i8v_min_rows = %d)%s\n", s.name, rs.c_str(),
++                                    cbn.c_str(), T, exl3i_i8v_min_rows(m), same ? "" : "  DIFFER");
+                         if (!same) ++FAILS;
+                         continue;
+                     }
