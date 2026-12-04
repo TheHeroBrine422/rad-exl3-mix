@@ -1,0 +1,47 @@
+plugin: exl3i 0.3.0 -- EXL3-V3's dense linear (exl3i_dense) on gfx1201: any rate in 1/8 steps, mad, f16 WMMA, A8 two-pass prefill on mad (build nogit)
+device: AMD Radeon RX 9070 XT (gfx1201)
+EXL3I_MOE_MODE: auto
+r4dchain: ch0 = chain=0 (unchained), ch1 = chain=1 (r4dchain for M <= 64, n/a above 64)
+timing: warmup >= 30 ms, 7 reps x iters (M<=16: 200, M=64: 60, M=256: 30, M=2048: 6), min rep (us)
+
+Gemma-4 26B-A4B TP1 (K3.0) | gu K3 dn K3 | E=128 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+  16   128   78 |    352.8    181.1    546.3     29285 |    363.6    182.6    546.8     29263
+  64   512  126 |    560.2    263.0    829.0     77205 |    562.9    265.8    834.7     76678
+ 256  2048  128 |    686.8    305.9    994.2    257490 |      n/a      n/a      n/a       n/a
+2048 16384  128 |   2394.5   1038.9   3635.2    563384 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP1 (K4.0) | gu K4 dn K4 | E=128 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+  16   128   78 |    296.2    150.8    457.1     35002 |    304.9    152.1    459.8     34798
+  64   512  126 |    536.9    250.9    799.2     80075 |    540.5    252.2    805.0     79499
+ 256  2048  128 |    672.8    295.9    971.7    263467 |      n/a      n/a      n/a       n/a
+2048 16384  128 |   2393.3   1028.5   3606.1    567921 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP1 (K5.0) | gu K5 dn K5 | E=128 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+  16   128   78 |    388.9    204.4    603.8     26499 |    398.8    205.8    605.6     26420
+  64   512  126 |    726.2    358.0   1084.5     59015 |    728.3    359.0   1088.1     58820
+ 256  2048  128 |    837.4    401.7   1239.9    206471 |      n/a      n/a      n/a       n/a
+2048 16384  128 |   2564.9   1091.8   3818.4    536347 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP2 (K3.0) | gu K3 dn K3 | E=64 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+  16   128   60 |    290.0    142.0    438.9     36454 |    296.7    144.6    440.3     36339
+  64   512   64 |    325.0    142.9    465.9    137358 |    328.7    144.6    469.5    136306
+ 256  2048   64 |    492.1    195.7    690.8    370596 |      n/a      n/a      n/a       n/a
+2048 16384   64 |   2263.0    981.7   3442.5    594909 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP2 (K4.0) | gu K4 dn K4 | E=64 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+  16   128   60 |    242.7    120.1    371.0     43127 |    250.5    122.5    374.5     42727
+  64   512   64 |    303.2    139.6    457.4    139924 |    306.2    140.9    461.4    138708
+ 256  2048   64 |    483.5    190.5    676.7    378325 |      n/a      n/a      n/a       n/a
+2048 16384   64 |   2256.0    975.1   3421.9    598492 |      n/a      n/a      n/a       n/a
+
+Gemma-4 26B-A4B TP2 (K5.0) | gu K5 dn K5 | E=64 k=8 [gu 1536x2816, dn 2816x768] h_rot=1 limit=0.0
+   M  rows live |   ch0_gu   ch0_dn ch0_pair ch0_tok/s |   ch1_gu   ch1_dn ch1_pair ch1_tok/s
+  16   128   60 |    317.8    160.1    482.8     33142 |    323.7    162.0    486.2     32905
+  64   512   64 |    399.0    195.1    598.4    106951 |    400.9    196.3    602.0    106317
+ 256  2048   64 |    552.3    241.2    797.3    321071 |      n/a      n/a      n/a       n/a
+2048 16384   64 |   2385.8   1028.3   3579.7    572120 |      n/a      n/a      n/a       n/a
