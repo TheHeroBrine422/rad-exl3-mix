@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **262**.
+Next free number: **263**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -367,3 +367,4 @@ Next free number: **262**.
 | 259 | w264 V4 idea pass, lens crossarea (Fable 5.2 high) | ideas | none | done 12-04 ~1 AM CT: 38 entries; measured: per-doc |V3.1−V3| Hill tail index 0.7–1.3 (infinite variance → bootstrap of pooled ratio invalid; use Hodges–Lehmann on per-doc log ratios + blow-up count); regression estimator 0.47–0.95× error; 3 expert-K classes per layer keep 82–90 % of per-expert gain; B24 / B19 predicted no prize | 12-03 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
 | 260 | w265 alternating QAD with selective re-encoding: recipe sweep (base lr, free-lr, steps, heal-per-tensor loop, cycling) on the 0.8B | QAD | none | running / open | 12-04 | — | branch exp/w265 | — |
 | 261 | w266 audit pass 1: dedup + cluster the 8,811 full7 cards, judge prompt rework, top-40 vetted findings | audit | none | running / open | 12-04 | — | rad-local/audit/full7, branch exp/w266 | — |
+| 262 | w267 V4 idea pass, lens codes (Fable 5.2 high) | ideas | none | running / open | 12-04 | — | rad-local/papers/runs/2026-12-04-v4/ | — |
