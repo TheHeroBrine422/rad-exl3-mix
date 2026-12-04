@@ -359,5 +359,5 @@ Next free number: **256**.
 | 251 | pin250: KV-prefix park pin() per-block copy (data/pin250) | QAD | none | done | 12-01 | 12-01 | qad220.py fix, LOG 12-01 | [data/pin250](../../data/pin250/) |
 | 252 | bench375 data (data/bench375) | kernels | none | running / open | 11-2x | — | data/bench375/ | [data/bench375](../../data/bench375/) |
 | 253 | w259 free-then-requant additivity on the 0.8B, fresh golden + early-stop slice (box2 cards 0–1) | QAD / format | none | running / open | 12-03 | — | branch exp/w259; brief instr3/w259.md | — |
-| 254 | w260 K_eff of FITQ V = 4 codes vs L (exact Viterbi + beam) vs mad, CPU colo | format | none | running / open | 12-03 | — | branch exp/w260, cptc/fitq/ | — |
+| 254 | w260 K_eff of FITQ V = 4 codes vs L (exact Viterbi + beam) vs mad, CPU colo | format | none | done 12-04: V = 4 never reaches mad L16 at K2 / K3 (saturates −0.025 / −0.075 by L28–32; below lc1 too); K1 = mad at L24; encode L24 exact ~160× mad, smallest ok beam 9–27× | 12-03 | — | branch exp/w260, cptc/fitq/ | — |
 | 255 | Repo + /workspace reorganization (w257 map, w258 branch, lead merge 12-03 evening) | infra | none | done 12-03: path-only (rxq stamp 635bac026792784c unchanged, compileall clean); snapshot data kept out of git; 60+ dead worktrees / clones removed (branches kept) | 12-03 | 12-03 | docs/MOVES-2026-12.tsv, docs/experiments/PATHS.md | — |

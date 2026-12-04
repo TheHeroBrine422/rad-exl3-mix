@@ -46,6 +46,8 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   turboderp's fp16 EXL3 (5.26 ops / weight), unverified, and their quantizer is unreleased. No AMD kernels exist yet.
 
 ## Quantizer & calibration
+  → **Tested #254 (w260):** V = 4 below mad and lc1 at K2 / K3 at any L; K1 at par only at L24 (beam, 27× encode). Open: a K1-only V = 4 code
+  in the exl3i kernels if K1 tensors' decode cost matters (GPU bench needed); FITQ's −15.8 % claim stays unverified.
 - **Statistics collection for a new model** [V4 cand. N10] · old BACKLOG:573-585, 381-388 (user 11-08). One combined H_in + Σdy² run, two-card
   pipelined micro-batches (~1.5–1.7×), real `causal_conv1d`, stop Σdy² at convergence; est. ~10–12 h for a dense 27B on two cards vs ~24 h.
   Default stays H_in only (H_out gained ~−3 % at 27B). Status: open; sets the tier-2 price in v4.
