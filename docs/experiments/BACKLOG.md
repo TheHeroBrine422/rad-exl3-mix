@@ -56,6 +56,11 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   channels into the same slabs before a split. Input-side (column-block) allocation not measured.
 
 ## Quantizer & calibration
+- **RLVR QAT (user 12-04, low confidence).** RL with verifiable rewards on the quantized model to recover benchmark scores. Concerns: it
+  optimizes away from the bf16 model (our product is fidelity, judged by KL); NVIDIA's QAD report found task-loss QAT breaks RL-trained
+  models while KL distillation preserves them; rollouts are expensive; student-written data already measured weaker than teacher text
+  (#216). Only as a separate "tuned" variant, after QAD is exhausted.
+
   → **Tested #254 (w260):** V = 4 below mad and lc1 at K2 / K3 at any L; K1 at par only at L24 (beam, 27× encode). Open: a K1-only V = 4 code
   in the exl3i kernels if K1 tensors' decode cost matters (GPU bench needed); FITQ's −15.8 % claim stays unverified.
 - **Statistics collection for a new model** [V4 cand. N10] · old BACKLOG:573-585, 381-388 (user 11-08). One combined H_in + Σdy² run, two-card
