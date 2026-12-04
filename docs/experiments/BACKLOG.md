@@ -45,6 +45,16 @@ sweep's proposals (`rad-local/workers/out/w251.md` §1A); they are not in v4.md 
   screen (CPTC method) vs mad at equal bits; tile-decode cost in the exl3i A8 / slab kernels. Their −15.8 % KL vs EXL3 claim is vs
   turboderp's fp16 EXL3 (5.26 ops / weight), unverified, and their quantizer is unreleased. No AMD kernels exist yet.
 
+- **Intra-tensor bit allocation (user 12-04): per-slab K instead of a uniform fractional mask.** Today K3.25 = the same 16-step mask
+  (e.g. 0x8888) in every tile. Ideas: (1) choose per 128-row slab (or tile) which get the extra bit; (2) wider spreads (K2 / K5 slabs) for
+  rare important slabs. Prior data = #246 w04-blockgain **D6** (0.8B, CPU): across-128-row-block ceiling ½log₂(AM/GM) of predicted block
+  costs is small overall (L-weighted 0.069 bit) but large on **GDN in_proj_qkv 0.19 bit** and **attn q_proj 0.125 bit** (z 0.056, MLP ≤ 0.03);
+  a sorted K3 / K2 block split vs uniform K2.5 is +9 % proxy overall (splitting costs more than it gains) but 0.84× on qkv, 0.96× on
+  q_proj; restricted to those two families −3.8 % proxy vs uniform. The D6 GPU KL arms (d6u / d6s / d6r) were never run. Cheapest test:
+  run them (0.8B), then the 27B ceiling via predict.py on qkv / q_proj. Format cost: per-slab K (+ per-slab suh) and kernel dispatch by
+  slab K (the head already does row slabs, R16). Related, not the same: B7 permutations (zero-byte reorder) could group important
+  channels into the same slabs before a split. Input-side (column-block) allocation not measured.
+
 ## Quantizer & calibration
   → **Tested #254 (w260):** V = 4 below mad and lc1 at K2 / K3 at any L; K1 at par only at L24 (beam, 27× encode). Open: a K1-only V = 4 code
   in the exl3i kernels if K1 tensors' decode cost matters (GPU bench needed); FITQ's −15.8 % claim stays unverified.
