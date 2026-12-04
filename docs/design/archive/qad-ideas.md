@@ -95,3 +95,23 @@ Numbers are j217 KL ratios vs unhealed unless noted. Details: `docs/experiments/
 | F2 | keep-best checkpoint + one verify read per finalist | planned | verify only for finalists |
 | F3 | **new: is 4.0 worth QAD?** | new (decision) | j217: never > ~1 %; lr 1e-4 also derails by 2M (1.127); the ~5 % was on the retired j214. Per-doc clipping (A14) may change it |
 | F4 | **new: other sizes** | next (user) | 2.0 / 2.25 after the 2.5 recipe settles: one 0.5M lr screen each, then one long run |
+
+## External reference: NVIDIA, "Quantization-Aware Distillation for NVFP4 Inference Accuracy Recovery" (2026-03; user 12-04)
+Local copy: `/workspace/references/papers/nvfp4-qad/` (pdf + txt). Full-weight QAD (bf16 master weights, STE through NVFP4), so
+its LRs are **weight LRs** — comparable to our freed tensors in free-then-requant, not to our scale-only QAD (lr 1e-3 on scales).
+- **Loss:** forward KL(teacher‖student), T = 1 both sides; KL beat logit MSE on every model. QAT (CE on labels) matches CE but
+  leaves KL 0.311 vs QAD's 0.004 (Llama-Nemotron Super 49B).
+- **LR:** recommend 1e-5 … 1e-6. SFT-heavy models: at or below the original SFT LR (Nano 9B V2 best at 1e-6; 1e-4 degrades;
+  12B VL best at 2e-6 = 10× under its SFT LR, 1e-4 near-breaks). **RL-heavy models want more:** AceReason 7B best at 1e-5
+  (1e-4 about equal), Nemotron 3 Nano 30B-A3B (MoE) trained at 1e-5. Qwen3.8 / Qwen4 are RL-heavy → upper end.
+- **Tokens to convergence:** 0.3B (49B dense) / 0.5B (12B VL) / 0.8B (7B) / 2.5B (30B-A3B MoE) / 6B (9B hybrid). Our V3.1 finals
+  used ~14.5M rows — 20–400× less (scale-only, so fewer free parameters, but the "still falling" curves fit this).
+- **Data:** robust. SFT data ≈ teacher generations from RL prompts; *all* generations beat correct-only; BOS-seeded generations
+  slightly worse; random tokens ≈ PTQ (no damage). Partial-domain data transfers (code-only QAD recovers math). Original model
+  as teacher beats a larger same-family teacher.
+- **MoE (Nemotron 3 Nano 30B-A3B):** attention layers + their preceding Mamba layers kept bf16, rest NVFP4, KV FP8; SFT + RL-gen
+  mixture slightly best.
+- **Selection:** top-10 checkpoints by validation loss, then pick by benchmark average.
+- Takeaways for us: (1) freed-tensor LR sweep in free-then-requant should bracket 1e-6…1e-4 (×our scale LR is not the analogue);
+  (2) budget QAD in 10^8–10^9 tokens for 27B / 35B-A3B if we go full-weight; (3) no need for correct-only filtering of teacher
+  generations; (4) checkpoint selection on held-out KL, not last step.
