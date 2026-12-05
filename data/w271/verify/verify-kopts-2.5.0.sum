@@ -1,0 +1,9 @@
+verify_oot.sh rc=0 | 10 ctest runs all-pass | 301 op(s) declared by more than one plugin, 0 disagree.;=== 5b. Verify OOT chained scalar-load ISA audit ===;=== ALL OOT CHECKS PASSED ===;
+chain_scalar_audit_oot.py --check rc=0 | ok  skips s_dcache_inv: _Z23r4d_logit_rerank_kernelILb0ELj0E8r4dchainEvPKtPKiPKhPiPfS8_illll                       scalar loads behind the acquire: 0 [];chained kernels 1198: keep s_dcache_inv 1123, skip it 75, of those with a scalar load behind the acquire 0;
+GPU ctests rc=0 | 100% tests passed, 0 tests failed out of 10
+test_ks verify-k/full/radiance_home/kernels/ktqi.so rc=0 | TEST_KS PASS (0 failures)
+test_aq verify-k/full/radiance_home/kernels/ktqi.so sdk250/share/radiance/kernels/libgeneric.so rc=0 | TEST_AQ PASS (0 failures)
+test_rerank verify-k/full/radiance_home/kernels/ktqi.so rc=0 | TEST_RERANK PASS (0 failures)
+test_moe verify-k/full/radiance_home/kernels/ktqi.so rc=0 | PASS
+test_moe verify-k/full/radiance_home/kernels/ktqi.so --mode i8 rc=0 | PASS
+VERIFY_DONE
