@@ -1,0 +1,6 @@
+CARD=2 k ko-q4-t64 rel/q4.rad ram 64
+CARD=2,KTQI_INT8_VERIFY=1 r re1-q4-t64 rel/q4.rad ram 64
+CARD=2 k ko-q6-t64 rel/q6.rad ram 64
+CARD=2 r re0-q6-t64 rel/q6.rad ram 64
+CARD=2 k ko-q5-t64 rel/q5.rad ram 64
+CARD=2,KTQI_INT8_VERIFY=1 r re1-q5-t64 rel/q5.rad ram 64
