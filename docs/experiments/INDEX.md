@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **276**.
+Next free number: **277**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -381,3 +381,4 @@ Next free number: **276**.
 | 273 | w280 Hessian proxy error vs measured KL on stored data (Sonnet high, CPU) | quantizer / eval | none | done: ranks like-for-like (K steps 64/64, ρ 1.0) but not across tensors / depth (search moves ρ 0.27, AUC 0.57) or for reshaping changes (swj / H_out raise proxy while KL falls); gradient ρ 0.92–0.97 vs proxy ≈ 0 on the 0.8B | 12-04 | — | experiments/280-proxy-vs-kl/ | — |
 | 274 | w281 radiance PR: plugin options in radiance.yaml (server-wide + per model; Sonnet high; separate PR) | engine / infra | none | running / open | 12-04 | — | radiance fork feat/plugin-options | — |
 | 275 | w282 rebase radiance PRs #789 + #784 onto v2.5.0 (Sonnet high) | infra | none | running / open | 12-04 | — | — | — |
+| 276 | w283 time dyluhn's GF2 kernels (radiance PR #758) as shipped vs mad on dad1 (w278's port measured 0.14–0.28×) | kernels / format | decode | running / open | 12-05 | — | experiments/283-gf2-speed/ | — |
