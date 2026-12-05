@@ -158,7 +158,7 @@ ap.add_argument("--scaled-hessian", action="store_true", help="exllamav3's scale
 ap.add_argument("--qtf2", action="store_true", help="fractional rates on tools/e3/exl3frac2 (qtf2: the V3 kernel pass; "
                 "bit-identical on the old rates, plus 1/8 steps and sub-1 K); needs --frac-ext SRC")
 a = ap.parse_args()
-_kp = lambda v: int(v) if float(v).is_integer() else float(v)
+_kp = lambda v: int(float(v)) if float(v).is_integer() else float(v)
 KS = [_kp(v) for v in a.K.split(",")]
 assert len(KS) == len(set(KS)), "duplicate level in -K"
 O_TMPL = a.o
