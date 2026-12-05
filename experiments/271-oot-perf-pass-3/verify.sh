@@ -7,14 +7,16 @@
 CARD=${CARD:-3}; SDK=${SDK:-/data/q27/w271/sdk250}; PLUG=${PLUG:-ktqi}
 export PATH=/opt/rocm/bin:/opt/rocm/lib/llvm/bin:/usr/local/bin:/usr/bin:/bin ROCM_PATH=/opt/rocm LD_LIBRARY_PATH=/opt/rocm/lib:/data/q27/ffmpeg-libs:$SDK/lib
 W=/data/q27/w271; N=$1; S=$W/logs/verify-$N.sum; : > $S; cd $W/src-$N || exit 1
-# KTQNAMES=1 (w271c, keptn main e6bd56b): main installs ktqquant.so / *_ktq.so / ktqi.so and ships tools/ktq_recipe_check.py, but
-# tools/verify_oot.sh and tools/smoke_docker_oot.sh (whose plugin lists a tools test compares) still name the exl3 files; rename them in
-# this copy only (keptn's WP5 branch c2c1023 makes the same change).
+# KTQNAMES=1 (w271c, keptn main e6bd56b): main installs ktqquant.so / *_ktq.so / ktqi.so and ships tools/ktq_recipe_check.py, but its
+# tools/verify_oot.sh still expects the exl3 file names (step 3 fails on main itself; keptn's WP5 branch c2c1023 renames them). Run a
+# renamed copy from tools-w271/ (its SRC is still this tree) and leave tools/ as is: a tools test compares tools/'s plugin lists.
+VO=./tools/verify_oot.sh
 if [ "${KTQNAMES:-0}" = 1 ]; then
-  sed -i 's/exl3quant\.so/ktqquant.so/g;s/_exl3\.so/_ktq.so/g;s/exl3i\.so/ktqi.so/g;s/exl3i_|moe_exl3_|embed_exl3i/ktqi_|moe_ktq_|embed_ktqi/;s/exl3_recipe_check/ktq_recipe_check/g' \
-    tools/verify_oot.sh tools/smoke_docker_oot.sh
+  mkdir -p tools-w271; VO=./tools-w271/verify_oot.sh
+  sed 's/exl3quant\.so/ktqquant.so/g;s/_exl3\.so/_ktq.so/g;s/exl3i\.so/ktqi.so/g;s/exl3i_|moe_exl3_|embed_exl3i/ktqi_|moe_ktq_|embed_ktqi/;s/exl3_recipe_check/ktq_recipe_check/g' \
+    tools/verify_oot.sh > $VO; chmod +x $VO
 fi
-JOBS=${J:-12} nice -n 5 ./tools/verify_oot.sh $SDK $W/verify-$N -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DEXL3_OOT_GFX12_TARGETS=gfx1201 > $W/logs/verify-$N.log 2>&1
+JOBS=${J:-12} nice -n 5 $VO $SDK $W/verify-$N -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DEXL3_OOT_GFX12_TARGETS=gfx1201 > $W/logs/verify-$N.log 2>&1
 echo "verify_oot.sh rc=$? | $(grep -c 'tests passed, 0 tests failed' $W/logs/verify-$N.log) ctest runs all-pass | $(grep -ih 'ALL OOT CHECKS\|disagree\|chain.*audit\|bad' $W/logs/verify-$N.log | tail -n 4 | tr '\n' ';' | cut -c1-400)" >> $S
 J=${J:-12} python3 -B tools/chain_scalar_audit_oot.py $W/verify-$N/full $W/verify-$N/chain-audit2 --check > $W/logs/verify-audit-$N.log 2>&1
 echo "chain_scalar_audit_oot.py --check rc=$? | $(tail -n 2 $W/logs/verify-audit-$N.log | tr '\n' ';' | cut -c1-300)" >> $S
