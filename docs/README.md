@@ -21,3 +21,4 @@ Related code (2026-11-07): `tools/pipeline/` (the production quantizer pipeline,
 job system for donated compute that runs the ladder's per-tensor jobs). This repository stays the research record.
 
 Paths: the repository was reorganized on 2026-12-03 (`tools/`, `experiments/`, `releases/`, `corpora/`); old paths in LOG / INDEX / briefs resolve through [`MOVES-2026-12.tsv`](MOVES-2026-12.tsv) (old → new, one row per file) and [`experiments/PATHS.md`](experiments/PATHS.md) (directory-level summary; `local/X` = `/workspace/rad-local/X`).
+- `notes/qad-handoff.md` — QAD on EXL3-V3 quants: V3.1 recipe, code, pitfalls, MoE plan (handoff for keptn, 12-05); `notes/gradient-sensitivity-handoff.md` — gradient sensitivity handoff
