@@ -13,7 +13,7 @@ negligible (embedding lookup) · `P` = prefill compute (`gemm_us`, scored by the
 but the user cares and may test it) · `P+D` = both (`?` = expected, not yet timed) · `speed` = the experiment is
 itself a speed measurement · `n/a` = no model change (eval, data, tooling).
 
-Next free number: **273**.
+Next free number: **276**.
 
 | # | title | area | runtime | status | started | updated | result | folder |
 |---|---|---|---|---|---|---|---|---|
@@ -378,3 +378,6 @@ Next free number: **273**.
 | 270 | w277 beam-search trellis encoding at L20 / L24 across codebooks (mad, lc1, i8c, pair) + GF2, CPU colo | format / quantizer | none | done: mad exact L20 +0.007…+0.026 bit (K1…K4); beams need 2^14–2^16 to keep 80 %; **GF2 at L16 +0.018 / +0.028 / +0.034 (K2 / K3 / K4)**; L20 NOT decode-identical as shipped | 12-04 | — | experiments/277-beam-l20/ | — |
 | 271 | w278 cheap-code decode ledger: dad1 GPU microbench (mad / pair / V=4 / lc1) + real-tensor check per family | format / kernels | decode | running / open | 12-04 | — | experiments/278-code-ledger/ | — |
 | 272 | w279 re-score past KL A/B decisions with the robust rule (HL + bootstrap + tail guard; 2-pool adoption) on stored per-doc rows, CPU | eval / process | none | done: 117 decisions: 74 hold / 3 weaker / 10 inconclusive / 8 flip / 22 guard (16 by construction); V3 quantizer settings have no per-doc rows; 0.8B→27B shrink 0.26 (3 / 12 sign flips) | 12-04 | — | experiments/279-rescore/ | — |
+| 273 | w280 Hessian proxy error vs measured KL on stored data (Sonnet high, CPU) | quantizer / eval | none | running / open | 12-04 | — | experiments/280-proxy-vs-kl/ | — |
+| 274 | w281 radiance PR: plugin options in radiance.yaml (server-wide + per model; Sonnet high; separate PR) | engine / infra | none | running / open | 12-04 | — | radiance fork feat/plugin-options | — |
+| 275 | w282 rebase radiance PRs #789 + #784 onto v2.5.0 (Sonnet high) | infra | none | running / open | 12-04 | — | — | — |
