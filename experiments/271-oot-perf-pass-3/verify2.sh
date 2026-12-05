@@ -1,5 +1,5 @@
 #!/bin/bash
-# w271c verify2.sh -- after the first verify loop (pid file logs/vloop.pid gone): verify.sh r and k again with KTQNAMES=1 (fresh tools/ copies).
+# w271c verify2.sh -- once the first verify loop is gone (no "bash verify.sh r|k" running): verify.sh r and k again with KTQNAMES=1 (fresh tools/ copies).
 W=/data/q27/w271; cd $W
 while pgrep -f "^bash verify.sh [rk]$" > /dev/null; do sleep 20; done
 for n in r k; do
